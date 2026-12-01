@@ -182,24 +182,46 @@
     window.onYouTubeIframeAPIReady = function () {
       if (prevCb) try { prevCb(); } catch (e) {}
       yt = new YT.Player('fkyt', {
-        width: '240', height: '135', host: 'https://www.youtube-nocookie.com',
-        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, disablekb: 1 },
+        width: '240', height: '135',
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, disablekb: 1, enablejsapi: 1, origin: location.origin },
         events: {
           onReady: function () { ytReady = true; yt.setVolume(Math.round(st.vol * 100)); if (ytWant) { yt.loadVideoById(ytWant); ytWant = null; } },
-          onStateChange: function (e) { if (e.data === 0 && playing && song && song.yt) next(true); },
-          onError: function () { if (playing && song && song.yt) setTimeout(function () { next(true); }, 800); }
+          onStateChange: function (e) {
+            if (e.data === 1) { ytFails = 0; clearTimeout(ytCheck); }
+            if (e.data === 0 && playing && song && song.yt) next(true);
+          },
+          onError: function () { ytFailed(); }
         }
       });
     };
     var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
   }
+  // If YouTube won't play a song (for example it asks to sign in), skip it.
+  // After 3 songs in a row fail, switch to FunKid Tunes so the music never stops.
+  var ytFails = 0, ytCheck = null;
+  function ytFailed() {
+    clearTimeout(ytCheck);
+    if (!playing || !song || !song.yt) return;
+    ytFails++;
+    if (ytFails >= 3) {
+      ytFails = 0; st.list = '__all'; save();
+      note = 'YouTube songs won\'t play right now, so here are FunKid Tunes!';
+      setTimeout(function () { note = ''; render(); }, 8000);
+      playIndex(0);
+    } else setTimeout(function () { next(true); }, 600);
+  }
   function ytPlay(id) {
+    clearTimeout(ytCheck);
+    ytCheck = setTimeout(function () {
+      var stt = ytReady ? yt.getPlayerState() : -1;
+      if (stt !== 1 && stt !== 3) ytFailed();
+    }, 12000);
     videoBox.style.display = 'block';
     if (ytReady) { yt.setVolume(Math.round(st.vol * 100)); yt.loadVideoById(id); }
     else { ytWant = id; ytLoad(); }
   }
   function ytStop() {
-    ytWant = null; videoBox.style.display = 'none';
+    clearTimeout(ytCheck); ytWant = null; videoBox.style.display = 'none';
     if (ytReady) try { yt.pauseVideo(); } catch (e) {}
   }
   function stop() {
@@ -278,7 +300,7 @@
 
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  var view = 'home', editId = null, newEmoji = '🎵';
+  var note = '', view = 'home', editId = null, newEmoji = '🎵';
 
   function render() {
     var list = getList(st.list), ids = currentSongs();
@@ -289,7 +311,7 @@
       '<button data-a="toggle" aria-label="' + (playing ? 'Pause music' : 'Play music') + '">' + (playing ? '⏸' : '▶️') + '</button>' +
       '<button class="ghost" data-a="next" title="Next" aria-label="Next song">⏭</button>' +
       '<div class="np"><span class="eq"><i></i><i></i><i></i></span>' + cur.emoji + ' ' + esc(cur.name) + (cur.by ? ' · ' + esc(cur.by) : '') +
-      '<small>' + esc(list.emoji + ' ' + list.name) + (st.shuffle ? ' · 🔀 shuffle' : '') + '</small></div>' +
+      '<small>' + (note ? esc(note) : esc(list.emoji + ' ' + list.name) + (st.shuffle ? ' · 🔀 shuffle' : '')) + '</small></div>' +
       '<span class="hide-sm">🔈</span><input type="range" min="0" max="1" step="0.05" value="' + st.vol + '" data-a="vol" aria-label="Volume">' +
       '<button data-a="settings" aria-label="Settings">⚙️ <span class="hide-sm">Settings</span></button>';
     if (panel.classList.contains('open')) renderPanel();
