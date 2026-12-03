@@ -42,6 +42,9 @@
     { id: 'robot', name: 'Robot Rollerskate', emoji: '🤖', key: 58, bpm: 124, wave: 'square',
       m: '0 0 12 0 0 12 0 10 | 7 7 12 7 7 12 7 5 | 3 3 12 3 3 12 3 5 | 7 - 10 - 12 - . .',
       c: [0, 0, 8, 10], b: '1.1.1.1.', d: 'x.hsx.hs' },
+    { id: 'poo', name: 'Drive-Thru Poo-Poo Panic', emoji: '💩', key: 60, bpm: 132, wave: 'square',
+      m: '0 0 4 7 . 7 9 7 | 5 5 9 12 . 12 . . | 7 7 11 14 . 14 12 11 | 12 . 7 . 0 - . . | 0 0 4 7 . 7 9 7 | 5 5 9 12 . 12 . . | 14 12 11 9 7 5 4 2 | 0 . . . 12 - . .',
+      c: [0, 5, 7, 0, 0, 5, 7, 0], b: '1.5.1.5.', d: 'k.hsk.hf' },
     { id: 'pancake', name: 'Pancake Parade', emoji: '🥞', key: 65, bpm: 112, wave: 'square',
       m: '0 . 4 . 7 . 12 . | 11 . 7 . 9 - . . | 5 . 9 . 12 . 9 . | 7 . 4 . 0 - . .',
       c: [0, 7, 5, 0], b: '1.5.1.5.', d: 'k.s.k.s.' }
@@ -73,7 +76,7 @@
   function ids(arr) { return arr.map(function (s) { return s.id; }); }
   function tagged(t) { return ids(YT_SONGS.filter(function (s) { return s.tag === t; })); }
   var BUILTIN = [
-    { id: '__funny', name: 'Funny', emoji: '🤪', songs: tagged('funny') },
+    { id: '__funny', name: 'Funny', emoji: '🤪', songs: tagged('funny').concat(['poo']) },
     { id: '__phonk', name: 'Phonk', emoji: '🏎️', songs: tagged('phonk') },
     { id: '__chill', name: 'Chill', emoji: '😎', songs: tagged('chill') },
     { id: '__all', name: 'FunKid Tunes', emoji: '🎶', songs: ids(SONGS) }
@@ -121,7 +124,16 @@
     g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.05, dur));
     o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
   }
+  function toot(t) { // silly whoopee-cushion sound
+    var o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(95, t); o.frequency.linearRampToValueAtTime(65, t + 0.28);
+    lfo.frequency.value = 28; lg.gain.value = 18; lfo.connect(lg); lg.connect(o.frequency);
+    f.type = 'lowpass'; f.frequency.value = 420;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + 0.32); lfo.start(t); lfo.stop(t + 0.32);
+  }
   function hit(kind, t) {
+    if (kind === 'f') return toot(t);
     if (kind === 'k') {
       var o = ctx.createOscillator(), g = ctx.createGain();
       o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
