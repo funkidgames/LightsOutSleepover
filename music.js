@@ -45,6 +45,9 @@
     { id: 'poo', name: 'Drive-Thru Poo-Poo Panic', emoji: '💩', key: 60, bpm: 132, wave: 'square',
       m: '0 0 4 7 . 7 9 7 | 5 5 9 12 . 12 . . | 7 7 11 14 . 14 12 11 | 12 . 7 . 0 - . . | 0 0 4 7 . 7 9 7 | 5 5 9 12 . 12 . . | 14 12 11 9 7 5 4 2 | 0 . . . 12 - . .',
       c: [0, 5, 7, 0, 0, 5, 7, 0], b: '1.5.1.5.', d: 'k.hsk.hf' },
+    { id: 'toots', name: 'The Toot-Toot Orchestra', emoji: '💨', key: 45, bpm: 104, wave: 'toot',
+      m: '0 . 4 . 7 - . . | 5 . 9 . 12 - . . | 7 7 9 7 5 4 2 . | 0 - - . 24 . . . | 0 . 4 . 7 - . . | 5 . 9 . 12 - . . | 12 11 9 7 5 4 2 4 | 0 - - - . 26 24 .',
+      c: [0, 5, 7, 0, 0, 5, 7, 0], b: '1.5.1.5.', d: 'k...s...' },
     { id: 'pancake', name: 'Pancake Parade', emoji: '🥞', key: 65, bpm: 112, wave: 'square',
       m: '0 . 4 . 7 . 12 . | 11 . 7 . 9 - . . | 5 . 9 . 12 . 9 . | 7 . 4 . 0 - . .',
       c: [0, 7, 5, 0], b: '1.5.1.5.', d: 'k.s.k.s.' }
@@ -76,7 +79,7 @@
   function ids(arr) { return arr.map(function (s) { return s.id; }); }
   function tagged(t) { return ids(YT_SONGS.filter(function (s) { return s.tag === t; })); }
   var BUILTIN = [
-    { id: '__funny', name: 'Funny', emoji: '🤪', songs: tagged('funny').concat(['poo']) },
+    { id: '__funny', name: 'Funny', emoji: '🤪', songs: tagged('funny').concat(['poo', 'toots']) },
     { id: '__phonk', name: 'Phonk', emoji: '🏎️', songs: tagged('phonk') },
     { id: '__chill', name: 'Chill', emoji: '😎', songs: tagged('chill') },
     { id: '__all', name: 'FunKid Tunes', emoji: '🎶', songs: ids(SONGS) }
@@ -124,6 +127,20 @@
     g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.05, dur));
     o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
   }
+  function tootNote(midi, t, dur) { // a fart that plays a note
+    var f0 = freq(midi), o = ctx.createOscillator(), o2 = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    var flap = ctx.createOscillator(), fg = ctx.createGain(), wob = ctx.createGain();
+    o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = f0; o2.frequency.value = f0 * 0.5;
+    o.frequency.setValueAtTime(f0 * 1.04, t); o.frequency.linearRampToValueAtTime(f0, t + 0.05);
+    o.frequency.setValueAtTime(f0, t + dur * 0.75); o.frequency.linearRampToValueAtTime(f0 * 0.8, t + dur);
+    flap.frequency.value = 22 + Math.random() * 10; fg.gain.value = f0 * 0.06; wob.gain.value = 0.25;
+    flap.connect(fg); fg.connect(o.frequency); flap.connect(wob); wob.connect(g.gain);
+    lp.type = 'lowpass'; lp.frequency.value = Math.min(2400, f0 * 4); lp.Q.value = 6;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.45, t + 0.015);
+    g.gain.setValueAtTime(0.4, t + dur * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.04);
+    o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(master);
+    [o, o2, flap].forEach(function (x) { x.start(t); x.stop(t + dur + 0.06); });
+  }
   function toot(t) { // silly whoopee-cushion sound
     var o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
     o.type = 'sawtooth'; o.frequency.setValueAtTime(95, t); o.frequency.linearRampToValueAtTime(65, t + 0.28);
@@ -155,6 +172,7 @@
     if (tok !== '.' && tok !== '-') {
       var hold = 1, j = i + 1;
       while (j < s.steps.length && s.steps[j] === '-') { hold++; j++; }
+      if (s.wave === 'toot') tootNote(s.key + parseInt(tok, 10), t, eighth * hold * 0.85); else
       tone(s.key + parseInt(tok, 10), t, eighth * hold * 0.9, s.wave, s.wave === 'sine' || s.wave === 'triangle' ? 0.35 : 0.13);
     }
     var bn = s.bass[step % s.bass.length];
