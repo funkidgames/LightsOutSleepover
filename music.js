@@ -65,6 +65,7 @@
     { id: 'y-burgers', name: 'Burgers in the Back', by: 'CaseOh', emoji: '🍔', yt: 'QgOLYPZWK_E', tag: 'funny' },
     { id: 'y-eatit', name: 'Eat It', by: '"Weird Al" Yankovic', emoji: '🍽️', yt: 'ZcJjMnHoIBI', tag: 'funny' },
     { id: 'y-duck4', name: 'The Duck Song 4', by: 'Bryant Oden', emoji: '🍋', yt: 'hVfF_LGGN-Q', tag: 'funny' },
+    { id: 'y-pigeon', name: 'One Fat Pigeon', by: 'MXN', emoji: '🐦', yt: 'xgfBur2xThg', tag: 'funny' },
     { id: 'y-meta', name: 'METAMORPHOSIS', by: 'INTERWORLD', emoji: '🏎️', yt: '317RHaFF7Xk', tag: 'phonk' },
     { id: 'y-rapture', name: 'RAPTURE', by: 'INTERWORLD', emoji: '⚡', yt: '7cO4NPBEDSw', tag: 'phonk' },
     { id: 'y-override', name: 'Override', by: 'KSLV Noh', emoji: '🔊', yt: 'e-Z1WSwqkDs', tag: 'phonk' },
@@ -226,19 +227,16 @@
     };
     var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
   }
-  // If YouTube won't play a song (for example it asks to sign in), skip it.
-  // After 3 songs in a row fail, switch to FunKid Tunes so the music never stops.
-  var ytFails = 0, ytCheck = null;
+  // If YouTube won't play a song here (the uploader turned off playing on other sites,
+  // or it asks to sign in), stop on it and show a "Watch on YouTube" button instead of skipping.
+  var ytFails = 0, ytCheck = null, blocked = null;
   function ytFailed() {
     clearTimeout(ytCheck);
     if (!playing || !song || !song.yt) return;
-    ytFails++;
-    if (ytFails >= 3) {
-      ytFails = 0; st.list = '__all'; save();
-      note = 'YouTube songs won\'t play right now, so here are FunKid Tunes!';
-      setTimeout(function () { note = ''; render(); }, 8000);
-      playIndex(0);
-    } else setTimeout(function () { next(true); }, 600);
+    var s = song;
+    stop();
+    blocked = s;
+    render();
   }
   function ytPlay(id) {
     clearTimeout(ytCheck);
@@ -266,6 +264,7 @@
   }
   function currentSongs() { return playable(getList(st.list)); }
   function playIndex(i) {
+    blocked = null;
     var ids = currentSongs();
     if (!ids.length) { st.list = ALL; ids = currentSongs(); }
     st.idx = ((i % ids.length) + ids.length) % ids.length;
@@ -315,6 +314,7 @@
     '#fkpanel .emo button{background:#ffffff14;padding:4px 7px;font-size:18px}#fkpanel .emo button.sel{background:#ffd23f}' +
     '#fkpanel .muted{color:#aaa3d8;font-size:14px;margin:4px 0}' +
     '#fkpanel .x{float:right}' +
+    '#fkbar .ytbtn{background:#ff3b3b;color:#fff;font-weight:900;text-decoration:none;border-radius:12px;padding:8px 12px;font-size:15px;white-space:nowrap}' +
     '#fkvideo{position:fixed;right:12px;bottom:72px;z-index:49;width:240px;height:135px;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.6);border:2px solid #ffd23f66;background:#000;display:none}' +
     '#fkvideo iframe{width:240px;height:135px;display:block}' +
     '#fkpanel.open~#fkvideo{visibility:hidden}' +
@@ -334,14 +334,15 @@
 
   function render() {
     var list = getList(st.list), ids = currentSongs();
-    var cur = playing && song ? song : BY_ID[ids[st.idx]] || SONGS[0];
+    var cur = blocked || (playing && song ? song : BY_ID[ids[st.idx]] || SONGS[0]);
     bar.className = playing ? 'on' : '';
     bar.innerHTML =
       '<button class="ghost" data-a="prev" title="Back" aria-label="Previous song">⏮</button>' +
       '<button data-a="toggle" aria-label="' + (playing ? 'Pause music' : 'Play music') + '">' + (playing ? '⏸' : '▶️') + '</button>' +
       '<button class="ghost" data-a="next" title="Next" aria-label="Next song">⏭</button>' +
       '<div class="np"><span class="eq"><i></i><i></i><i></i></span>' + cur.emoji + ' ' + esc(cur.name) + (cur.by ? ' · ' + esc(cur.by) : '') +
-      '<small>' + (note ? esc(note) : esc(list.emoji + ' ' + list.name) + (st.shuffle ? ' · 🔀 shuffle' : '')) + '</small></div>' +
+      '<small>' + (blocked ? 'This song only plays on YouTube' : note ? esc(note) : esc(list.emoji + ' ' + list.name) + (st.shuffle ? ' · 🔀 shuffle' : '')) + '</small></div>' +
+      (blocked ? '<a class="ytbtn" href="https://www.youtube.com/watch?v=' + encodeURIComponent(blocked.yt) + '" target="_blank" rel="noopener">▶️ Watch on YouTube</a>' : '') +
       '<span class="hide-sm">🔈</span><input type="range" min="0" max="1" step="0.05" value="' + st.vol + '" data-a="vol" aria-label="Volume">' +
       '<button data-a="settings" aria-label="Settings">⚙️ <span class="hide-sm">Settings</span></button>';
     if (panel.classList.contains('open')) renderPanel();
