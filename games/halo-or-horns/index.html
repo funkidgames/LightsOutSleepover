@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Halo or Horns</title>
+<link rel="icon" href="/favicon.png">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;font-family:"Trebuchet MS",Verdana,system-ui,sans-serif;color:#2a2147;-webkit-user-select:none;user-select:none}
+  html{background:#1b1638}
+  body{background:#1b1638;transition:background .5s}
+  body.angel{background:linear-gradient(180deg,#8fd0ff 0%,#d9f0ff 60%,#fff6dc 100%) fixed}
+  body.devil{background:linear-gradient(180deg,#3a0f2e 0%,#7a1f3a 55%,#ff8a3d 100%) fixed}
+  body.title{background:linear-gradient(90deg,#9fdcff 0%,#e8f6ff 49.8%,#5a1236 50.2%,#a4283f 100%) fixed}
+  button{font-family:inherit}
+  #back{position:fixed;left:10px;top:10px;z-index:30;color:#fff;text-decoration:none;font-weight:bold;font-size:14px;padding:7px 11px;border-radius:10px;background:rgba(0,0,0,.45)}
+  #snd{position:fixed;right:10px;top:10px;z-index:30;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#fff;font-size:16px;padding:6px 10px;cursor:pointer}
+  .screen{display:none;min-height:100vh;padding:56px 12px 90px}
+  .screen.on{display:block}
+  .wrap{max-width:980px;margin:0 auto}
+  h1.big{margin:0;text-align:center;font-size:clamp(40px,9vw,78px);line-height:1;font-weight:900;letter-spacing:1px;
+    background:linear-gradient(90deg,#ffd23f,#ffffff 45%,#ff5a5a 55%,#ff9a3d);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+  .tagline{text-align:center;color:#fff;font-weight:bold;text-shadow:0 2px 0 rgba(0,0,0,.4);margin:8px 0 18px;font-size:17px}
+  .choose{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+  .pick{border:0;border-radius:26px;padding:16px 16px 20px;cursor:pointer;text-align:center;box-shadow:0 14px 30px rgba(0,0,0,.35);transition:transform .15s}
+  .pick:hover{transform:translateY(-5px) rotate(-.5deg)}
+  .pick.a{background:linear-gradient(#ffffff,#e4f4ff);color:#24407c;box-shadow:0 14px 30px rgba(0,0,0,.35),0 0 0 5px #ffe58a}
+  .pick.d{background:linear-gradient(#ff6b5a,#b3233c);color:#fff;box-shadow:0 14px 30px rgba(0,0,0,.35),0 0 0 5px #ffb13b}
+  .pick h2{margin:6px 0 4px;font-size:30px}
+  .pick p{margin:0;font-size:15px;line-height:1.4}
+  .pick svg{width:150px;height:150px;animation:float 2.6s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-8px)}}
+  .moodbox{margin:20px auto 0;max-width:560px;background:rgba(0,0,0,.4);color:#fff;border-radius:18px;padding:12px 16px;text-align:center}
+  .meter{height:18px;border-radius:999px;background:linear-gradient(90deg,#7a1f3a,#ff8a3d 35%,#ffe066 60%,#6bdc7a);position:relative;margin:8px 0 4px;box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+  .meter i{position:absolute;top:-7px;width:30px;height:30px;margin-left:-15px;font-style:normal;font-size:24px;line-height:30px;transition:left .5s}
+  .thanks{text-align:center;color:#fff;margin-top:14px;font-size:14px;text-shadow:0 1px 0 #0008}
+  /* top bar */
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .bar .who{font-weight:900;font-size:24px}
+  .angel .bar .who{color:#24407c}
+  .devil .bar .who{color:#ffe7b0;text-shadow:0 2px 0 #0006}
+  .cur{background:#fff;border-radius:999px;padding:7px 14px;font-weight:900;font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+  .devil .cur{background:#2a0a1e;color:#ffd23f}
+  .minimood{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:bold}
+  .devil .minimood{color:#fff}
+  .minimood .meter{width:130px;height:12px;margin:0}
+  .minimood .meter i{font-size:18px;top:-6px;width:22px;height:22px;line-height:22px;margin-left:-11px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:4px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.92);box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+  .devil .tabs,.tabs.dv{background:rgba(40,8,30,.94)}
+  .tab{border:0;border-radius:14px;padding:6px 10px;font-size:13px;font-weight:bold;cursor:pointer;background:transparent;color:#3b4f8a;display:flex;flex-direction:column;align-items:center;min-width:64px}
+  .tab b{font-size:24px;line-height:1.1}
+  .tab.on{background:#ffe58a;color:#3a2a00}
+  .tabs.dv .tab{color:#ffc9a8}
+  .tabs.dv .tab.on{background:#ff5a3d;color:#fff}
+  .panel{background:rgba(255,255,255,.95);border-radius:22px;padding:14px;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+  .devil .panel{background:rgba(255,240,232,.96)}
+  .panel h3{margin:2px 0 8px;font-size:22px}
+  .hint{font-size:14px;color:#5b5480;margin:0 0 10px}
+  .grid2{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:14px}
+  @media (max-width:640px){.grid2{grid-template-columns:1fr}}
+  .opts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .opt{border:0;border-radius:12px;padding:7px 11px;font-size:14px;font-weight:bold;cursor:pointer;background:#e6ecff;color:#24407c;box-shadow:0 3px 0 #b6c3ea}
+  .devil .opt{background:#ffe0d3;color:#7a1f3a;box-shadow:0 3px 0 #e8a990}
+  .opt.sel{background:#5b6cff;color:#fff;box-shadow:0 3px 0 #3640b0}
+  .devil .opt.sel{background:#d6283f;color:#fff;box-shadow:0 3px 0 #7a1020}
+  .opt.lock{opacity:.45}
+  .lbl{font-weight:900;font-size:14px;margin-top:6px;color:#4a4270}
+  .go{border:0;border-radius:16px;padding:12px 22px;font-size:20px;font-weight:900;cursor:pointer;background:#ffd23f;color:#3a2a00;box-shadow:0 5px 0 #b38f00}
+  .go:active{transform:translateY(3px);box-shadow:0 2px 0 #b38f00}
+  .go.red{background:#ff5a3d;color:#fff;box-shadow:0 5px 0 #8c1f12}
+  .go.small{font-size:15px;padding:8px 14px}
+  .go:disabled{opacity:.45;cursor:default}
+  .stage{border-radius:20px;height:250px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .angel .stage{background:radial-gradient(circle at 50% 40%,#fff,#cfe9ff)}
+  .devil .stage{background:radial-gradient(circle at 50% 40%,#ffd9c2,#ff9a7a)}
+  .stage .habbg{position:absolute;inset:auto 0 0 0;height:30%;display:flex;align-items:center;justify-content:center;font-size:40px;opacity:.5;letter-spacing:12px}
+  input.name{width:100%;border:2px solid #b6c3ea;border-radius:12px;padding:8px 10px;font-size:17px;font-family:inherit;font-weight:bold;color:#24407c}
+  /* animals */
+  .ani{position:relative;display:inline-flex;align-items:center;justify-content:center;width:1.4em;height:1.4em;line-height:1}
+  .ani .e0{position:relative;z-index:2}
+  .ani .e1{position:absolute;right:-.28em;bottom:-.12em;font-size:.6em;z-index:3}
+  .ani .e2{position:absolute;left:-.25em;top:-.15em;font-size:.48em;z-index:3}
+  .ani .e3{position:absolute;right:-.2em;top:-.2em;font-size:.42em;z-index:3}
+  .ani .tb{position:absolute;left:-.3em;bottom:-.1em;font-size:.4em;z-index:4;filter:none}
+  .ani .wl,.ani .wr{position:absolute;top:.05em;width:.6em;height:.85em;background:linear-gradient(#fff,#dbe9ff);border-radius:60% 10% 60% 40%;z-index:1;box-shadow:0 0 0 .03em #a9c0ee}
+  .ani .wl{left:-.35em;transform:rotate(-25deg);animation:flapL .6s ease-in-out infinite alternate}
+  .ani .wr{right:-.35em;transform:scaleX(-1) rotate(-25deg);animation:flapR .6s ease-in-out infinite alternate}
+  .ani.bat .wl,.ani.bat .wr{background:linear-gradient(#5a2a5a,#2a0a2a);box-shadow:0 0 0 .03em #000}
+  @keyframes flapL{to{transform:rotate(-45deg)}}
+  @keyframes flapR{to{transform:scaleX(-1) rotate(-45deg)}}
+  .ani.glow .e0{filter:drop-shadow(0 0 .12em #fff36b) drop-shadow(0 0 .25em #ffe600)}
+  .ani.slime .e0{filter:drop-shadow(0 .06em 0 #6bdc3a) drop-shadow(0 0 .1em #6bdc3a)}
+  .ani.stink:after{content:"💨";position:absolute;left:-.6em;top:.2em;font-size:.4em;animation:float 1.2s infinite}
+  .bigani{font-size:110px;animation:float 2.2s ease-in-out infinite}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+  .card{border:0;border-radius:16px;background:#f1f5ff;padding:8px 4px 6px;cursor:pointer;text-align:center;box-shadow:0 3px 0 #c2cdee;font-weight:bold;color:#24407c;font-size:12px;position:relative}
+  .devil .card{background:#fff0e8;box-shadow:0 3px 0 #ecb8a0;color:#7a1f3a}
+  .card .ani{font-size:44px;margin:8px 0 6px}
+  .card.sel{outline:4px solid #ffb13b}
+  .card .tier{position:absolute;top:4px;right:6px;font-size:11px;color:#b37d00}
+  .rar-r{background:linear-gradient(#f3ebff,#e1d4ff)!important}
+  .rar-m{background:linear-gradient(#fff6c9,#ffe07a)!important}
+  /* shop */
+  .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+  .item{border-radius:16px;background:#f1f5ff;padding:10px;text-align:center;box-shadow:0 3px 0 #c2cdee}
+  .devil .item{background:#fff0e8;box-shadow:0 3px 0 #ecb8a0}
+  .item .ic{font-size:40px}
+  .item h4{margin:4px 0 2px;font-size:16px}
+  .item p{margin:0 0 8px;font-size:12px;color:#5b5480;min-height:30px}
+  .owned{font-size:13px;font-weight:bold;color:#2e8b3a}
+  /* modal */
+  #modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(10,8,30,.6)}
+  #modal.on{display:flex}
+  #modal .box{background:#fff;border-radius:24px;padding:18px;max-width:520px;width:100%;text-align:center;max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .3s}
+  @keyframes pop{from{transform:scale(.7);opacity:0}}
+  .stars{font-size:34px;letter-spacing:2px;margin:6px 0}
+  .rev{display:flex;gap:8px;align-items:center;text-align:left;background:#f3f5ff;border-radius:12px;padding:6px 10px;margin:6px 0;font-size:14px}
+  .rev b{font-size:26px}
+  .earn{font-size:26px;font-weight:900;color:#2e8b3a;margin:8px 0}
+  /* gates */
+  .gate{display:grid;grid-template-columns:1fr;gap:10px}
+  .soul{display:flex;align-items:center;gap:12px;background:linear-gradient(#fffbea,#fff0c2);border-radius:18px;padding:10px 14px}
+  .soul .face{font-size:64px}
+  .soul h4{margin:0;font-size:22px}
+  .deeds{display:grid;gap:8px}
+  .deed{background:#fff;border-radius:14px;padding:10px 12px;font-size:17px;box-shadow:0 3px 0 #d8dff5;display:flex;gap:10px;align-items:center;animation:pop .35s both}
+  .deed .n{background:#5b6cff;color:#fff;border-radius:50%;min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:900}
+  .deed .w{margin-left:auto;font-weight:900;font-size:18px;min-width:40px;text-align:right}
+  .judge{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .judge button{flex:1;min-width:150px;border:0;border-radius:18px;padding:14px;font-size:20px;font-weight:900;cursor:pointer}
+  .jh{background:linear-gradient(#ffffff,#d4ecff);color:#24407c;box-shadow:0 5px 0 #8fb5e8}
+  .jd{background:linear-gradient(#ff8a5a,#d6283f);color:#fff;box-shadow:0 5px 0 #7a1020}
+  .scale{font-size:15px;font-weight:bold;margin:8px 0;text-align:center}
+  /* town */
+  #street{position:relative;height:min(62vh,480px);border-radius:22px;overflow:hidden;touch-action:manipulation;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  #street .sky{position:absolute;inset:0;transition:background 1s}
+  #street .deco{position:absolute;left:0;right:0;top:12%;font-size:clamp(26px,6vw,54px);white-space:nowrap;display:flex;justify-content:space-around;opacity:.9;pointer-events:none}
+  #street .ground{position:absolute;left:0;right:0;bottom:0;height:62%;pointer-events:none}
+  #street .hud{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;color:#fff;font-weight:900;font-size:18px;text-shadow:0 2px 0 #000a;z-index:9;pointer-events:none}
+  .pp{position:absolute;width:70px;margin-left:-35px;text-align:center;cursor:pointer;z-index:3}
+  .pp .em{font-size:50px;display:inline-block;line-height:1}
+  .pp.walk .em{animation:wob .45s ease-in-out infinite alternate}
+  @keyframes wob{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-3px)}}
+  .pp .tag{display:block;font-size:10px;font-weight:bold;color:#fff;background:rgba(0,0,0,.45);border-radius:6px;padding:1px 3px;white-space:nowrap}
+  .pp.react .em{animation:shake .12s linear infinite}
+  @keyframes shake{0%{transform:translate(-3px,0) rotate(-8deg)}50%{transform:translate(3px,-4px) rotate(8deg)}100%{transform:translate(-3px,0) rotate(-8deg)}}
+  .pp.flee .em:after{content:"💢";position:absolute;font-size:20px;margin-left:-8px}
+  .pp .fx{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:34px;pointer-events:none;animation:fxdrop .4s ease-out both}
+  @keyframes fxdrop{from{transform:translate(-50%,-40px) scale(.5);opacity:0}}
+  .pp .fx.spin{animation:fxspin .5s linear infinite}
+  @keyframes fxspin{to{transform:translateX(-50%) rotate(360deg)}}
+  .bub{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#fff;color:#d6283f;font-weight:900;border-radius:16px;padding:3px 10px;white-space:nowrap;box-shadow:0 3px 0 #0004;animation:pop .2s;z-index:8;pointer-events:none}
+  .floaty{position:absolute;font-weight:900;color:#ffd23f;text-shadow:0 2px 0 #000;pointer-events:none;z-index:9;animation:up 1.1s ease-out forwards;font-size:20px;white-space:nowrap}
+  @keyframes up{to{transform:translateY(-70px);opacity:0}}
+  .jamcar{position:absolute;font-size:46px;z-index:6;pointer-events:none;animation:drive 2.6s linear forwards}
+  @keyframes drive{from{left:-80px}to{left:105%}}
+  .notes{position:absolute;inset:0;pointer-events:none;z-index:7;font-size:30px}
+  .tbar{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 4px}
+  .tbtn{position:relative;flex:0 0 auto;border:0;border-radius:14px;width:78px;padding:6px 2px;cursor:pointer;background:#fff0e8;color:#7a1f3a;font-weight:bold;font-size:11px;box-shadow:0 3px 0 #ecb8a0;overflow:hidden}
+  .tbtn b{display:block;font-size:30px}
+  .tbtn.sel{background:#ff5a3d;color:#fff;box-shadow:0 3px 0 #7a1020}
+  .tbtn .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);pointer-events:none}
+  .areas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .ticker{margin-top:8px;background:#2a0a1e;color:#ffd23f;border-radius:12px;padding:6px 10px;font-size:14px;font-weight:bold;white-space:nowrap;overflow:hidden}
+  .ticker span{display:inline-block;padding-left:100%;animation:tick 14s linear infinite}
+  @keyframes tick{to{transform:translateX(-100%)}}
+  .zoo .card{cursor:default}
+  .center{text-align:center}
+  .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+  .fall{animation:fall 1.4s ease-in both}
+  @keyframes fall{0%{transform:translateY(-120px) scale(.4)}60%{transform:translateY(10px) scale(1.1)}100%{transform:none}}
+</style>
+</head>
+<body class="title">
+<a id="back" href="/">⬅ All games</a>
+<button id="snd" title="Sound">🔊</button>
+
+<!-- TITLE -->
+<div class="screen on" id="sTitle"><div class="wrap">
+  <h1 class="big">HALO or HORNS</h1>
+  <div class="tagline">Pick a side. Will you make the world happier... or grumpier? 😇😈</div>
+  <div class="choose">
+    <button class="pick a" data-act="side" data-v="angel">
+      <svg viewBox="0 0 160 160" aria-hidden="true">
+        <ellipse cx="45" cy="82" rx="30" ry="40" fill="#fff" stroke="#bcd3f5" stroke-width="3" transform="rotate(-25 45 82)"/>
+        <ellipse cx="115" cy="82" rx="30" ry="40" fill="#fff" stroke="#bcd3f5" stroke-width="3" transform="rotate(25 115 82)"/>
+        <path d="M52 150 L80 80 L108 150 Z" fill="#fdfdff" stroke="#cfdcf5" stroke-width="3"/>
+        <circle cx="80" cy="68" r="28" fill="#ffd9b8"/>
+        <path d="M54 62 Q60 36 80 38 Q102 36 106 62 Q96 48 80 50 Q64 48 54 62Z" fill="#ffcf4a"/>
+        <circle cx="70" cy="70" r="4" fill="#2a2147"/><circle cx="90" cy="70" r="4" fill="#2a2147"/>
+        <circle cx="64" cy="79" r="5" fill="#ffb0b0" opacity=".7"/><circle cx="96" cy="79" r="5" fill="#ffb0b0" opacity=".7"/>
+        <path d="M70 82 Q80 90 90 82" stroke="#2a2147" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="80" cy="26" rx="26" ry="8" fill="none" stroke="#ffd23f" stroke-width="6"/>
+      </svg>
+      <h2>Be Sunny the Angel</h2>
+      <p>Make new animals for Earth and get Halo Tokens when the world loves them. Buy eggs, merge animals, and judge people at the Cloud Gate by 3 big things they did.</p>
+    </button>
+    <button class="pick d" data-act="side" data-v="devil">
+      <svg viewBox="0 0 160 160" aria-hidden="true">
+        <path d="M112 120 Q150 120 140 90 Q136 80 146 74 L150 88 L138 86" stroke="#7a0f1f" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M50 150 Q50 100 80 100 Q110 100 110 150Z" fill="#c0182e"/>
+        <circle cx="80" cy="74" r="32" fill="#ff4a4a"/>
+        <path d="M56 50 L48 20 L68 44Z" fill="#fff2d0"/><path d="M104 50 L112 20 L92 44Z" fill="#fff2d0"/>
+        <path d="M64 66 L76 70" stroke="#2a0a1e" stroke-width="4" stroke-linecap="round"/><path d="M96 66 L84 70" stroke="#2a0a1e" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="70" cy="76" r="4" fill="#2a0a1e"/><circle cx="90" cy="76" r="4" fill="#2a0a1e"/>
+        <path d="M64 88 Q80 102 96 88" stroke="#2a0a1e" stroke-width="4" fill="#fff" stroke-linecap="round"/>
+        <line x1="30" y1="150" x2="40" y2="70" stroke="#8a5a2a" stroke-width="5" stroke-linecap="round"/>
+        <path d="M40 70 Q30 50 46 34 Q48 54 40 70Z" fill="#ffe066" stroke="#e0b020" stroke-width="2"/>
+      </svg>
+      <h2>Be Scamp the Devil</h2>
+      <p>Use FUNNY tortures (tickle machine, pie in the face, slime bucket!) and get Mischief Coins for the loudest screams and giggles. Make pesky animals that annoy the whole planet.</p>
+    </button>
+  </div>
+  <div class="moodbox">
+    <b>🌍 World Mood: <span id="moodTxt"></span></b>
+    <div class="meter"><i id="moodPin">🌍</i></div>
+    <div style="font-size:13px">Angels make Earth happier. Devils make it grumpier. Devils get bonus coins when the world is very happy, and angels get bonus tokens when it is very grumpy!</div>
+  </div>
+  <div class="thanks">Big thanks to Alessandro and Chris for helping test! 😇😈</div>
+</div></div>
+
+<!-- SIDE SCREEN -->
+<div class="screen" id="sSide"><div class="wrap">
+  <div class="bar">
+    <button class="go small" data-act="home">⬅ Switch side</button>
+    <span class="who" id="who"></span>
+    <span class="minimood">🌍 <span class="meter"><i id="moodPin2">🌍</i></span></span>
+    <span class="cur" id="cur"></span>
+  </div>
+  <div id="view"></div>
+</div></div>
+<div class="tabs" id="tabs" style="display:none"></div>
+
+<div id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+(function(){
+'use strict';
+// ------------------------------------------------------------------ data
+var HABS = {ocean:['🌊','Ocean'],jungle:['🌴','Jungle'],arctic:['🧊','Arctic'],desert:['🏜️','Desert'],sky:['☁️','Sky'],farm:['🚜','Farm'],city:['🏙️','City'],savanna:['🦒','Savanna']};
+var COLORS = {
+  nat:['Natural','none','#ddd'], pink:['Pink','hue-rotate(300deg) saturate(1.4)','#ff9ad5'], blue:['Blue','hue-rotate(190deg) saturate(1.3)','#7ab8ff'],
+  green:['Green','hue-rotate(90deg) saturate(1.3)','#7be36b'], purple:['Purple','hue-rotate(250deg) saturate(1.5)','#b98cff'], gold:['Gold','sepia(1) saturate(4) hue-rotate(-10deg) brightness(1.1)','#ffd23f']
+};
+function B(e,n,h,r){return {e:e,n:n,h:h,r:r};}
+var ANGEL_BASES = {
+  cat:B('🐱','Cat',['city','farm'],'c'), dog:B('🐶','Dog',['city','farm'],'c'), bunny:B('🐰','Bunny',['farm'],'c'), frog:B('🐸','Frog',['jungle'],'c'),
+  penguin:B('🐧','Penguin',['arctic','ocean'],'c'), fish:B('🐟','Fish',['ocean'],'c'), owl:B('🦉','Owl',['sky','jungle'],'c'), pig:B('🐷','Pig',['farm'],'c'),
+  fox:B('🦊','Fox',['arctic','city'],'c'), lizard:B('🦎','Lizard',['desert'],'c'),
+  turtle:B('🐢','Turtle',['ocean'],'r'), camel:B('🐫','Camel',['desert'],'r'), monkey:B('🐒','Monkey',['jungle'],'r'), parrot:B('🦜','Parrot',['jungle','sky'],'r'),
+  lion:B('🦁','Lion',['savanna'],'r'), elephant:B('🐘','Elephant',['savanna'],'r'), giraffe:B('🦒','Giraffe',['savanna'],'r'), dolphin:B('🐬','Dolphin',['ocean'],'r'),
+  octopus:B('🐙','Octopus',['ocean'],'r'), eagle:B('🦅','Eagle',['sky'],'r'), panda:B('🐼','Panda',['jungle'],'r'),
+  unicorn:B('🦄','Unicorn',['sky','farm'],'m'), dragon:B('🐉','Dragon',['sky','desert'],'m'), whale:B('🐳','Whale',['ocean','arctic'],'m'), peacock:B('🦚','Peacock',['jungle','farm'],'m')
+};
+var DEVIL_BASES = {
+  mosquito:B('🦟','Mosquito',['jungle','city'],'c'), rat:B('🐀','Rat',['city'],'c'), skunk:B('🦨','Skunk',['farm','city'],'c'), bat:B('🦇','Bat',['sky','jungle'],'c'),
+  goat:B('🐐','Goat',['farm'],'c'), pigeon:B('🐦','Pigeon',['city','sky'],'c'), crab:B('🦀','Crab',['ocean'],'c'), snail:B('🐌','Snail',['farm','jungle'],'c'), seal:B('🦭','Seal',['arctic','ocean'],'c'),
+  raccoon:B('🦝','Raccoon',['city'],'r'), spider:B('🕷️','Spider',['jungle','desert'],'r'), hippo:B('🦛','Hippo',['savanna'],'r'), llama:B('🦙','Llama',['desert'],'r'),
+  shark:B('🦈','Shark',['ocean'],'r'), gorilla:B('🦍','Gorilla',['jungle'],'r'), cow:B('🐮','Cow',['farm','savanna'],'r'), squid:B('🦑','Squid',['ocean'],'r'),
+  trex:B('🦖','T-Rex',['desert','jungle'],'m'), mammoth:B('🦣','Mammoth',['arctic'],'m'), grumpydragon:B('🐲','Grumpy Dragon',['sky','desert'],'m')
+};
+function T(e,n,fit,cost){return {e:e,n:n,fit:fit,cost:cost};}
+var ANGEL_TRAITS = {
+  wings:T('🪶','Fluffy Wings',['sky','jungle'],0), glow:T('✨','Glows in the Dark',['ocean','arctic','city'],0), fluffy:T('☁️','Extra Fluffy',['arctic','farm'],0),
+  speed:T('⚡','Super Speed',['desert','savanna'],30), sing:T('🎵','Sings Songs',['jungle','city'],30), rainbow:T('🌈','Rainbow Spots',['farm','sky'],40),
+  swim:T('🫧','Bubble Swimmer',['ocean'],40), giant:T('🏔️','Giant Size',['savanna','desert'],50), tiny:T('🔍','Pocket Size',['city','farm'],50)
+};
+var DEVIL_TRAITS = {
+  stink:T('💨','Super Stinky',['farm','city','jungle'],0), loud:T('📢','Snores Super Loud',['city','savanna'],0), sock:T('🧦','Sock Stealer',['city','farm'],0),
+  slime:T('💚','Leaves Slime Trails',['jungle','ocean'],30), sneeze:T('🤧','Sneezes Glitter',['sky','arctic'],30), hiccup:T('🎺','Trumpet Hiccups',['desert','savanna'],40),
+  sand:T('🏖️','Kicks Sand Everywhere',['desert','ocean'],40), fridge:T('🍕','Raids the Fridge',['city','arctic'],50), wings:T('🦇','Flaps In Your Face',['sky','jungle'],50)
+};
+var EGGS = {
+  angel:[{id:'c',e:'🥚',n:'Cloud Egg',p:20,d:'A common animal'},{id:'r',e:'🪺',n:'Rainbow Egg',p:60,d:'A rare animal (or better!)'},{id:'m',e:'🌟',n:'Star Egg',p:150,d:'A mythic animal like a Unicorn or Dragon'}],
+  devil:[{id:'c',e:'🫙',n:'Goo Jar',p:20,d:'A common pest'},{id:'r',e:'🧪',n:'Bubbling Potion',p:60,d:'A rare pest (or better!)'},{id:'m',e:'🌋',n:'Volcano Box',p:150,d:'A mythic pest like a Tiny T-Rex'}]
+};
+var TORTURES = [
+  {id:'tickle',e:'🪶',n:'Tickle Machine',loud:10,cost:0,cd:1.2,w:['HAHAHA STOP!','HEE HEE NOOO!','AHAHAHA!'],laugh:1},
+  {id:'whoopee',e:'💨',n:'Whoopee Cushion',loud:12,cost:0,cd:1.5,w:['PFFFT?!','IT WASN\'T ME!','OH NO!']},
+  {id:'rain',e:'🌧️',n:'Personal Rain Cloud',loud:16,cost:40,cd:2.5,w:['HEY!','MY HAIR!','NOT AGAIN!']},
+  {id:'salt',e:'🧂',n:'Salt in the Lemonade',loud:20,cost:70,cd:2,w:['BLEHHH!','YUCK!','PTOOEY!']},
+  {id:'ice',e:'🧊',n:'Ice Cube Down the Shirt',loud:26,cost:110,cd:2.5,w:['BRRRR!','EEEK COLD!','AAAAH!']},
+  {id:'sock',e:'🧦',n:'Stinky Sock Smell',loud:30,cost:160,cd:3,w:['PEE-YOO!','EWWWW!','MY NOSE!']},
+  {id:'spider',e:'🕷️',n:'Rubber Spider',loud:35,cost:220,cd:3,w:['EEEEEEK!','AAAAAH!','GET IT OFF!']},
+  {id:'slime',e:'🟢',n:'Slime Bucket',loud:42,cost:300,cd:3.5,w:['SLIMED?!','GOOOEY!','EWWW!']},
+  {id:'pie',e:'🥧',n:'Pie in the Face',loud:50,cost:400,cd:4,w:['SPLAT?!','MMMF!','MY FACE!']},
+  {id:'music',e:'🎵',n:'Endless Elevator Music',loud:28,cost:520,cd:9,area:1,w:['NOT THIS SONG!','MAKE IT STOP!','LA LA LA NOOO!']},
+  {id:'jam',e:'🚗',n:'Giant Traffic Jam',loud:34,cost:700,cd:10,area:1,w:['HONK HONK!','MOVE IT!','I\'M SO LATE!']}
+];
+var TBYID = {}; TORTURES.forEach(function(t){TBYID[t.id]=t;});
+var VICTIMS = [
+  {e:'👴',n:'Grandpa Gus',weak:'whoopee'}, {e:'👵',n:'Granny Pearl',weak:'spider'}, {e:'🧑‍🍳',n:'Chef Basil',weak:'salt'},
+  {e:'🧑‍💼',n:'Office Owen',weak:'rain'}, {e:'🏃',n:'Jogger Jade',weak:'ice'}, {e:'🧑‍🎤',n:'Rocker Riley',weak:'music'},
+  {e:'🧑‍🎨',n:'Painter Pia',weak:'slime'}, {e:'🧑‍🔬',n:'Scientist Sam',weak:'sock'}, {e:'💃',n:'Dancer Dot',weak:'tickle'},
+  {e:'🤵',n:'Mayor Moe',weak:'pie'}, {e:'👷',n:'Builder Bo',weak:'jam'}, {e:'🤡',n:'Clown Bingo',weak:'',clown:1}
+];
+var AREAS = [
+  {id:'town',n:'Town Square',e:'🏘️',need:0,mult:1,sky:['#7ec8ff','#d6f0ff'],ground:'#9fd56a',deco:'🏠 🌳 🏪 🌳 🏠'},
+  {id:'beach',n:'Sunny Beach',e:'🏖️',need:300,mult:1.3,sky:['#5fc8ff','#fff3c4'],ground:'#ffe29a',deco:'🌴 ⛱️ 🌊 ⛱️ 🌴'},
+  {id:'fair',n:'County Fair',e:'🎡',need:1000,mult:1.6,sky:['#ffb36b','#ffe7c4'],ground:'#c4e07a',deco:'🎡 🎪 🍿 🎠 🎢'}
+];
+var SOUL_NAMES = ['Rosa','Theo','Priya','Marcus','Lena','Omar','Hana','Felix','Gus','Bea','Kenji','Nora','Diego','Ivy','Sam','Mila','Rex','Zoe','Arlo','June','Ravi','Tess','Hugo','Lulu'];
+var SOUL_FACES = ['👵','👴','🧓','👩','👨','🧑','👩‍🦰','👨‍🦱','👩‍🦳','🧔','👱','👩‍🦱'];
+var SOUL_JOBS = ['baker','mail carrier','farmer','teacher','bus driver','dentist','pilot','zookeeper','plumber','librarian','chef','firefighter','painter','scientist'];
+var DEEDS = {
+  3:['Saved a kitten stuck in a really tall tree','Gave all their birthday money to the animal shelter','Taught their neighbor how to read','Helped at the food bank every Saturday for 20 years','Built a new playground for the town kids','Returned a lost wallet with all the money still inside','Rescued a family\'s dog during a big storm','Stood up for the new kid when others were mean'],
+  1:['Held the door open for strangers','Said thank you to the bus driver every day','Shared their snacks at lunch','Picked up litter at the park','Helped a neighbor carry groceries','Broke a window, but mowed the neighbor\'s lawn all summer to pay it back','Watered their grandma\'s plants every week'],
+  '-1':['Lied about finishing their homework','Stole the last cookies from the cookie jar','Never returned a library book','Cut in line at the ice cream truck','Blamed the dog for breaking a lamp','Peeked at their birthday presents early','Hid broccoli in a plant pot so they didn\'t have to eat it'],
+  '-3':['Was mean to the new kid every single day','Took money from the school fundraiser jar','Broke a neighbor\'s window and ran away','Cheated in the town baking contest and blamed someone else','Kept a lost puppy instead of giving it back to its sad owner','Stomped on a sandcastle a little kid worked on all day','Spread mean rumors about their best friend']
+};
+var REV = {
+  angel:{lo:['Hmm... it\'s a bit weird.','My cat is scared of it.','Why is it living in the wrong place?','It sneezed on my sandwich.'],
+         mid:['Pretty cute!','My grandma likes it.','I would pet it.','Nice, but I\'ve seen cuter.'],
+         hi:['I WANT ONE AS A PET!','Best animal ever made!','The whole planet is smiling!','I cried happy tears!']},
+  devil:{lo:['Meh, barely annoying.','Actually... kind of cute?','I didn\'t even notice it.','It just took a nap.'],
+         mid:['Ugh, it keeps beeping at night.','It stole ONE sock. One!','Grr, my picnic!','Why is it on my car?'],
+         hi:['WHO MADE THIS?! IT\'S EVERYWHERE!','It snored so loud my house shook!','Ewww, my whole town smells!','It ate my homework AND my lunch!']}
+};
+var FOLKS = ['👩','👨','🧒','👵','👴','🧑','👧','👦'];
+var NEWS = ['BREAKING: Picnics ruined all over town!','Scientists confused: why is everyone so grumpy?','Mayor asks: who keeps putting salt in the lemonade?','Local clown says pranks are "pretty good actually"','Sock shortage reported as stinky socks go missing'];
+
+// ------------------------------------------------------------------ save
+var KEY = 'haloOrHorns';
+function freshSide(start, traits){
+  return {cur:0, owned:start.map(function(b){return mk([b]);}), traits:traits, sent:[], combos:{}, earned:0};
+}
+var uidN = 1;
+function mk(parts, name, tier){return {u:uidN++, parts:parts, name:name||null, tier:tier||0};}
+function fresh(){
+  var a = freshSide(['cat','frog','penguin','owl'],['wings','glow','fluffy']);
+  var d = freshSide(['mosquito','rat','skunk','bat'],['stink','loud','sock']);
+  a.cur = 10; d.cur = 10;
+  a.judged=0; a.correct=0; a.best=0;
+  d.tort={tickle:1,whoopee:1}; d.loudest=0; d.screams=0; d.area='town';
+  return {v:1, mood:50, sound:true, angel:a, devil:d, uid:uidN};
+}
+var S;
+try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S=null; }
+if(!S || S.v!==1) S = fresh();
+uidN = Math.max(S.uid||1, uidN);
+function save(){ S.uid = uidN; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+// ------------------------------------------------------------------ helpers
+function $(id){return document.getElementById(id);}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var BAD = /(poop|stupid|dumb|idiot|hate|kill|butt|fart|damn|hell|crap|sucks|chiara)/i;
+function cleanName(s){ s = String(s||'').replace(/[^\w \-'!]/g,'').trim().slice(0,18); return BAD.test(s)?'':s; }
+var side = null;              // 'angel' | 'devil'
+function SD(){ return S[side]; }
+function BASES(){ return side==='angel'?ANGEL_BASES:DEVIL_BASES; }
+function TRAITS(){ return side==='angel'?ANGEL_TRAITS:DEVIL_TRAITS; }
+function curName(){ return side==='angel'?'✨ Halo Tokens':'🪙 Mischief Coins'; }
+function curIcon(){ return side==='angel'?'✨':'🪙'; }
+function baseName(a){ return a.name || BASES()[a.parts[0]].n; }
+function habsOf(a){ var o={}; a.parts.forEach(function(p){ (BASES()[p]||{h:[]}).h.forEach(function(h){o[h]=1;}); }); return Object.keys(o); }
+function rarOf(a){ if(a.tier>=2) return 'm'; var r='c'; a.parts.forEach(function(p){ var x=BASES()[p].r; if(x==='m') r='m'; else if(x==='r'&&r==='c') r='r'; }); return r; }
+function animalHTML(a, trait, color, bases){
+  bases = bases || BASES();
+  var cls = 'ani', inner = '', f = color && COLORS[color] ? COLORS[color][1] : 'none';
+  if(trait==='glow') cls+=' glow';
+  if(trait==='slime') cls+=' slime';
+  if(trait==='stink') cls+=' stink';
+  if(trait==='wings'){ inner += '<span class="wl"></span><span class="wr"></span>'; if(side==='devil') cls+=' bat'; }
+  var sc = trait==='giant'?1.35:trait==='tiny'?0.65:1;
+  a.parts.slice(0,4).forEach(function(p,i){ inner += '<span class="e'+i+'" style="filter:'+f+'">'+bases[p].e+'</span>'; });
+  var T = (side==='angel'?ANGEL_TRAITS:DEVIL_TRAITS)[trait];
+  if(T && ['wings','glow','giant','tiny','slime','stink'].indexOf(trait)<0) inner += '<span class="tb">'+T.e+'</span>';
+  return '<span class="'+cls+'" style="transform:scale('+sc+')">'+inner+'</span>';
+}
+
+// ------------------------------------------------------------------ sound
+var AC=null;
+function ac(){ if(!S.sound) return null; if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } } if(AC.state==='suspended') AC.resume(); return AC; }
+function tone(f, d, type, f2, vol, when){
+  var c = ac(); if(!c) return;
+  var t = c.currentTime + (when||0), o = c.createOscillator(), g = c.createGain();
+  o.type = type||'square'; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2, t+d);
+  g.gain.setValueAtTime(vol||0.08,t); g.gain.exponentialRampToValueAtTime(0.001,t+d);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+d+0.02);
+}
+function sClick(){ tone(660,0.06,'square',880,0.05); }
+function sCoin(){ tone(988,0.07,'square',null,0.06); tone(1319,0.12,'square',null,0.06,0.07); }
+function sMagic(){ [523,659,784,1047].forEach(function(f,i){ tone(f,0.18,'triangle',null,0.07,i*0.08); }); }
+function sBoo(){ tone(300,0.3,'sawtooth',150,0.06); }
+function sScream(loud, laugh){
+  var v = clamp(0.03+loud/600,0.04,0.16);
+  if(laugh){ for(var i=0;i<5;i++) tone(700-i*40,0.09,'square',500,v,i*0.11); return; }
+  tone(900+loud*6, 0.15+loud/250, 'sawtooth', 380, v); tone(1200+loud*4, 0.12, 'triangle', 600, v*0.6, 0.05);
+}
+function sElevator(){ var n=[523,659,784,659,587,698,880,698,523,659,784,1047]; n.forEach(function(f,i){ tone(f,0.22,'sine',null,0.06,i*0.24); }); }
+
+// ------------------------------------------------------------------ mood
+function moodSet(v){ S.mood = clamp(v,0,100); paintMood(); }
+function moodWord(){ var m=S.mood; return m>=80?'Super Happy 😄':m>=60?'Happy 🙂':m>=40?'Okay 😐':m>=20?'Grumpy 😠':'Super Grumpy 😤'; }
+function paintMood(){
+  var face = S.mood>=60?'😄':S.mood>=40?'😐':'😠';
+  ['moodPin','moodPin2'].forEach(function(id){ var e=$(id); if(e){ e.style.left=S.mood+'%'; e.textContent=face; } });
+  var t=$('moodTxt'); if(t) t.textContent = moodWord()+' ('+Math.round(S.mood)+'%)';
+}
+function moodBonus(){ return side==='angel' ? (S.mood<40?1.5:1) : (S.mood>60?1.5:1); }
+
+// ------------------------------------------------------------------ screens
+var tab = null;
+var ATABS = [['lab','🧪','Lab'],['merge','🌀','Merge'],['gate','☁️','Cloud Gate'],['zoo','🌍','Earth'],['shop','🛍️','Shop']];
+var DTABS = [['town','😈','Tortures'],['lab','🧪','Pest Lab'],['merge','🌀','Merge'],['zoo','🌍','Earth'],['shop','🛍️','Shop']];
+function goHome(){
+  stopTown(); side=null; document.body.className='title';
+  $('sTitle').classList.add('on'); $('sSide').classList.remove('on'); $('tabs').style.display='none'; paintMood(); save();
+}
+function goSide(s){
+  side = s; document.body.className = s;
+  $('sTitle').classList.remove('on'); $('sSide').classList.add('on');
+  $('who').textContent = s==='angel' ? '😇 Sunny the Angel' : '😈 Scamp the Devil';
+  var T = s==='angel'?ATABS:DTABS, tb=$('tabs');
+  tb.className = 'tabs'+(s==='devil'?' dv':''); tb.style.display='flex';
+  tb.innerHTML = T.map(function(t){ return '<button class="tab" data-act="tab" data-v="'+t[0]+'"><b>'+t[1]+'</b>'+t[2]+'</button>'; }).join('');
+  showTab(T[0][0]);
+}
+function showTab(t){
+  stopTown(); tab = t;
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){ b.classList.toggle('on', b.getAttribute('data-v')===t); });
+  paintCur(); paintMood();
+  ({lab:renderLab, merge:renderMerge, gate:renderGate, zoo:renderZoo, shop:renderShop, town:renderTown})[t]();
+  window.scrollTo(0,0);
+}
+function paintCur(){ $('cur').textContent = curIcon()+' '+Math.floor(SD().cur); }
+function addCur(n){ SD().cur += n; SD().earned = (SD().earned||0)+Math.max(0,n); paintCur(); save(); }
+
+// ------------------------------------------------------------------ modal
+function modal(html){ $('mbox').innerHTML = html; $('modal').classList.add('on'); }
+function closeModal(){ $('modal').classList.remove('on'); }
+
+// ------------------------------------------------------------------ LAB (both sides)
+var lab = {u:null, trait:null, hab:null, color:'nat', name:''};
+var trend = {angel:null, devil:null, left:{angel:0,devil:0}};
+function newTrend(){
+  var kinds = ['hab','color','trait'], k = pick(kinds), v;
+  if(k==='hab') v = pick(Object.keys(HABS)); else if(k==='color') v = pick(Object.keys(COLORS).slice(1)); else v = pick(Object.keys(TRAITS()));
+  trend[side] = {k:k, v:v}; trend.left[side] = 3;
+}
+function trendText(){
+  var t = trend[side]; if(!t) return '';
+  var what = t.k==='hab' ? HABS[t.v][0]+' '+HABS[t.v][1]+' animals' : t.k==='color' ? COLORS[t.v][0]+' animals' : TRAITS()[t.v].e+' '+TRAITS()[t.v].n;
+  return side==='angel' ? '📰 Today Earth LOVES: <b>'+what+'</b>' : '📰 Today Earth is extra bugged by: <b>'+what+'</b>';
+}
+function renderLab(){
+  var d = SD();
+  if(!trend[side]) newTrend();
+  if(!lab.u || !d.owned.some(function(a){return a.u===lab.u;})) lab.u = d.owned[0] && d.owned[0].u;
+  if(!lab.trait || d.traits.indexOf(lab.trait)<0) lab.trait = d.traits[0];
+  if(!lab.hab) lab.hab = 'farm';
+  var a = d.owned.filter(function(x){return x.u===lab.u;})[0];
+  var ang = side==='angel';
+  var h = '<div class="panel"><h3>'+(ang?'🧪 Animal Lab':'🧪 Pest Lab')+'</h3><p class="hint">'+(ang
+    ? 'Design an animal and send it to Earth. Put it in the right home and give it a power that fits. The happier Earth is, the more Halo Tokens you get!'
+    : 'Make a pesky animal and unleash it on Earth. The MORE annoyed Earth gets, the more Mischief Coins you get! (Silly annoying, never scary.)')+'</p>';
+  h += '<p class="hint">'+trendText()+'</p><div class="grid2"><div>';
+  h += '<div class="stage" id="labStage"><div class="habbg">'+HABS[lab.hab][0]+HABS[lab.hab][0]+HABS[lab.hab][0]+'</div><span class="bigani">'+(a?animalHTML(a,lab.trait,lab.color):'')+'</span></div>';
+  h += '<div class="lbl">Name</div><input class="name" id="labName" maxlength="18" placeholder="'+esc(a?baseName(a):'')+'" value="'+esc(lab.name)+'">';
+  h += '<div class="row"><button class="go'+(ang?'':' red')+'" data-act="send">'+(ang?'🌍 Send to Earth!':'😈 Unleash on Earth!')+'</button></div></div><div>';
+  h += '<div class="lbl">1. Pick your '+(ang?'animal':'pest')+'</div><div class="opts">';
+  d.owned.forEach(function(x){ h += '<button class="opt'+(x.u===lab.u?' sel':'')+'" data-act="labA" data-v="'+x.u+'" style="font-size:22px" title="'+esc(baseName(x))+'">'+animalHTML(x)+'</button>'; });
+  h += '</div><div class="lbl">2. Super power</div><div class="opts">';
+  Object.keys(TRAITS()).forEach(function(k){ var t=TRAITS()[k], own=d.traits.indexOf(k)>=0;
+    h += '<button class="opt'+(k===lab.trait?' sel':'')+(own?'':' lock')+'" data-act="labT" data-v="'+k+'">'+t.e+' '+t.n+(own?'':' 🔒')+'</button>'; });
+  h += '</div><div class="lbl">3. Where it lives</div><div class="opts">';
+  Object.keys(HABS).forEach(function(k){ h += '<button class="opt'+(k===lab.hab?' sel':'')+'" data-act="labH" data-v="'+k+'">'+HABS[k][0]+' '+HABS[k][1]+'</button>'; });
+  h += '</div><div class="lbl">4. Color</div><div class="opts">';
+  Object.keys(COLORS).forEach(function(k){ h += '<button class="opt'+(k===lab.color?' sel':'')+'" data-act="labC" data-v="'+k+'"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+COLORS[k][2]+'"></span> '+COLORS[k][0]+'</button>'; });
+  h += '</div></div></div></div>';
+  $('view').innerHTML = h;
+  $('labName').addEventListener('input', function(e){ lab.name = e.target.value; });
+}
+function rate(a, trait, hab, color){
+  var d = SD(), T = TRAITS()[trait], s = 2, why = [];
+  if(habsOf(a).indexOf(hab)>=0){ s+=1.2; why.push('lives in the right place'); } else { s-=0.3; why.push('is in a strange home'); }
+  if(T.fit.indexOf(hab)>=0){ s+=0.9; why.push('has a power that fits'); }
+  s += 0.35*a.tier;
+  var tr = trend[side];
+  if(tr && ((tr.k==='hab'&&tr.v===hab)||(tr.k==='color'&&tr.v===color)||(tr.k==='trait'&&tr.v===trait))){ s+=0.7; why.push('matches today\'s news'); }
+  var key = a.parts.slice().sort().join('+')+'|'+trait+'|'+hab+'|'+color, n = d.combos[key]||0;
+  if(n){ s -= 0.9*n; why.push('Earth has seen this one '+n+' time'+(n>1?'s':'')+' already'); }
+  d.combos[key] = n+1;
+  s += rnd(-0.4,0.4);
+  s = Math.round(clamp(s,1,5)*2)/2;
+  return {s:s, why:why};
+}
+function starStr(s, icon, off){ var o=''; for(var i=1;i<=5;i++) o += i<=s ? icon : (i-0.5===s ? '<span style="opacity:.55">'+icon+'</span>' : '<span style="opacity:.18">'+(off||icon)+'</span>'); return o; }
+function doSend(){
+  var d = SD(), a = d.owned.filter(function(x){return x.u===lab.u;})[0]; if(!a) return;
+  if(d.traits.indexOf(lab.trait)<0){ return; }
+  var nm = cleanName(lab.name) || baseName(a);
+  var r = rate(a, lab.trait, lab.hab, lab.color);
+  var cur = Math.round(r.s*r.s*1.2*(1+0.4*a.tier)*moodBonus());
+  var ang = side==='angel';
+  d.sent.unshift({parts:a.parts.slice(), name:nm, trait:lab.trait, hab:lab.hab, color:lab.color, s:r.s, tier:a.tier});
+  if(d.sent.length>60) d.sent.length=60;
+  addCur(cur);
+  moodSet(S.mood + (ang?1:-1)*(r.s-1.5)*0.9);
+  trend.left[side]--; if(trend.left[side]<=0) newTrend();
+  var bucket = r.s<=2?'lo':r.s<4?'mid':'hi';
+  var revs = '';
+  var used = {};
+  for(var i=0;i<3;i++){ var c; do{ c=pick(REV[side][bucket]); }while(used[c]); used[c]=1; revs += '<div class="rev"><b>'+pick(FOLKS)+'</b>'+esc(c)+'</div>'; }
+  ang ? sMagic() : sScream(r.s*12);
+  modal('<div class="fall" style="font-size:96px">'+animalHTML(a,lab.trait,lab.color)+'</div><h2 style="margin:6px 0">'+esc(nm)+' landed in the '+HABS[lab.hab][1]+'!</h2>'+
+    '<div class="stars">'+starStr(r.s, ang?'⭐':'😈')+'</div>'+
+    '<div class="hint">'+(ang?'Earth gave it ':'Earth\'s annoyance level: ')+r.s+' / 5. It '+esc(r.why.join(', '))+'.</div>'+revs+
+    '<div class="earn">+'+cur+' '+curName()+(moodBonus()>1?' (mood bonus!)':'')+'</div>'+
+    '<button class="go'+(ang?'':' red')+'" data-act="close">Yay!</button>');
+  lab.name='';
+  paintCur(); save();
+}
+
+// ------------------------------------------------------------------ MERGE
+var msel = [];
+function mergeName(a,b){
+  var x = baseName(a), y = baseName(b);
+  var s = x.slice(0, Math.ceil(x.length/2)) + y.slice(Math.max(1, Math.floor((y.length-1)/2))).toLowerCase();
+  return s.charAt(0).toUpperCase()+s.slice(1);
+}
+function renderMerge(){
+  var d = SD(), ang = side==='angel';
+  msel = msel.filter(function(u){ return d.owned.some(function(a){return a.u===u;}); });
+  var h = '<div class="panel"><h3>🌀 '+(ang?'Merge Animals':'Merge Pests')+'</h3><p class="hint">Pick two to squish together into a brand-new '+(ang?'animal':'pest')+'. The two you pick are used up, but the new one is a higher tier and Earth rates higher tiers better. Get more from the Shop!</p>';
+  h += '<div class="stage" style="height:170px;gap:20px;font-size:64px">';
+  var A = d.owned.filter(function(x){return x.u===msel[0];})[0], Bb = d.owned.filter(function(x){return x.u===msel[1];})[0];
+  h += (A?animalHTML(A):'❔')+'<span style="font-size:40px">➕</span>'+(Bb?animalHTML(Bb):'❔');
+  if(A&&Bb){ var prev = {parts:A.parts.concat(Bb.parts).slice(0,4),tier:0}; h += '<span style="font-size:40px">=</span>'+animalHTML(prev); }
+  h += '</div>';
+  if(A&&Bb) h += '<div class="center" style="margin:8px 0"><b>'+esc(mergeName(A,Bb))+'</b> (tier '+(Math.min(4,Math.max(A.tier,Bb.tier)+1))+')</div>';
+  h += '<div class="row" style="margin-bottom:10px"><button class="go'+(ang?'':' red')+'" data-act="merge" '+(A&&Bb?'':'disabled')+'>🌀 MERGE!</button></div>';
+  if(d.owned.length<2) h += '<p class="hint center">You need at least 2. Visit the Shop to get more!</p>';
+  h += '<div class="cards">';
+  d.owned.forEach(function(x){ var r = rarOf(x);
+    h += '<button class="card'+(msel.indexOf(x.u)>=0?' sel':'')+(r!=='c'?' rar-'+r:'')+'" data-act="msel" data-v="'+x.u+'">'+(x.tier?'<span class="tier">★'+x.tier+'</span>':'')+animalHTML(x)+'<br>'+esc(baseName(x))+'</button>'; });
+  h += '</div></div>';
+  $('view').innerHTML = h;
+}
+function doMerge(){
+  var d = SD();
+  var A = d.owned.filter(function(x){return x.u===msel[0];})[0], Bb = d.owned.filter(function(x){return x.u===msel[1];})[0];
+  if(!A||!Bb) return;
+  var parts = A.parts.concat(Bb.parts).filter(function(p,i,arr){ return arr.indexOf(p)===i; }).slice(0,4);
+  if(parts.length<2) parts = A.parts.concat(Bb.parts).slice(0,2);
+  var n = mk(parts, mergeName(A,Bb), Math.min(4, Math.max(A.tier,Bb.tier)+1));
+  d.owned = d.owned.filter(function(x){ return x.u!==A.u && x.u!==Bb.u; });
+  d.owned.unshift(n); msel=[]; lab.u = n.u; save();
+  sMagic();
+  modal('<div style="font-size:30px">🌀✨🌀</div><div class="fall" style="font-size:110px">'+animalHTML(n)+'</div><h2>You made a '+esc(n.name)+'!</h2><p class="hint">Tier '+n.tier+'. It lives in: '+habsOf(n).map(function(h){return HABS[h][0]+' '+HABS[h][1];}).join(', ')+'</p>'+
+    '<div class="row"><button class="go small" data-act="close">Cool!</button><button class="go small'+(side==='devil'?' red':'')+'" data-act="toLab">🧪 Send it to Earth</button></div>');
+}
+
+// ------------------------------------------------------------------ ZOO
+function renderZoo(){
+  var d = SD(), ang = side==='angel';
+  var h = '<div class="panel zoo"><h3>🌍 '+(ang?'Earth\'s Animal Hall of Fame':'Earth\'s Most Annoying Pests')+'</h3><p class="hint">Everything you sent to Earth. Total earned: '+curIcon()+' '+Math.floor(d.earned||0)+'</p>';
+  if(!d.sent.length) h += '<p class="center hint">Nothing yet! Go to the Lab and make your first one.</p>';
+  h += '<div class="cards">';
+  d.sent.forEach(function(x){ h += '<div class="card">'+animalHTML(x,x.trait,x.color)+'<br>'+esc(x.name)+'<br><span style="font-size:13px">'+HABS[x.hab][0]+' '+starStr(x.s, ang?'⭐':'😈')+'</span></div>'; });
+  h += '</div></div>';
+  $('view').innerHTML = h;
+}
+
+// ------------------------------------------------------------------ SHOP
+function hatch(kind){
+  var bases = BASES(), r = kind;
+  if(kind==='c' && Math.random()<0.12) r='r';
+  if(kind==='r' && Math.random()<0.1) r='m';
+  var pool = Object.keys(bases).filter(function(k){return bases[k].r===r;});
+  var got = pick(pool), n = mk([got]);
+  SD().owned.push(n); save();
+  return {a:n, r:r};
+}
+function renderShop(){
+  var d = SD(), ang = side==='angel', h = '';
+  h += '<div class="panel"><h3>🛍️ '+(ang?'Cloud Shop':'Mischief Market')+'</h3><p class="hint">'+(ang?'Hatch eggs to get new animals to merge. Unlock new super powers.':'Open jars to get new pests to merge. Unlock new pest powers and funny tortures.')+'</p>';
+  h += '<div class="lbl">'+(ang?'🥚 Eggs':'🫙 Mystery Jars')+'</div><div class="shop">';
+  EGGS[side].forEach(function(e){ h += '<div class="item"><div class="ic">'+e.e+'</div><h4>'+e.n+'</h4><p>'+e.d+'</p><button class="go small'+(ang?'':' red')+'" data-act="egg" data-v="'+e.id+'" '+(d.cur>=e.p?'':'disabled')+'>'+curIcon()+' '+e.p+'</button></div>'; });
+  h += '</div><div class="lbl" style="margin-top:12px">'+(ang?'✨ Super powers':'💨 Pest powers')+'</div><div class="shop">';
+  Object.keys(TRAITS()).forEach(function(k){ var t=TRAITS()[k], own=d.traits.indexOf(k)>=0;
+    h += '<div class="item"><div class="ic">'+t.e+'</div><h4>'+t.n+'</h4><p>Best in: '+t.fit.map(function(x){return HABS[x][0];}).join(' ')+'</p>'+(own?'<div class="owned">✅ Unlocked</div>':'<button class="go small'+(ang?'':' red')+'" data-act="trait" data-v="'+k+'" '+(d.cur>=t.cost?'':'disabled')+'>'+curIcon()+' '+t.cost+'</button>')+'</div>'; });
+  h += '</div>';
+  if(!ang){
+    h += '<div class="lbl" style="margin-top:12px">😈 Funny tortures (louder = more coins)</div><div class="shop">';
+    TORTURES.forEach(function(t){ var lv = d.tort[t.id]||0, up = upCost(t,lv);
+      h += '<div class="item"><div class="ic">'+t.e+'</div><h4>'+t.n+(lv?' Lv '+lv:'')+'</h4><p>Loudness '+t.loud+(t.area?' to EVERYONE on the street':'')+'. Reload '+t.cd+'s.</p>';
+      if(!lv) h += '<button class="go small red" data-act="tbuy" data-v="'+t.id+'" '+(d.cur>=t.cost?'':'disabled')+'>🪙 '+t.cost+'</button>';
+      else if(lv<5) h += '<button class="go small" data-act="tup" data-v="'+t.id+'" '+(d.cur>=up?'':'disabled')+'>📢 Louder! 🪙 '+up+'</button>';
+      else h += '<div class="owned">📢 MAX LOUD</div>';
+      h += '</div>'; });
+    h += '</div>';
+  }
+  h += '</div>';
+  $('view').innerHTML = h;
+}
+function upCost(t,lv){ return Math.round((t.cost||30)*0.5 + 45*lv); }
+
+// ------------------------------------------------------------------ CLOUD GATE (angel)
+var gate = null;
+function newSoul(){
+  var w = [pick([3,1,-1,-3]), pick([3,1,-1,-3]), pick([3,1,-1,-3])];
+  // keep it interesting: mostly mixed lives
+  if(Math.random()<0.75 && (w.every(function(x){return x>0;}) || w.every(function(x){return x<0;}))) w[Math.floor(Math.random()*3)] *= -1;
+  var used = {}, deeds = w.map(function(x){ var t; do{ t = pick(DEEDS[String(x)]); }while(used[t]); used[t]=1; return {t:t,w:x}; });
+  return {name:pick(SOUL_NAMES), face:pick(SOUL_FACES), job:pick(SOUL_JOBS), age:Math.floor(rnd(70,104)), deeds:deeds, done:false};
+}
+function renderGate(){
+  if(!gate || gate.done) gate = newSoul();
+  var a = S.angel, g = gate;
+  var h = '<div class="panel gate"><h3>☁️ The Cloud Gate</h3><p class="hint">Look at the 3 biggest things this person did in their life. Big deeds count more than small ones! Then decide: up to the Clouds, or down to The Downstairs? Right answers earn Halo Tokens. Streak: <b>'+streak+'</b> 🔥 Best: '+a.best+' · Judged: '+a.judged+' ('+a.correct+' right)</p>';
+  h += '<div class="soul"><span class="face">'+g.face+'</span><div><h4>'+esc(g.name)+', '+g.age+'</h4>Was a '+g.job+'. Here are the 3 big things from the Book of Deeds 📖</div></div>';
+  h += '<div class="deeds">';
+  g.deeds.forEach(function(d,i){ h += '<div class="deed" style="animation-delay:'+(i*0.15)+'s"><span class="n">'+(i+1)+'</span><span>'+esc(d.t)+'</span><span class="w" id="dw'+i+'"></span></div>'; });
+  h += '</div><div class="judge" id="judge"><button class="jh" data-act="judge" data-v="up">☁️ Up to the Clouds</button><button class="jd" data-act="judge" data-v="down">🔥 The Downstairs</button></div><div id="verdict"></div></div>';
+  $('view').innerHTML = h;
+}
+var streak = 0;
+function doJudge(v){
+  var g = gate; if(!g || g.done) return; g.done = true;
+  var sum = g.deeds.reduce(function(s,d){return s+d.w;},0), right = (sum>0) === (v==='up'), a = S.angel;
+  g.deeds.forEach(function(d,i){ var e=$('dw'+i); e.textContent=(d.w>0?'+':'')+d.w; e.style.color = d.w>0?'#2e8b3a':'#d6283f'; });
+  a.judged++;
+  var earn = 0;
+  if(right){ a.correct++; streak++; a.best=Math.max(a.best,streak); earn = Math.round((6+Math.min(10,streak*2))*moodBonus()); addCur(earn); moodSet(S.mood+0.4); sCoin(); }
+  else { streak=0; sBoo(); }
+  var where = sum>0 ? '☁️ the Clouds' : '🔥 The Downstairs';
+  var fun = sum>0 ? 'Free cloud pillows and pancakes forever! 🥞' : 'They have to sort socks for 100 years. 🧦';
+  $('judge').innerHTML = '';
+  $('verdict').innerHTML = '<div class="scale">⚖️ Good minus bad = <b>'+(sum>0?'+':'')+sum+'</b>, so '+esc(g.name)+' belongs in '+where+'. '+fun+'</div>'+
+    '<div class="earn center" style="color:'+(right?'#2e8b3a':'#d6283f')+'">'+(right?'✅ Wise judging! +'+earn+' ✨':'❌ Oops! The Book says otherwise. Streak reset.')+'</div>'+
+    '<div class="row"><button class="go" data-act="nextSoul">Next person ➡</button></div>';
+  save();
+}
+
+// ------------------------------------------------------------------ TORTURE TOWN (devil)
+var town = null, raf = 0;
+function renderTown(){
+  var d = S.devil;
+  if(!d.tort[d.sel]) d.sel = Object.keys(d.tort)[0];
+  var xp = d.earned||0;
+  var h = '<div class="areas">';
+  AREAS.forEach(function(ar){ var ok = xp>=ar.need;
+    h += '<button class="opt'+(d.area===ar.id?' sel':'')+(ok?'':' lock')+'" data-act="area" data-v="'+ar.id+'">'+ar.e+' '+ar.n+(ok?(ar.mult>1?' x'+ar.mult:''):' 🔒 '+ar.need+' 🪙 earned')+'</button>'; });
+  h += '</div><div id="street"><div class="sky" id="tsky"></div><div class="deco" id="tdeco"></div><div class="ground" id="tground"></div>'+
+    '<div class="hud"><span id="ttime">⏱ 60</span><span id="tcombo"></span><span id="tcoins">🪙 +0</span></div><div id="tpeople"></div></div>';
+  h += '<div class="tbar" id="tbar"></div>';
+  h += '<div class="ticker"><span>'+esc(pick(NEWS))+' · World mood: '+esc(moodWord())+' · Loudest scream ever: 📢 '+Math.round(d.loudest||0)+' · Total screams: '+(d.screams||0)+'</span></div>';
+  h += '<div id="townStart" class="panel center" style="margin-top:10px"><h3>😈 Funny Torture Time!</h3><p class="hint">Pick a funny torture below, then tap a person on the street. Louder screams and giggles = more coins! Everyone has one thing they hate most (2x loud). Do them fast for a COMBO. Nobody gets hurt. They just get really, really annoyed!</p><button class="go red" data-act="tstart">▶ Start (60 seconds)</button></div>';
+  $('view').innerHTML = h;
+  paintArea(); paintTbar();
+}
+function curArea(){ return AREAS.filter(function(a){return a.id===S.devil.area;})[0] || AREAS[0]; }
+function paintArea(){
+  var ar = curArea(), g = S.mood/100;
+  var sky = $('tsky'); if(!sky) return;
+  sky.style.background = 'linear-gradient('+ar.sky[0]+','+ar.sky[1]+')';
+  sky.style.filter = 'saturate('+(0.35+g*0.9)+') brightness('+(0.75+g*0.3)+')';
+  $('tground').style.background = ar.ground; $('tground').style.filter = sky.style.filter;
+  $('tdeco').textContent = ar.deco;
+}
+function paintTbar(){
+  var d = S.devil, b = $('tbar'); if(!b) return;
+  var now = performance.now()/1000;
+  b.innerHTML = TORTURES.filter(function(t){return d.tort[t.id];}).map(function(t){
+    var left = town && town.cd[t.id] ? Math.max(0, town.cd[t.id]-now) : 0;
+    return '<button class="tbtn'+(d.sel===t.id?' sel':'')+'" data-act="tsel" data-v="'+t.id+'"><b>'+t.e+'</b>'+t.n+'<span class="cd" style="height:'+(left/t.cd*100)+'%"></span></button>';
+  }).join('');
+}
+function startTown(){
+  var st = $('townStart'); if(st) st.style.display='none';
+  town = {t:60, people:[], spawn:0, cd:{}, coins:0, screams:0, loudest:0, combo:0, lastHit:0, last:performance.now(), moodStart:S.mood, id:1};
+  $('tpeople').innerHTML = '';
+  raf = requestAnimationFrame(townLoop);
+}
+function stopTown(){ if(raf) cancelAnimationFrame(raf); raf = 0; town = null; }
+function spawnPerson(){
+  var st = $('street'), W = st.clientWidth, H = st.clientHeight;
+  var v = pick(VICTIMS), dir = Math.random()<0.5?1:-1, lane = Math.floor(Math.random()*3);
+  var p = {id:town.id++, v:v, dir:dir, x: dir>0?-40:W+40, y: H*(0.42+lane*0.16), sp: rnd(45,85), state:'walk', t:0, hit:false};
+  var el = document.createElement('div');
+  el.className = 'pp walk'; el.setAttribute('data-pid', p.id);
+  el.innerHTML = '<span class="em" style="transform:scaleX('+(dir>0?-1:1)+')">'+v.e+'</span><span class="tag">'+esc(v.n)+'</span>';
+  el.style.top = (p.y-50)+'px'; el.style.zIndex = 3+lane;
+  $('tpeople').appendChild(el); p.el = el;
+  town.people.push(p);
+}
+function townLoop(now){
+  if(!town) return;
+  var dt = Math.min(0.05,(now-town.last)/1000); town.last = now;
+  town.t -= dt;
+  var st = $('street'); if(!st){ stopTown(); return; }
+  var W = st.clientWidth;
+  town.spawn -= dt;
+  var walking = town.people.filter(function(p){return p.state==='walk';}).length;
+  if(town.spawn<=0 && walking<7){ spawnPerson(); town.spawn = rnd(0.7,1.4); }
+  town.people.forEach(function(p){
+    if(p.state==='react'){ p.t-=dt; if(p.t<=0){ p.state='flee'; p.el.className='pp walk flee'; var b=p.el.querySelector('.bub'); if(b) b.remove(); } }
+    else { p.x += p.dir*p.sp*(p.state==='flee'?3:1)*dt; }
+    p.el.style.left = p.x+'px';
+  });
+  town.people = town.people.filter(function(p){ var out = p.x<-80 || p.x>W+80; if(out) p.el.remove(); return !out; });
+  if(now/1000 - town.lastHit > 2.5) town.combo = 0;
+  $('ttime').textContent = '⏱ '+Math.ceil(Math.max(0,town.t));
+  $('tcombo').textContent = town.combo>1 ? '🔥 COMBO x'+town.combo : '';
+  $('tcoins').textContent = '🪙 +'+town.coins;
+  if(Math.floor(now/100)%2===0) paintTbar();
+  if(town.t<=0){ endTown(); return; }
+  raf = requestAnimationFrame(townLoop);
+}
+function tortureHit(p, t, lv, scale){
+  var d = S.devil, ar = curArea();
+  var weak = p.v.weak===t.id, clown = p.v.clown;
+  var L = t.loud*(1+0.3*(lv-1))*(weak?2:1)*(clown?0.4:1)*rnd(0.85,1.2)*(scale||1);
+  L *= 1+0.25*Math.max(0,town.combo-1);
+  L = Math.round(L);
+  var coins = Math.max(1, Math.round((L/2+2)*ar.mult*moodBonus()));
+  town.coins += coins; town.screams++; town.loudest = Math.max(town.loudest, L);
+  d.screams = (d.screams||0)+1; d.loudest = Math.max(d.loudest||0, L);
+  addCur(coins); moodSet(S.mood-0.25);
+  p.state='react'; p.t=1.3; p.hit=true; p.el.className='pp react';
+  var fx = document.createElement('span'); fx.className = 'fx'+(t.id==='tickle'?' spin':''); fx.textContent = t.e;
+  if(t.id==='whoopee'||t.id==='banana'){ fx.style.top='40px'; }
+  if(t.id==='pie'||t.id==='slime'){ fx.style.top='8px'; }
+  p.el.appendChild(fx);
+  var word = clown ? pick(['HA! Nice one!','Hee hee, I love it!','Do it again!']) : pick(t.w);
+  var bub = document.createElement('div'); bub.className='bub'; bub.textContent = word + (weak?' 😱':'');
+  bub.style.fontSize = (13+Math.min(26,L/3))+'px';
+  p.el.appendChild(bub);
+  var f = document.createElement('div'); f.className='floaty'; f.textContent = '+'+coins+' 🪙 📢'+L+(weak?' WEAK SPOT!':'');
+  f.style.left = (p.x-30)+'px'; f.style.top = (p.y-110)+'px'; $('tpeople').appendChild(f);
+  setTimeout(function(){ f.remove(); }, 1100);
+  return L;
+}
+function doTorture(pid){
+  if(!town) return;
+  var d = S.devil, t = TBYID[d.sel], lv = d.tort[t.id], now = performance.now()/1000;
+  if(town.cd[t.id] && town.cd[t.id]>now){ tone(200,0.08,'square',null,0.04); return; }
+  var targets;
+  if(t.area) targets = town.people.filter(function(p){return p.state==='walk';});
+  else targets = town.people.filter(function(p){return p.id===pid && p.state==='walk';});
+  if(!targets.length) return;
+  town.cd[t.id] = now + t.cd;
+  if(now - town.lastHit <= 2.5) town.combo = Math.min(5, town.combo+1); else town.combo = 1;
+  town.lastHit = now;
+  var maxL = 0;
+  targets.forEach(function(p){ maxL = Math.max(maxL, tortureHit(p, t, lv, t.area?0.9:1)); });
+  if(t.id==='music') sElevator(); else sScream(maxL, t.laugh);
+  if(t.id==='jam'){ ['🚗','🚙','🚕','🚌'].forEach(function(c,i){ var e=document.createElement('div'); e.className='jamcar'; e.textContent=c; e.style.top=(40+i*14)+'%'; e.style.animationDelay=(i*0.25)+'s'; $('tpeople').appendChild(e); setTimeout(function(){e.remove();},3800); }); tone(400,0.3,'square',null,0.05); tone(330,0.3,'square',null,0.05,0.35); }
+  if(t.id==='music'){ var nb=document.createElement('div'); nb.className='notes'; nb.innerHTML='<span class="floaty" style="left:20%;top:30%">🎵</span><span class="floaty" style="left:50%;top:20%">🎶</span><span class="floaty" style="left:75%;top:35%">🎵</span>'; $('tpeople').appendChild(nb); setTimeout(function(){nb.remove();},1200); }
+  paintTbar(); paintArea();
+}
+function endTown(){
+  var tw = town; stopTown();
+  var d = S.devil; save();
+  var drop = Math.round(tw.moodStart - S.mood);
+  modal('<div style="font-size:80px">😈</div><h2 style="margin:4px 0">Time\'s up!</h2>'+
+    '<div class="earn" style="color:#d6283f">+'+tw.coins+' 🪙 Mischief Coins</div>'+
+    '<p>😱 Screams and giggles: <b>'+tw.screams+'</b><br>📢 Loudest this round: <b>'+tw.loudest+'</b> (record '+Math.round(d.loudest||0)+')<br>🌍 World got <b>'+Math.max(0,drop)+'%</b> grumpier.</p>'+
+    '<div class="row"><button class="go red" data-act="tagain">▶ Again!</button><button class="go" data-act="tshop">🛍️ Shop</button></div>');
+}
+
+// ------------------------------------------------------------------ events
+document.addEventListener('click', function(e){
+  if(e.target.closest('.pp')) return;
+  var b = e.target.closest('[data-act]'); if(!b) return;
+  var act = b.getAttribute('data-act'), v = b.getAttribute('data-v'), d = side?SD():null;
+  if(act!=='tsel') sClick();
+  switch(act){
+    case 'side': goSide(v); break;
+    case 'home': goHome(); break;
+    case 'tab': showTab(v); break;
+    case 'close': closeModal(); showTab(tab); break;
+    case 'labA': lab.u = +v; lab.name=''; renderLab(); break;
+    case 'labT': if(d.traits.indexOf(v)<0){ modal('<div style="font-size:60px">'+TRAITS()[v].e+'</div><h3>'+TRAITS()[v].n+' is locked</h3><p>Unlock it in the Shop for '+curIcon()+' '+TRAITS()[v].cost+'.</p><button class="go small" data-act="tab2shop">🛍️ Go to Shop</button>'); } else { lab.trait=v; renderLab(); } break;
+    case 'tab2shop': closeModal(); showTab('shop'); break;
+    case 'labH': lab.hab=v; renderLab(); break;
+    case 'labC': lab.color=v; renderLab(); break;
+    case 'send': doSend(); break;
+    case 'msel': var u=+v, i=msel.indexOf(u); if(i>=0) msel.splice(i,1); else { msel.push(u); if(msel.length>2) msel.shift(); } renderMerge(); break;
+    case 'merge': doMerge(); break;
+    case 'toLab': closeModal(); showTab('lab'); break;
+    case 'egg': var eg = EGGS[side].filter(function(x){return x.id===v;})[0]; if(d.cur<eg.p) return; addCur(-eg.p); var r = hatch(v); sMagic();
+      modal('<div style="font-size:40px">'+eg.e+' 💥</div><div class="fall" style="font-size:100px">'+animalHTML(r.a)+'</div><h2>'+(r.r==='m'?'🌟 MYTHIC! ':r.r==='r'?'💜 Rare! ':'')+'You got a '+esc(baseName(r.a))+'!</h2><p class="hint">Lives in: '+habsOf(r.a).map(function(h){return HABS[h][0]+' '+HABS[h][1];}).join(', ')+'</p><button class="go small" data-act="close">Awesome!</button>'); break;
+    case 'trait': var T = TRAITS()[v]; if(d.cur<T.cost) return; addCur(-T.cost); d.traits.push(v); sCoin(); renderShop(); break;
+    case 'tbuy': var t = TBYID[v]; if(d.cur<t.cost) return; addCur(-t.cost); d.tort[v]=1; d.sel=v; sCoin(); renderShop(); break;
+    case 'tup': var t2 = TBYID[v], c = upCost(t2, d.tort[v]); if(d.cur<c) return; addCur(-c); d.tort[v]++; sCoin(); renderShop(); break;
+    case 'judge': doJudge(v); break;
+    case 'nextSoul': gate=null; renderGate(); break;
+    case 'area': var ar = AREAS.filter(function(a){return a.id===v;})[0]; if((d.earned||0)<ar.need) return; d.area=v; save(); renderTown(); break;
+    case 'tsel': d.sel=v; paintTbar(); tone(520,0.05,'square',null,0.04); break;
+    case 'tstart': startTown(); break;
+    case 'tagain': closeModal(); renderTown(); startTown(); break;
+    case 'tshop': closeModal(); showTab('shop'); break;
+  }
+  save();
+});
+document.addEventListener('pointerdown', function(e){
+  var pp = e.target.closest('.pp');
+  if(pp && town){ e.preventDefault(); doTorture(+pp.getAttribute('data-pid')); }
+});
+$('snd').addEventListener('click', function(){ S.sound=!S.sound; this.textContent=S.sound?'🔊':'🔇'; save(); });
+$('snd').textContent = S.sound?'🔊':'🔇';
+paintMood();
+
+// test hooks
+window.HH = {S:function(){return S;}, side:goSide, tab:showTab, give:function(n){ addCur(n); }, startTown:startTown, town:function(){return town;}, torture:doTorture,
+  gate:function(){return gate;}, judge:doJudge, send:doSend, lab:lab, merge:function(a,b){ msel=[a,b]; doMerge(); }, mood:moodSet, reset:function(){ S=fresh(); save(); }};
+})();
+</script>
+</body>
+</html>
