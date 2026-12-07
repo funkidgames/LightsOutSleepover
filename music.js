@@ -65,6 +65,7 @@
     { id: 'y-burgers', name: 'Burgers in the Back', by: 'CaseOh', emoji: '🍔', yt: 'QgOLYPZWK_E', tag: 'funny' },
     { id: 'y-eatit', name: 'Eat It', by: '"Weird Al" Yankovic', emoji: '🍽️', yt: 'ZcJjMnHoIBI', tag: 'funny' },
     { id: 'y-duck4', name: 'The Duck Song 4', by: 'Bryant Oden', emoji: '🍋', yt: 'hVfF_LGGN-Q', tag: 'funny' },
+    { id: 'y-pigeon', name: 'One Fat Pigeon', by: 'MXN', emoji: '🐦', yt: 'xgfBur2xThg', tag: 'funny' },
     { id: 'y-meta', name: 'METAMORPHOSIS', by: 'INTERWORLD', emoji: '🏎️', yt: '317RHaFF7Xk', tag: 'phonk' },
     { id: 'y-rapture', name: 'RAPTURE', by: 'INTERWORLD', emoji: '⚡', yt: '7cO4NPBEDSw', tag: 'phonk' },
     { id: 'y-override', name: 'Override', by: 'KSLV Noh', emoji: '🔊', yt: 'e-Z1WSwqkDs', tag: 'phonk' },
