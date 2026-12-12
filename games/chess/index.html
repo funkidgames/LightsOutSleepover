@@ -432,5 +432,6 @@ document.getElementById('bReview').onclick = () => { hide('endModal'); reviewing
 newGame();
 window.__chess = { get game(){ return game; }, get legal(){ return legal; }, get over(){ return over; }, clickSq, legalMoves, makeMove, startState, san, bestMove, perft(st, d){ if (!d) return 1; let n = 0; for (const m of legalMoves(st)) n += this.perft(makeMove(st, m), d - 1); return n; } };
 </script>
+<script src="/online.js?v=1" defer></script>
 </body>
 </html>
