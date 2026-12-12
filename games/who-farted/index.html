@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Who Froze It?</title>
+<title>Who Farted?</title>
 <link rel="icon" href="/favicon.png">
 <style>
   *{box-sizing:border-box}
@@ -119,7 +119,7 @@
 
 <!-- Menu -->
 <div id="menu" class="overlay on"><div class="panel">
-  <h1>WHO <span>FROZE</span> IT?</h1>
+  <h1>WHO <span>FARTED?</span> 💨</h1>
   <div class="sub">Snowpeak Hoops Camp has a sneaky <b>Frost</b> on the team. Do your chores, find the Frost, and vote them down the mountain!</div>
   <div class="row" style="align-items:flex-start;gap:12px">
     <canvas id="preview" width="220" height="272"></canvas>
@@ -358,7 +358,7 @@ function previewTo(canvas,look,o={}){const c=canvas.getContext('2d');c.setTransf
   const s=canvas.height/86;drawPlayer(c,canvas.width/2,canvas.height-6*s,look,Object.assign({s,t:1,cheer:true},o));}
 
 /* ---------- Save ---------- */
-const SAVE_KEY='whoFrozeIt';
+const SAVE_KEY='whoFarted';
 let save={col:4,sty:0,skin:2,beard:false,players:8,frosts:1,chores:5,cd:25,wins:0,games:0};
 try{Object.assign(save,JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'));}catch(e){}
 if(![15,25,35].includes(save.cd))save.cd=25;
@@ -706,7 +706,7 @@ $('taskClose').onclick=closeMini;
 let net=null;
 const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
 function peerOpts(){const o={debug:0};const ph=QS.get('peerhost');if(ph){const [h,pt]=ph.split(':');Object.assign(o,{host:h,port:+pt||9000,path:'/',secure:false});}return o;}
-function roomId(code){return 'funkid-whofroze-'+code.toLowerCase();}
+function roomId(code){return 'funkid-whofarted-'+code.toLowerCase();}
 function netShow(role){show('netScr');hide('menu');$('netHost').style.display=role==='host'?'':'none';$('netJoin').style.display=role==='client'?'':'none';
   $('netStart').style.display='none';$('netPlayers').innerHTML='';$('netNote').textContent='';}
 function netClose(){if(!net)return;try{if(net.role==='host')for(const p of net.players)if(p.conn.open)p.conn.send({t:'bye'});if(net.conn)net.conn.close();net.peer&&net.peer.destroy();}catch(e){}net=null;}
