@@ -72,6 +72,7 @@
     { id: 'y-sahara', name: 'Sahara', by: 'Hensonn', emoji: '🏜️', yt: 'kvHvxKHYMBA', tag: 'phonk' },
     { id: 'y-crystals', name: 'Crystals', by: 'Isolate.exe', emoji: '💎', yt: 'Ov6ymmqp27s', tag: 'phonk' },
     { id: 'y-closeeyes', name: 'Close Eyes', by: 'DVRST', emoji: '🌙', yt: 'OSbhFr5TzkQ', tag: 'phonk' },
+    { id: 'y-funkabnormal', name: 'Funk Abnormal', by: '28 Dxze & windscrib', emoji: '🔥', yt: 'XFdZstdPK_s', tag: 'phonk' },
     { id: 'y-happy', name: 'Happy', by: 'Pharrell Williams', emoji: '😊', yt: 'ZbZSe6N_BXs', tag: 'chill' },
     { id: 'y-cantstop', name: "Can't Stop the Feeling!", by: 'Justin Timberlake', emoji: '🕺', yt: 'ru0K8uYEZWw', tag: 'chill' },
     { id: 'y-countonme', name: 'Count on Me', by: 'Bruno Mars', emoji: '🤝', yt: '6k8cpUkKK4c', tag: 'chill' },
