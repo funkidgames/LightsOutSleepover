@@ -1033,6 +1033,6 @@ window.TS={go:(i)=>{brief(i);startLevel(i);},win:()=>{people.forEach(p=>{if(isBa
   coins:(n)=>{save.coins+=n;persist();},state:()=>({state,ammo,alertT,people:people.map(p=>({k:p.k,x:px(p),y:p.y,s:p.s,st:p.state,clip:p.clip,peek:p.peekOff})),cross,aim}),
   aimAt:(x,y)=>{aim.x=x;aim.y=y;mouseScreen=null;},fire,steady:(on)=>{holding=on},setDiff:(k)=>{save.diff=k;persist();renderDiff();}};
 </script>
-<script src="/online.js?v=1" defer></script>
+<script src="/online.js?v=2" defer></script>
 </body>
 </html>

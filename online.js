@@ -66,7 +66,17 @@
   }
 
   function show(data) {
-    if (!data || !data.ok) { if (bar) bar.style.display = 'none'; if (badge) badge.style.display = 'none'; return; }
+    if (!data || !data.ok) {
+      if (badge) badge.style.display = 'none';
+      if (bar) { // hub: show a friendly placeholder until the counter is switched on
+        numEl.style.display = 'none';
+        bar.querySelector('.fko-lbl').textContent = 'Players online: coming soon!';
+        topEl.innerHTML = '';
+        bar.style.display = 'flex';
+      }
+      return;
+    }
+    if (numEl) numEl.style.display = '';
     var n = Math.max(1, data.online | 0); // you are always online yourself
     if (isHub) {
       numEl.textContent = n;
