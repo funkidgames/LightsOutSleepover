@@ -1026,5 +1026,6 @@ requestAnimationFrame(frame);
 window.MB={get G(){return G;},weapon(k,l){G.weapon=k;G.wl[k]=l||1;updateWeaponHUD();},crate(){spawnCrate();},skipHour(){ if(G.mode!=='play')return; G.enemies=G.enemies.filter(e=>e.boss); G.hourT=HOUR_LEN; },killBoss(){ if(G.boss){G.boss.hp=0;killEnemy(G.boss);} },god(){ G.player.hp=G.player.max=99; updateHUD(); },toHour(h){ G.hour=h; G.enemies=[]; G.boss=null; $('bossBar').classList.add('hide'); startHour(); }};
 })();
 </script>
+<script src="/online.js?v=1" defer></script>
 </body>
 </html>

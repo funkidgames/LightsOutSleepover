@@ -910,5 +910,6 @@ const SS=window.SS={_god:false,get state(){return state},get player(){return pla
   tp(x,y){player.x=x;player.y=y;},killBots(n=99){for(const s of snakes)if(!s.isP&&s.alive&&n-->0)eliminate(s,player,'a test');},
   fast(sec){for(let i=0;i<sec*30;i++)if(state==='match')update(1/30);}};
 </script>
+<script src="/online.js?v=1" defer></script>
 </body>
 </html>
