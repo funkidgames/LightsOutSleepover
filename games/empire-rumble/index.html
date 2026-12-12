@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Empire Rumble</title>
+<link rel="icon" href="/favicon.png">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#1b2a1a;font-family:"Trebuchet MS",Verdana,system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  #top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px 6px 8px;background:linear-gradient(#3b2a17,#2a1d10);border-bottom:3px solid #6b4a24;z-index:3}
+  #top a.back{color:#fff;text-decoration:none;font-weight:bold;font-size:13px;padding:6px 9px;border-radius:10px;background:rgba(0,0,0,.35)}
+  .res{display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.35);border-radius:12px;padding:4px 9px;font-weight:bold;font-size:14px;white-space:nowrap}
+  .res small{font-size:10px;color:#b9f59a;font-weight:normal}
+  .res.full b{color:#ffcf5a}
+  #raidTag{margin-left:auto;font-weight:900;font-size:14px;padding:5px 12px;border-radius:12px;background:rgba(0,0,0,.35)}
+  #raidTag.warn{background:#d6343f;animation:flash .6s infinite alternate}
+  @keyframes flash{from{box-shadow:0 0 0 #f55}to{box-shadow:0 0 16px #ff6b6b}}
+  #topBtns button{border:0;border-radius:10px;background:rgba(0,0,0,.35);color:#fff;font-size:15px;padding:5px 9px;cursor:pointer}
+  #main{flex:1;display:flex;min-height:0}
+  #view{flex:1;position:relative;min-width:0;display:flex;align-items:center;justify-content:center;background:#24381f}
+  #cv{max-width:100%;max-height:100%;display:block;touch-action:manipulation}
+  #side{width:380px;display:flex;flex-direction:column;background:#f6ecd5;color:#3a2a14;border-left:4px solid #6b4a24}
+  #tabs{display:flex;background:#d9c49a}
+  #tabs button{flex:1;border:0;background:transparent;padding:8px 2px;font-family:inherit;font-weight:bold;font-size:12px;color:#5a3f1a;cursor:pointer;border-bottom:3px solid transparent}
+  #tabs button .i{display:block;font-size:20px}
+  #tabs button.on{background:#f6ecd5;border-bottom-color:#c0392b}
+  #tabs button .dot{display:inline-block;width:8px;height:8px;background:#e33;border-radius:50%;margin-left:2px;vertical-align:top}
+  #panel{flex:1;overflow-y:auto;padding:10px;font-size:13px}
+  h3{margin:4px 0 8px;font-size:17px}
+  .card{background:#fffaf0;border:2px solid #e0cc9f;border-radius:14px;padding:8px 10px;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+  .card.sel{border-color:#c0392b;box-shadow:0 0 0 2px #f3b3ab}
+  .card .big{font-size:30px;width:40px;text-align:center;flex:none}
+  .card .mid{flex:1;min-width:0}
+  .card .mid b{font-size:14px}
+  .card .mid .d{font-size:11px;color:#7a6440;line-height:1.3}
+  .cost{font-size:11px;color:#5a4a2a;margin-top:2px}
+  .cost .no{color:#d0362c;font-weight:bold}
+  .btn{border:0;border-radius:10px;padding:7px 10px;font-family:inherit;font-weight:bold;font-size:13px;cursor:pointer;background:linear-gradient(#45c46f,#23974a);color:#fff;box-shadow:0 3px 0 #17703a;white-space:nowrap}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #17703a}
+  .btn[disabled]{background:#c9bfa8;box-shadow:0 3px 0 #a99f88;cursor:default;color:#f3efe4}
+  .btn.red{background:linear-gradient(#ef5b4c,#c0392b);box-shadow:0 3px 0 #8e261c}
+  .btn.blue{background:linear-gradient(#5aa6ff,#2b74d8);box-shadow:0 3px 0 #1d529c}
+  .btn.gold{background:linear-gradient(#ffd25a,#e09b16);box-shadow:0 3px 0 #a86d0b;color:#4a2d00}
+  .btns{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+  .bar{height:7px;border-radius:5px;background:#e8dcc0;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;background:#3fb768}
+  .note{font-size:12px;background:#fff3c9;border-radius:10px;padding:6px 9px;margin-bottom:8px;color:#6b5210}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .pill{display:inline-block;font-size:11px;font-weight:bold;border-radius:8px;padding:1px 6px;background:#efe2c2;margin:1px}
+  #toasts{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;align-items:center;pointer-events:none;z-index:4}
+  .toast{background:rgba(20,12,4,.82);padding:6px 14px;border-radius:12px;font-weight:bold;font-size:14px;animation:tin .25s}
+  @keyframes tin{from{transform:translateY(-10px);opacity:0}}
+  .overlay{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(10,8,4,.65);padding:12px;overflow:auto}
+  .overlay.on{display:flex}
+  .modal{background:linear-gradient(#fff8e6,#f1e0b8);color:#3a2a14;border:4px solid #8a5d2a;border-radius:22px;padding:16px 18px;max-width:640px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .modal h1{margin:2px 0 6px;font-size:38px;color:#b8321f;text-shadow:0 3px 0 #f3c66b;letter-spacing:1px}
+  .modal h2{margin:4px 0 8px}
+  .opts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px}
+  .opt{border:0;border-radius:12px;padding:7px 11px;font-family:inherit;font-weight:bold;font-size:13px;cursor:pointer;background:#ead7ab;color:#5a3f1a;box-shadow:0 3px 0 #c9b07a}
+  .opt.sel{background:#c0392b;color:#fff;box-shadow:0 3px 0 #8e261c}
+  .sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff;cursor:pointer;box-shadow:0 2px 0 #0003}
+  .sw.sel{outline:4px solid #3a2a14}
+  .huge{font-size:22px;padding:12px 30px;border-radius:16px}
+  #bHud{position:absolute;inset:0;pointer-events:none;display:none}
+  #bHud.on{display:block}
+  #bTop{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:8px;align-items:center;justify-content:center}
+  .pbar{flex:1;max-width:300px;height:20px;border-radius:10px;background:rgba(0,0,0,.45);border:2px solid #fff;overflow:hidden;position:relative}
+  .pbar i{position:absolute;top:0;bottom:0;transition:width .2s}
+  .pbar span{position:absolute;inset:0;font-size:11px;font-weight:bold;text-align:center;line-height:16px;text-shadow:0 1px 2px #000}
+  #bTime{font-weight:900;background:rgba(0,0,0,.45);border-radius:10px;padding:2px 10px}
+  #bBtns{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;pointer-events:auto}
+  #bBtns button{border:3px solid #fff;border-radius:14px;background:rgba(40,30,10,.75);color:#fff;font-family:inherit;font-weight:bold;font-size:12px;padding:5px 8px;cursor:pointer;min-width:60px}
+  #bBtns button .e{display:block;font-size:22px}
+  #bBtns button[disabled]{opacity:.4}
+  #bBtns button.pw{background:rgba(160,60,200,.8)}
+  .cmp{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+  .cmp div{background:#fffaf0;border-radius:12px;padding:6px 12px;border:2px solid #e0cc9f;min-width:150px}
+  @media (max-width:820px){
+    #main{flex-direction:column}
+    #view{flex:none;height:56vw;max-height:52vh}
+    #side{width:auto;flex:1;border-left:0;border-top:4px solid #6b4a24;min-height:0}
+    .res{font-size:12px;padding:3px 6px}
+    body.inBattle #side{display:none}
+    body.inBattle #view{flex:1;height:auto;max-height:none}
+    #bBtns button{min-width:48px;font-size:10px;padding:3px 5px}
+    #bBtns button .e{font-size:18px}
+    .pbar span{font-size:9px}
+  }
+</style>
+</head>
+<body>
+<div id="top">
+  <a class="back" href="/">⬅ Games</a>
+  <div class="res" id="r_gold">🪙 <b>0</b><small></small></div>
+  <div class="res" id="r_food">🍎 <b>0</b><small></small></div>
+  <div class="res" id="r_wood">🪵 <b>0</b><small></small></div>
+  <div class="res" id="r_stone">🪨 <b>0</b><small></small></div>
+  <div class="res" id="r_pop">👥 <b>0</b></div>
+  <div class="res" id="r_pow">💪 <b>0</b></div>
+  <div id="raidTag">🔭 All calm</div>
+  <div id="topBtns"><button id="sndBtn" title="Sound">🔊</button><button id="helpBtn" title="How to play">❓</button></div>
+</div>
+<div id="main">
+  <div id="view">
+    <canvas id="cv" width="960" height="540"></canvas>
+    <div id="toasts"></div>
+    <div id="bHud">
+      <div id="bTop">
+        <div class="pbar"><i id="bA" style="left:0;background:#3b82f6"></i><span id="bAt"></span></div>
+        <div id="bTime">0:00</div>
+        <div class="pbar"><i id="bD" style="right:0;background:#ef4444"></i><span id="bDt"></span></div>
+      </div>
+      <div id="bBtns"></div>
+    </div>
+  </div>
+  <div id="side">
+    <div id="tabs">
+      <button data-t="kingdom" class="on"><span class="i">🏰</span>Kingdom</button>
+      <button data-t="army"><span class="i">⚔️</span>Army</button>
+      <button data-t="heroes"><span class="i">🦸</span>Fighters</button>
+      <button data-t="walls"><span class="i">🧱</span>Walls</button>
+      <button data-t="world"><span class="i">🗺️</span>War</button>
+    </div>
+    <div id="panel"></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov"><div class="modal" id="modal"></div></div>
+
+<script>
+(function(){
+'use strict';
+// ---------- helpers ----------
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const irnd=(a,b)=>Math.floor(rnd(a,b+1));
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const fmt=n=>{n=Math.floor(n);return n>=100000?Math.round(n/1000)+'k':n>=10000?(n/1000).toFixed(1)+'k':''+n;};
+const tfmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const RES=['gold','food','wood','stone'];
+const RIC={gold:'🪙',food:'🍎',wood:'🪵',stone:'🪨'};
+const SAVE='empireRumble';
+
+// ---------- game data ----------
+const BUILD={
+  castle:{name:'Castle',ic:'🏰',max:6,base:{gold:120,wood:120,stone:80},d:'Your home! Each level lets everything else grow 2 more levels, adds room for 5 soldiers and bigger storage.'},
+  farm:{name:'Farm',ic:'🌾',max:12,base:{gold:20,wood:30},prod:{food:1.6},d:'Grows food for your soldiers.'},
+  lumber:{name:'Lumber Camp',ic:'🪓',max:12,base:{gold:25,food:25},prod:{wood:1.3},d:'Chops wood for buildings and walls.'},
+  quarry:{name:'Stone Quarry',ic:'⛏️',max:12,base:{gold:30,wood:40},prod:{stone:1},d:'Digs stone for strong walls.'},
+  mine:{name:'Gold Mine',ic:'💰',max:12,base:{wood:45,stone:25},prod:{gold:1},d:'Digs shiny gold coins.'},
+  houses:{name:'Houses',ic:'🏠',max:12,base:{wood:40,stone:15},d:'More families means room for 10 more soldiers per level.'},
+  barracks:{name:'Barracks',ic:'⚔️',max:5,base:{gold:60,wood:80,stone:40},d:'Unlocks new soldier types and trains them faster.'},
+  forge:{name:'Training Grounds',ic:'🎯',max:10,base:{gold:80,wood:40,stone:60},d:'Practice makes perfect! Every soldier gets +10% attack and health per level.'},
+  hall:{name:'Hero Hall',ic:'🦸',max:5,base:{gold:150,wood:100,stone:100},d:'Recruit strong fighters. Each level adds one fighter spot.'}
+};
+const BORDER=['castle','farm','lumber','quarry','mine','houses','barracks','forge','hall'];
+const UNITS={
+  squire:{name:'Squire',ic:'🗡️',hp:30,atk:6,range:22,spd:40,rate:1,cost:{food:20,gold:10},time:2,need:1,pop:1,pw:13,d:'Brave sword fighter. Cheap and quick to train.'},
+  archer:{name:'Archer',ic:'🏹',hp:20,atk:5,range:160,spd:36,rate:1.1,cost:{food:15,wood:20,gold:10},time:3,need:2,pop:1,pw:13,d:'Shoots arrows over walls from far away.'},
+  guard:{name:'Shield Guard',ic:'🛡️',hp:75,atk:4,range:22,spd:30,rate:1,cost:{food:25,stone:15,gold:15},time:4,need:3,pop:1,pw:17,d:'Big shield, super tough. Holds the line.'},
+  knight:{name:'Knight',ic:'🐴',hp:60,atk:12,range:24,spd:72,rate:1,cost:{food:40,gold:45},time:6,need:4,pop:2,pw:27,d:'Fast horse rider who hits hard.'},
+  catapult:{name:'Catapult',ic:'🪨',hp:50,atk:26,range:250,spd:22,rate:2.6,cost:{wood:90,stone:40,gold:40},time:9,need:5,pop:3,pw:40,d:'Throws big rocks. Smashes walls 3x faster!'}
+};
+const UORDER=['squire','archer','guard','knight','catapult'];
+const HEROES={
+  bruno:{name:'Bruno Boulderfist',ic:'💪',hp:520,atk:32,range:26,spd:42,cost:{gold:300,food:200},pow:'pound',pname:'Ground Pound',pd:'Stomps the ground: bonks and dizzies nearby enemies.',col:'#c46a2f'},
+  zara:{name:'Zara Swiftbow',ic:'🎯',hp:280,atk:26,range:210,spd:44,cost:{gold:380,wood:220},pow:'rain',pname:'Arrow Rain',pd:'Rains a storm of arrows on enemies.',col:'#2f9e57'},
+  wobble:{name:'Sir Wobblesworth',ic:'🛡️',hp:850,atk:18,range:26,spd:34,cost:{gold:450,stone:260},pow:'shield',pname:'Shield Wall',pd:'All your fighters take half damage for 6 seconds.',col:'#6f7fa8'},
+  nori:{name:'Nori Shadowstep',ic:'🥷',hp:360,atk:44,range:26,spd:90,cost:{gold:650,food:150},pow:'zip',pname:'Zip Strike',pd:'Zips around and bonks 5 enemies super fast.',col:'#333a4d'},
+  thunder:{name:'Captain Thunderbeard',ic:'⚡',hp:680,atk:40,range:28,spd:40,cost:{gold:850,stone:320},pow:'thunder',pname:'Thunder Clap',pd:'A huge clap that zaps everyone close by.',col:'#e0a91a'},
+  ember:{name:'Ember & Sparky',ic:'🐉',hp:720,atk:52,range:130,spd:50,cost:{gold:1200,food:400},pow:'sparkle',pname:'Sparkle Blast',pd:'Baby dragon Sparky blasts a beam of sparkles.',col:'#e2553a'},
+  alessandro:{name:'Alessandro the Brave',ic:'🦁',hp:1150,atk:68,range:28,spd:48,cost:{gold:2200,stone:600},pow:'roar',pname:'Lion Roar',pd:'Your whole army hits 50% harder for 8 seconds.',col:'#d98b1c',legend:true},
+  chris:{name:'Chris the Mighty',ic:'🔨',hp:1350,atk:60,range:28,spd:44,cost:{gold:2200,wood:600},pow:'smash',pname:'Mighty Smash',pd:'Smashes a giant chunk out of enemy walls and bonks enemies near him.',col:'#3d7fd9',legend:true}
+};
+const HORDER=['bruno','zara','wobble','nori','thunder','ember','alessandro','chris'];
+const WALLS=[
+  {name:'No wall',hp:0,cost:{}},
+  {name:'Wooden Fence',hp:350,cost:{wood:120},col:'#a0703a'},
+  {name:'Log Palisade',hp:800,cost:{wood:300,stone:60},col:'#7d5226'},
+  {name:'Stone Wall',hp:1600,cost:{wood:200,stone:450,gold:100},col:'#9aa0a6'},
+  {name:'Castle Wall',hp:3000,cost:{wood:300,stone:900,gold:300},col:'#7e858d'},
+  {name:'Crystal Wall',hp:5200,cost:{stone:1600,gold:900},col:'#7fd8ff'}
+];
+const RIVALS=[
+  {id:'goblin',name:'Mudpuddle Goblins',leader:'Chief Snorkle',col:'#6aa832',flag:'🐸',power:110,wall:1,mix:{squire:.8,archer:.2},reward:{gold:350,food:350,wood:200},trib:{food:1.5},mx:395,my:150,champ:null,blurb:'Silly frog-riding goblins. A good first target!'},
+  {id:'frost',name:'Frostbeard Clan',leader:'Jarl Icicle',col:'#5bbbe8',flag:'❄️',power:380,wall:2,mix:{squire:.5,archer:.3,guard:.2},reward:{gold:600,wood:600,stone:200},trib:{wood:1.5},mx:690,my:105,champ:{name:'Big Brrr',ic:'🥶',hp:600,atk:30,range:28,col:'#5bbbe8'},blurb:'Snowball-loving warriors from the icy north.'},
+  {id:'dune',name:'Dune Raiders',leader:'Sultan Sandy',col:'#e3a33a',flag:'🐪',power:900,wall:3,mix:{squire:.3,archer:.3,knight:.4},reward:{gold:1200,food:800,stone:400},trib:{gold:1.5},mx:470,my:440,champ:{name:'Sandstorm Sid',ic:'🌪️',hp:900,atk:42,range:28,col:'#e3a33a'},blurb:'Speedy camel knights from the hot desert.'},
+  {id:'turtle',name:'Iron Turtle Empire',leader:'Shellbert the Slow',col:'#7f8a9c',flag:'🐢',power:1800,wall:4,mix:{guard:.5,archer:.3,catapult:.2},reward:{gold:1800,stone:1200,wood:800},trib:{stone:1.5},mx:790,my:330,champ:{name:'Shellbert',ic:'🐢',hp:1600,atk:40,range:28,col:'#7f8a9c'},blurb:'Very slow, VERY tough. Bring catapults for their walls.'},
+  {id:'shadow',name:'Grumble Crown',leader:'Emperor Grumblor',col:'#8b5cf6',flag:'👑',power:3000,wall:5,mix:{squire:.2,archer:.25,guard:.2,knight:.25,catapult:.1},reward:{gold:4000,food:2000,wood:2000,stone:2000},trib:{gold:3},mx:860,my:445,champ:{name:'Emperor Grumblor',ic:'😠',hp:3200,atk:80,range:30,col:'#8b5cf6'},blurb:'The grumpiest empire of all. Beat them to rule the whole land!'}
+];
+const NAMES=['Sunny Kingdom','Pancake Empire','Thunder Valley','Dragon Peak','Mighty Meadow','Star Fortress','Banana Bay','Rocket Ridge'];
+const COLORS=['#2f7bff','#e23b3b','#f0b400','#1fae5b','#a64bf4','#ff7a1a','#14b8c4','#ec4899'];
+const DIFF={easy:{name:'Easy',first:260,iv:[220,300],grow:.008,raid:.7},normal:{name:'Normal',first:170,iv:[150,210],grow:.015,raid:1},hard:{name:'Hard',first:110,iv:[95,145],grow:.025,raid:1.3}};
+
+// ---------- state ----------
+let S=null;
+function newState(name,color,diff){
+  return {v:1,name,color,diff,t:0,
+    res:{gold:180,food:160,wood:160,stone:60},
+    b:{castle:1,farm:1,lumber:1,quarry:0,mine:1,houses:1,barracks:1,forge:0,hall:0},
+    builds:[],army:{squire:5,archer:0,guard:0,knight:0,catapult:0},train:[],
+    heroes:{},wall:{lvl:1,hp:WALLS[1].hp},towers:{n:0,lvl:1},moat:0,logs:0,
+    rivals:RIVALS.map(r=>({id:r.id,mult:1,dmg:0,conq:false,scout:false,fuzz:rnd(.8,1.25)})),
+    raid:{phase:'calm',t:DIFF[diff].first,who:null},stats:{won:0,lost:0,defended:0,raided:0},won:false};
+}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.v===1)return s;}catch(e){}return null;}
+
+// ---------- economy ----------
+const storeCap=()=>800+S.b.castle*1200+conqCount()*400;
+const popCap=()=>10+S.b.houses*10+S.b.castle*5+conqCount()*15;
+const conqCount=()=>S.rivals.filter(r=>r.conq).length;
+const popUsed=()=>UORDER.reduce((a,u)=>a+S.army[u]*UNITS[u].pop,0)+S.train.reduce((a,q)=>a+UNITS[q.u].pop,0);
+const forgeMult=()=>1+.1*S.b.forge;
+function rates(){
+  const r={gold:.5,food:.5,wood:.3,stone:.1};
+  for(const k of BORDER){const p=BUILD[k].prod;if(p)for(const x in p)r[x]+=p[x]*S.b[k]*(1+.05*S.b[k]);}
+  S.rivals.forEach((rv,i)=>{if(rv.conq)for(const x in RIVALS[i].trib)r[x]+=RIVALS[i].trib[x];});
+  return r;
+}
+function maxLvl(k){const B=BUILD[k];if(k==='castle')return B.max;if(k==='barracks')return Math.min(B.max,S.b.castle);if(k==='hall')return Math.min(B.max,Math.max(0,S.b.castle-1));return Math.min(B.max,S.b.castle*2);}
+function bCost(k){const l=S.b[k],c={};for(const x in BUILD[k].base)c[x]=Math.round(BUILD[k].base[x]*Math.pow(1.6,l)*(k==='castle'?1.3:1));return c;}
+const bTime=k=>4+S.b[k]*5*(k==='castle'?2:1);
+function canPay(c){for(const x in c)if(S.res[x]<c[x])return false;return true;}
+function pay(c){for(const x in c)S.res[x]-=c[x];}
+function costHTML(c){let h='';for(const x in c)h+=`<span class="${S.res[x]<c[x]?'no':''}">${RIC[x]}${fmt(c[x])}</span> `;return h||'free';}
+function addRes(c,m=1){const cap=storeCap();for(const x in c)S.res[x]=Math.min(cap,S.res[x]+c[x]*m);}
+const builders=()=>S.b.castle>=3?2:1;
+function heroPw(h){const H=HEROES[h],l=S.heroes[h].lvl;return Math.round(Math.sqrt(H.hp*H.atk)*.9*(1+.12*(l-1)));}
+function armyPower(){let p=0;for(const u of UORDER)p+=S.army[u]*UNITS[u].pw;p*=forgeMult();for(const h in S.heroes)p+=heroPw(h);return Math.round(p);}
+function rivalPower(i){const rv=S.rivals[i],R=RIVALS[i];return Math.max(20,Math.round(R.power*rv.mult*(1+DIFF[S.diff].grow*S.t/60)*(1-rv.dmg)));}
+function rivalDef(i){const R=RIVALS[i],wh=WALLS[R.wall].hp*(1+i*.1),tn=Math.min(4,i+1);return Math.round(rivalPower(i)+wh/8+tn*(i+1)*15);}
+function rivalArmy(i,frac=1){
+  const R=RIVALS[i],p=rivalPower(i)*frac,m=1+i*.1,c={};
+  let champ=R.champ;let cp=champ?Math.sqrt(champ.hp*champ.atk)*.9:0;
+  let left=Math.max(10,p-(frac>=.99?cp:0));
+  for(const u in R.mix)c[u]=Math.max(0,Math.round(left*R.mix[u]/(UNITS[u].pw*m)));
+  return {c,m,champ:frac>=.99?champ:null};
+}
+
+function tick(dt){
+  S.t+=dt;
+  const r=rates();addRes(r,dt);
+  // building queue
+  for(const q of S.builds){q.left-=dt;}
+  const done=S.builds.filter(q=>q.left<=0);S.builds=S.builds.filter(q=>q.left>0);
+  for(const q of done){S.b[q.k]=q.to;toast(`${BUILD[q.k].ic} ${BUILD[q.k].name} is now level ${q.to}!`);sfx('done');dirty=true;}
+  // training queue (one at a time, barracks speeds up)
+  if(S.train.length){const q=S.train[0];q.left-=dt*(1+.25*(S.b.barracks-1));if(q.left<=0){S.army[q.u]++;S.train.shift();dirty=true;if(!S.train.length)toast('⚔️ Training done!');}}
+  // heroes resting
+  for(const h in S.heroes){const H=S.heroes[h];if(H.rest>0){H.rest-=dt;if(H.rest<=0){H.rest=0;toast(`${HEROES[h].ic} ${HEROES[h].name} is ready to fight again!`);dirty=true;}}}
+  // raids
+  const rd=S.raid,alive=S.rivals.map((r,i)=>i).filter(i=>!S.rivals[i].conq);
+  if(alive.length){
+    rd.t-=dt;
+    if(rd.phase==='calm'&&rd.t<=0){
+      // pick attacker, weaker empires more likely early
+      const mins=S.t/60;let w=alive.map(i=>Math.max(.15,1/(1+i*Math.max(.3,2-mins/12))));
+      let tot=w.reduce((a,b)=>a+b,0),x=Math.random()*tot,pick=alive[0];
+      for(let k=0;k<alive.length;k++){x-=w[k];if(x<=0){pick=alive[k];break;}}
+      rd.phase='warn';rd.t=25;rd.who=pick;sfx('horn');toast(`🎺 Scouts spotted the ${RIVALS[pick].name} marching to attack!`);dirty=true;
+    } else if(rd.phase==='warn'&&rd.t<=0){startRaid(rd.who);}
+  }
+  // slowly heal rival damage
+  for(const rv of S.rivals)rv.dmg=Math.max(0,rv.dmg-dt*.004);
+  // wall slowly self-repairs a little
+  const wm=WALLS[S.wall.lvl].hp;if(S.wall.hp<wm)S.wall.hp=Math.min(wm,S.wall.hp+dt*wm*.002);
+}
+
+// ---------- actions ----------
+function upgrade(k){
+  if(S.builds.some(q=>q.k===k))return;
+  if(S.builds.length>=builders())return toast('👷 Your builders are busy!');
+  if(S.b[k]>=maxLvl(k))return toast(k==='castle'?'Max level!':'Upgrade your Castle first!');
+  const c=bCost(k);if(!canPay(c))return toast('Not enough resources!');
+  pay(c);S.builds.push({k,to:S.b[k]+1,left:bTime(k),tot:bTime(k)});sfx('click');dirty=true;
+}
+function trainU(u,n){
+  const U=UNITS[u];if(S.b.barracks<U.need)return;
+  let made=0;
+  for(let i=0;i<n;i++){if(popUsed()+U.pop>popCap()){if(!made)toast('🏠 No room! Build more Houses.');break;}if(!canPay(U.cost)){if(!made)toast('Not enough resources!');break;}pay(U.cost);S.train.push({u,left:U.time,tot:U.time});made++;}
+  if(made)sfx('click');dirty=true;
+}
+function recruit(h){
+  const H=HEROES[h];if(S.heroes[h])return;
+  if(Object.keys(S.heroes).length>=S.b.hall)return toast('🦸 Upgrade the Hero Hall for more fighter spots!');
+  if(!canPay(H.cost))return toast('Not enough resources!');
+  pay(H.cost);S.heroes[h]={lvl:1,xp:0,rest:0};sfx('fanfare');toast(`${H.ic} ${H.name} joined your empire!`);dirty=true;
+}
+function wallUp(){
+  const n=S.wall.lvl+1;if(n>=WALLS.length)return;
+  if(n>S.b.castle)return toast('Upgrade your Castle first!');
+  const c=WALLS[n].cost;if(!canPay(c))return toast('Not enough resources!');
+  pay(c);S.wall.lvl=n;S.wall.hp=WALLS[n].hp;sfx('done');toast(`🧱 You built a ${WALLS[n].name}!`);dirty=true;
+}
+function repairCost(){const m=WALLS[S.wall.lvl].hp,miss=m-S.wall.hp;return {wood:Math.ceil(miss*.15),stone:Math.ceil(miss*.2)};}
+function repair(){const c=repairCost();if(!canPay(c))return toast('Not enough resources!');pay(c);S.wall.hp=WALLS[S.wall.lvl].hp;sfx('done');toast('🔧 Walls fixed!');dirty=true;}
+const towerCost=()=>({wood:150+S.towers.n*150,stone:120+S.towers.n*180,gold:80+S.towers.n*100});
+const towerUpCost=()=>({stone:200*S.towers.lvl,gold:150*S.towers.lvl});
+const moatCost=()=>({gold:250+S.moat*500,stone:300+S.moat*500});
+const logCost=()=>({wood:200+S.logs*350,gold:100+S.logs*200});
+function buyDef(kind){
+  let c;
+  if(kind==='tower'){if(S.towers.n>=4)return;if(S.wall.lvl<1)return toast('Build a wall first!');c=towerCost();}
+  else if(kind==='tup'){if(S.towers.lvl>=5)return;c=towerUpCost();}
+  else if(kind==='moat'){if(S.moat>=3)return;c=moatCost();}
+  else {if(S.logs>=3)return;c=logCost();}
+  if(!canPay(c))return toast('Not enough resources!');
+  pay(c);if(kind==='tower')S.towers.n++;else if(kind==='tup')S.towers.lvl++;else if(kind==='moat')S.moat++;else S.logs++;
+  sfx('done');dirty=true;
+}
+
+// ---------- canvas ----------
+const cv=$('cv'),ctx=cv.getContext('2d');
+const W=960,H=540;
+let view='kingdom',selB='castle',selR=null,dirty=true,tab='kingdom';
+const BPOS={castle:[480,270],farm:[255,190],lumber:[705,180],quarry:[715,375],mine:[250,375],houses:[385,410],barracks:[580,412],forge:[600,150],hall:[360,150]};
+const CX=480,CY=282,RX=375,RY=222;
+const villagers=[...Array(10)].map(()=>({x:rnd(300,660),y:rnd(200,380),tx:0,ty:0,c:['#f2c6a0','#c68a5d','#8d5a3b','#f7d9bb'][irnd(0,3)],sh:['#e74c3c','#3498db','#2ecc71','#f1c40f','#9b59b6'][irnd(0,4)]}));
+let clouds=[...Array(5)].map(()=>({x:rnd(0,W),y:rnd(10,80),s:rnd(.6,1.3)}));
+
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function emoji(e,x,y,s){ctx.font=s+'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e,x,y);}
+function label(t,x,y,s=13,c='#fff'){ctx.font='bold '+s+'px Trebuchet MS,Verdana,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.65)';ctx.strokeText(t,x,y);ctx.fillStyle=c;ctx.fillText(t,x,y);}
+function hash(i){const s=Math.sin(i*127.1)*43758.5;return s-Math.floor(s);}
+
+function drawTree(x,y,s=1){ctx.fillStyle='#6b4423';ctx.fillRect(x-3*s,y,6*s,12*s);ctx.fillStyle='#2f7d32';ctx.beginPath();ctx.arc(x,y-4*s,13*s,0,7);ctx.fill();ctx.fillStyle='#3f9b44';ctx.beginPath();ctx.arc(x-4*s,y-8*s,8*s,0,7);ctx.fill();}
+
+function drawBuilding(k,x,y,l,now){
+  const roof={castle:'#c0392b',farm:'#d35400',lumber:'#7d4e24',quarry:'#7f8c8d',mine:'#d4a017',houses:'#e67e22',barracks:'#8e2b2b',forge:'#2c6e9e',hall:'#8e44ad'}[k];
+  if(l<=0){ctx.setLineDash([6,5]);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+8,40,22,0,0,7);ctx.stroke();ctx.setLineDash([]);label('+ '+BUILD[k].name,x,y+8,12);return;}
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(x,y+26,46,12,0,0,7);ctx.fill();
+  if(k==='castle'){
+    const s=1+l*.06;
+    ctx.fillStyle='#cfc6b4';rr(x-50*s,y-30*s,100*s,58*s,4);ctx.fill();
+    for(const dx of[-50,34]){ctx.fillStyle='#bdb3a0';ctx.fillRect(x+dx*s,y-58*s,16*s,86*s);ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(x+(dx-4)*s,y-58*s);ctx.lineTo(x+(dx+8)*s,y-80*s);ctx.lineTo(x+(dx+20)*s,y-58*s);ctx.fill();}
+    ctx.fillStyle='#b6ab96';ctx.fillRect(x-16*s,y-52*s,32*s,30*s);ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(x-22*s,y-52*s);ctx.lineTo(x,y-78*s);ctx.lineTo(x+22*s,y-52*s);ctx.fill();
+    ctx.fillStyle='#5a3b1c';rr(x-11*s,y,22*s,28*s,8);ctx.fill();
+    ctx.strokeStyle='#5a3b1c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-78*s);ctx.lineTo(x,y-100*s);ctx.stroke();
+    ctx.fillStyle=S.color;ctx.beginPath();const wv=Math.sin(now*4)*3;ctx.moveTo(x,y-100*s);ctx.lineTo(x+22,y-95*s+wv);ctx.lineTo(x,y-88*s);ctx.fill();
+  } else {
+    const s=.8+Math.min(l,12)*.04;
+    ctx.fillStyle='#f3e2c0';rr(x-28*s,y-8*s,56*s,34*s,3);ctx.fill();ctx.strokeStyle='#a68a5b';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(x-34*s,y-6*s);ctx.lineTo(x,y-32*s);ctx.lineTo(x+34*s,y-6*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#6b4423';ctx.fillRect(x-6*s,y+8*s,12*s,18*s);
+    if(k==='farm'){ctx.fillStyle='#e7c84a';for(let i=0;i<4;i++)ctx.fillRect(x-70+i*8,y-4,5,30);ctx.fillStyle='#8bc34a';for(let i=0;i<4;i++)ctx.fillRect(x+40+i*8,y-2,5,28);}
+    if(k==='lumber'){ctx.fillStyle='#8d5a2b';for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(x+48,y+20-i*8,14,4,0,0,7);ctx.fill();}}
+    if(k==='quarry'){ctx.fillStyle='#95a5a6';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(x+44+(i%2)*10,y+18-i*5,7,0,7);ctx.fill();}}
+    if(k==='mine'){ctx.fillStyle='#3b2b1b';ctx.beginPath();ctx.arc(x-50,y+18,14,Math.PI,0);ctx.fill();ctx.fillStyle='#f1c40f';ctx.beginPath();ctx.arc(x-40,y+22,4,0,7);ctx.fill();}
+    if(k==='houses'){for(const dx of[-52,52]){ctx.fillStyle='#f3e2c0';ctx.fillRect(x+dx-12,y+4,24,20);ctx.fillStyle='#d35400';ctx.beginPath();ctx.moveTo(x+dx-15,y+5);ctx.lineTo(x+dx,y-8);ctx.lineTo(x+dx+15,y+5);ctx.fill();}}
+    emoji(BUILD[k].ic,x,y-6*s,18);
+  }
+  // level badge
+  ctx.fillStyle='#3a2a14';ctx.beginPath();ctx.arc(x+34,y-22,11,0,7);ctx.fill();label(''+l,x+34,y-22,12,'#ffd25a');
+  const bq=S.builds.find(q=>q.k===k);
+  if(bq){ctx.fillStyle='rgba(0,0,0,.5)';rr(x-30,y+32,60,9,4);ctx.fill();ctx.fillStyle='#ffd25a';rr(x-30,y+32,60*(1-bq.left/bq.tot),9,4);ctx.fill();emoji('🔨',x-38,y+36,14);}
+  if(selB===k&&tab==='kingdom'){ctx.strokeStyle='#ffd25a';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.lineDashOffset=-now*20;ctx.beginPath();ctx.ellipse(x,y+10,58,40,0,0,7);ctx.stroke();ctx.setLineDash([]);}
+}
+
+function drawMiniSoldier(x,y,col,type,now,f=1){
+  const b=Math.sin(now*6+x)*1;
+  if(type==='knight'){ctx.fillStyle='#8d5a2b';ctx.beginPath();ctx.ellipse(x,y+3,9,5,0,0,7);ctx.fill();ctx.fillRect(x+5*f,y-4,4,6);}
+  ctx.fillStyle=col;rr(x-4,y-8+b,8,10,3);ctx.fill();
+  ctx.fillStyle='#f2c6a0';ctx.beginPath();ctx.arc(x,y-11+b,4,0,7);ctx.fill();
+  ctx.fillStyle='#aab';ctx.beginPath();ctx.arc(x,y-12+b,4.2,Math.PI,0);ctx.fill();
+}
+
+function drawWallRing(now){
+  const L=S.wall.lvl;
+  // moat
+  if(S.moat){ctx.strokeStyle='rgba(60,150,230,.85)';ctx.lineWidth=8+S.moat*5;ctx.beginPath();ctx.ellipse(CX,CY,RX+20,RY+18,0,0,7);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.setLineDash([10,16]);ctx.lineDashOffset=now*10;ctx.stroke();ctx.setLineDash([]);}
+  // bonk logs
+  if(S.logs){for(let i=0;i<44;i++){if(i%(4-S.logs)!==0&&S.logs<3)continue;const a=i/44*Math.PI*2;const x=CX+Math.cos(a)*(RX+44),y=CY+Math.sin(a)*(RY+40);ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='#8d5a2b';rr(-3,-10,6,20,3);ctx.fill();ctx.fillStyle='#c98b4a';ctx.beginPath();ctx.arc(0,-10,3,0,7);ctx.fill();ctx.restore();}}
+  if(!L)return;
+  const wl=WALLS[L],frac=S.wall.hp/wl.hp,N=72;
+  ctx.lineCap='butt';
+  for(let i=0;i<N;i++){
+    const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2;
+    if(Math.abs(((a0+a1)/2)-Math.PI/2)<.09)continue; // gate
+    if(frac<.999&&hash(i)<(1-frac)*.85)continue;
+    ctx.strokeStyle=wl.col;ctx.lineWidth=4+L*2.4;ctx.beginPath();ctx.ellipse(CX,CY,RX,RY,0,a0,a1+.01);ctx.stroke();
+    if(L>=3&&i%2===0){const x=CX+Math.cos(a0)*RX,y=CY+Math.sin(a0)*RY;ctx.fillStyle=wl.col;ctx.fillRect(x-3,y-6-L*1.5,6,6);}
+    if(L<=2&&i%3===0){const x=CX+Math.cos(a0)*RX,y=CY+Math.sin(a0)*RY;ctx.fillStyle='#5e3c1c';ctx.beginPath();ctx.moveTo(x-3,y);ctx.lineTo(x,y-9);ctx.lineTo(x+3,y);ctx.fill();}
+  }
+  if(L===5){ctx.strokeStyle='rgba(255,255,255,'+(.3+.2*Math.sin(now*3))+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(CX,CY,RX,RY,0,0,7);ctx.stroke();}
+  // gate
+  const gx=CX,gy=CY+RY;ctx.fillStyle='#5a3b1c';rr(gx-16,gy-14,32,22,6);ctx.fill();ctx.fillStyle='#3a2410';ctx.fillRect(gx-1,gy-14,2,22);
+  // towers
+  const ang=[-Math.PI*.75,-Math.PI*.25,Math.PI*.25,Math.PI*.75];
+  for(let i=0;i<S.towers.n;i++){const x=CX+Math.cos(ang[i])*RX,y=CY+Math.sin(ang[i])*RY;ctx.fillStyle='#9aa0a6';ctx.fillRect(x-11,y-34,22,38);ctx.fillStyle='#7e858d';for(let j=0;j<3;j++)ctx.fillRect(x-11+j*8,y-40,6,6);ctx.fillStyle='#3a3f45';ctx.fillRect(x-3,y-26,6,9);ctx.fillStyle=S.color;ctx.fillRect(x,y-58,12,8);ctx.fillStyle='#555';ctx.fillRect(x-1,y-58,2,18);label('★'.repeat(S.towers.lvl),x,y+12,9,'#ffd25a');}
+}
+
+function drawKingdom(now){
+  // ground
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7ccf63');g.addColorStop(1,'#4fa244');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<70;i++){ctx.fillRect(hash(i)*W,hash(i+99)*H,3,7);}
+  // river
+  ctx.strokeStyle='#4aa3df';ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(-10,30);ctx.bezierCurveTo(60,120,20,300,60,560);ctx.stroke();
+  // trees outside
+  for(let i=0;i<26;i++){const a=hash(i+3)*Math.PI*2,d=1.2+hash(i+50)*.5;const x=CX+Math.cos(a)*RX*d,y=CY+Math.sin(a)*RY*d;if(x<-10||x>W+10||y<0||y>H+10)continue;drawTree(x,y,.9);}
+  // dirt paths
+  ctx.strokeStyle='#c9a46a';ctx.lineWidth=10;ctx.lineCap='round';
+  for(const k of BORDER){if(k==='castle')continue;const[p,q]=BPOS[k];ctx.beginPath();ctx.moveTo(CX,CY+10);ctx.lineTo(p,q+16);ctx.stroke();}
+  ctx.beginPath();ctx.moveTo(CX,CY+20);ctx.lineTo(CX,H);ctx.stroke();
+  drawWallRing(now);
+  // army camp near barracks
+  const tot=UORDER.reduce((a,u)=>a+S.army[u],0);let shown=0;
+  for(const u of UORDER){for(let i=0;i<Math.min(S.army[u],8)&&shown<24;i++,shown++){const x=505+(shown%8)*20,y=330+Math.floor(shown/8)*16;drawMiniSoldier(x,y,S.color,u,now);}}
+  if(tot)label('⚔️ '+tot+' soldiers',585,316,11);
+  // heroes near hall
+  let hi=0;for(const h in S.heroes){const x=300+hi*26,y=228;emoji(HEROES[h].ic,x,y+Math.sin(now*3+hi)*2,20);if(S.heroes[h].rest>0)emoji('💤',x+10,y-12,11);hi++;}
+  // villagers
+  for(const v of villagers){if(Math.hypot(v.tx-v.x,v.ty-v.y)<4){const ks=BORDER.filter(k=>S.b[k]>0);const k=ks[irnd(0,ks.length-1)];v.tx=BPOS[k][0]+rnd(-30,30);v.ty=BPOS[k][1]+rnd(20,34);}
+    const d=Math.hypot(v.tx-v.x,v.ty-v.y);v.x+=(v.tx-v.x)/d*.6;v.y+=(v.ty-v.y)/d*.6;
+    ctx.fillStyle=v.sh;rr(v.x-3,v.y-6,6,8,2);ctx.fill();ctx.fillStyle=v.c;ctx.beginPath();ctx.arc(v.x,v.y-8,3,0,7);ctx.fill();}
+  const ordered=BORDER.slice().sort((a,b)=>BPOS[a][1]-BPOS[b][1]);
+  for(const k of ordered)drawBuilding(k,BPOS[k][0],BPOS[k][1],S.b[k],now);
+  // clouds
+  for(const c of clouds){c.x+=.15*c.s;if(c.x>W+80)c.x=-80;ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(c.x,c.y,18*c.s,0,7);ctx.arc(c.x+20*c.s,c.y-6*c.s,22*c.s,0,7);ctx.arc(c.x+42*c.s,c.y,16*c.s,0,7);ctx.fill();}
+  label(S.name,W/2,22,20,'#fff');
+  if(S.raid.phase==='warn'){ctx.fillStyle='rgba(220,40,40,'+(.12+.1*Math.sin(now*8))+')';ctx.fillRect(0,0,W,H);}
+}
+
+function drawWorld(now){
+  ctx.fillStyle='#3b8fc9';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=2;for(let i=0;i<14;i++){const y=(i*45+now*6)%H;ctx.beginPath();for(let x=0;x<=W;x+=20)ctx.lineTo(x,y+Math.sin(x/40+i)*4);ctx.stroke();}
+  // land
+  ctx.fillStyle='#e9d9a6';ctx.beginPath();ctx.moveTo(60,60);ctx.bezierCurveTo(300,0,700,20,930,60);ctx.bezierCurveTo(960,250,950,420,920,520);ctx.bezierCurveTo(600,540,300,530,50,500);ctx.bezierCurveTo(20,350,30,200,60,60);ctx.fill();
+  ctx.fillStyle='#8cc66a';ctx.beginPath();ctx.moveTo(80,80);ctx.bezierCurveTo(300,30,700,40,910,80);ctx.bezierCurveTo(935,250,925,410,900,500);ctx.bezierCurveTo(600,515,300,510,70,485);ctx.bezierCurveTo(45,350,52,200,80,80);ctx.fill();
+  for(let i=0;i<30;i++)drawTree(100+hash(i)*780,100+hash(i+7)*380,.6);
+  const home=[170,290];
+  // paths
+  ctx.setLineDash([8,8]);ctx.lineWidth=3;
+  RIVALS.forEach((R,i)=>{ctx.strokeStyle=S.rivals[i].conq?S.color:'rgba(90,60,20,.6)';ctx.beginPath();ctx.moveTo(home[0],home[1]);ctx.quadraticCurveTo((home[0]+R.mx)/2,(home[1]+R.my)/2-40,R.mx,R.my);ctx.stroke();});
+  ctx.setLineDash([]);
+  const castle=(x,y,col,sel)=>{ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x,y+22,44,12,0,0,7);ctx.fill();
+    if(sel){ctx.strokeStyle='#ffd25a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,52+Math.sin(now*5)*3,0,7);ctx.stroke();}
+    ctx.fillStyle='#d8cfbd';ctx.fillRect(x-30,y-16,60,36);ctx.fillRect(x-36,y-34,16,54);ctx.fillRect(x+20,y-34,16,54);
+    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x-40,y-34);ctx.lineTo(x-28,y-52);ctx.lineTo(x-16,y-34);ctx.fill();ctx.beginPath();ctx.moveTo(x+16,y-34);ctx.lineTo(x+28,y-52);ctx.lineTo(x+40,y-34);ctx.fill();
+    ctx.fillStyle='#5a3b1c';rr(x-8,y+2,16,18,6);ctx.fill();};
+  castle(home[0],home[1],S.color,false);label('🏰 '+S.name+' (you)',home[0],home[1]+44,14);label('💪 '+fmt(armyPower()),home[0],home[1]+62,13,'#ffd25a');
+  RIVALS.forEach((R,i)=>{const rv=S.rivals[i];castle(R.mx,R.my,rv.conq?S.color:R.col,selR===i);
+    emoji(rv.conq?'🏳️':R.flag,R.mx,R.my-62,22);
+    label(R.name,R.mx,R.my+42,13);
+    label(rv.conq?'✅ Conquered!':'💪 '+(rv.scout?fmt(rivalDef(i)):'~'+fmt(rivalDef(i)*rv.fuzz)),R.mx,R.my+59,12,rv.conq?'#b9f59a':'#ffb3b3');
+    if(S.raid.phase==='warn'&&S.raid.who===i){emoji('🎺',R.mx+44,R.my-30+Math.sin(now*10)*3,24);}
+  });
+  label('🗺️ Tap an empire to see it',W/2,26,18);
+}
+
+// ---------- battle engine ----------
+let B=null;
+const WX=640;
+function addArmy(side,counts,mult,col,heroes){
+  const tot=UORDER.reduce((a,u)=>a+(counts[u]||0),0);
+  const sz=Math.max(1,Math.ceil(tot/55));
+  for(const u of UORDER){let c=counts[u]||0;const U=UNITS[u];
+    while(c>0){const n=Math.min(sz,c);c-=n;
+      const ranged=U.range>60;let x,y=rnd(150,505);
+      if(side==='A'){x=u==='catapult'?rnd(150,200):ranged?rnd(180,260):u==='knight'?rnd(330,380):rnd(270,350);}
+      else if(B.wall){x=u==='catapult'?rnd(WX+200,WX+260):ranged?rnd(WX+90,WX+180):rnd(WX+25,WX+80);}
+      else {x=u==='catapult'?rnd(860,920):ranged?rnd(760,860):rnd(600,720);}
+      B.ents.push({side,type:u,n,n0:n,he:U.hp*mult,hp:U.hp*mult*n,atk:U.atk*mult,range:U.range,spd:U.spd,rate:U.rate,cd:rnd(0,1),x,y,col,alive:true,stun:0,shield:0,buff:0,face:side==='A'?1:-1,anim:rnd(0,6)});
+    }}
+  for(const h of heroes||[]){const x=side==='A'?rnd(280,340):(B.wall?WX+40:640),y=rnd(220,440);
+    B.ents.push({side,type:'hero',hero:h.id,name:h.name,ic:h.ic,n:1,n0:1,he:h.hp,hp:h.hp,atk:h.atk,range:h.range,spd:h.spd,rate:1,cd:rnd(0,1),x,y,col:h.col,alive:true,stun:0,shield:0,buff:0,face:side==='A'?1:-1,anim:0,pow:h.pow,pname:h.pname,used:false,player:h.player,aiPow:!h.player});}
+}
+function heroEnt(id){const H=HEROES[id],l=S.heroes[id].lvl,m=(1+.12*(l-1));return {id,name:H.name,ic:H.ic,hp:H.hp*m,atk:H.atk*m,range:H.range,spd:H.spd,col:H.col,pow:H.pow,pname:H.pname,player:true};}
+
+function startBattle(o){
+  B={mode:o.mode,ri:o.ri,t:0,ents:[],proj:[],fx:[],texts:[],speed:1,over:false,rally:0,rallyT:0,sendFrac:o.sendFrac||1,
+     wall:o.wall&&o.wall.hp>0?{hp:o.wall.hp,max:o.wall.max,lvl:o.wall.lvl}:null,towers:o.towers,moat:o.moat||0,logs:o.logs||0,
+     pSide:o.mode==='attack'?'A':'D',title:o.title,colA:o.colA,colD:o.colD,sent:o.sent,startWall:o.wall?o.wall.hp:0};
+  addArmy('A',o.attCounts,o.attMult,o.colA,o.attHeroes);
+  addArmy('D',o.defCounts,o.defMult,o.colD,o.defHeroes);
+  B.towerCd=(B.towers&&B.towers.n?[...Array(B.towers.n)].map(()=>rnd(0,1)):[]);
+  B.hp0={A:sideHp('A'),D:sideHp('D')};
+  hideModal();view='battle';$('bHud').classList.add('on');document.body.classList.add('inBattle');buildBattleBtns();sfx('horn');
+}
+const sideHp=s=>B.ents.reduce((a,e)=>a+(e.alive&&e.side===s?e.hp:0),0);
+
+function hit(e,d,src){
+  if(!e.alive)return;
+  if(e.shield>0)d*=.5;
+  e.hp-=d;const nn=Math.max(0,Math.ceil(e.hp/e.he-1e-6));
+  if(nn<e.n){for(let i=0;i<Math.min(3,e.n-nn);i++)poof(e.x+rnd(-8,8),e.y+rnd(-14,0));e.n=nn;}
+  if(e.hp<=0||e.n<=0){e.alive=false;e.n=0;poof(e.x,e.y-8,true);if(e.type==='hero')B.texts.push({x:e.x,y:e.y-40,t:'💫 '+e.name+' is knocked out!',life:2});}
+}
+function poof(x,y,big){for(let i=0;i<(big?8:4);i++)B.fx.push({x,y,vx:rnd(-30,30),vy:rnd(-40,-5),r:rnd(4,big?10:7),life:rnd(.4,.8),c:'#fff'});if(Math.random()<.25)B.fx.push({x,y:y-10,vx:0,vy:-25,r:0,life:.8,star:true});}
+function dist(a,b){return Math.hypot(a.x-b.x,(a.y-b.y)*1.2);}
+function enemiesOf(s){return B.ents.filter(e=>e.alive&&e.side!==s);}
+function nearest(e,list){let best=null,bd=1e9;for(const o of list){const d=dist(e,o);if(d<bd){bd=d;best=o;}}return best;}
+function dmgOf(e){let m=rnd(.85,1.15);if(e.buff>0)m*=1.5;if(B.rally>0&&e.side===B.pSide)m*=1.25;return e.atk*e.n*m;}
+function shoot(e,tgt,d,kind){B.proj.push({x:e.x+e.face*8,y:e.y-14,tx:tgt?tgt.x:WX,ty:tgt?tgt.y-10:e.y-20,tgt,d,kind,wall:!tgt,splash:kind==='rock',t:0,side:e.side});}
+
+function useHeroPower(e){
+  if(!e.alive||e.used)return;e.used=true;sfx('power');
+  const foes=enemiesOf(e.side),friends=B.ents.filter(o=>o.alive&&o.side===e.side);
+  B.texts.push({x:e.x,y:e.y-50,t:'✨ '+e.pname+'!',life:1.6,big:true});
+  switch(e.pow){
+    case 'pound':for(const f of foes)if(dist(e,f)<110){hit(f,e.atk*(e.player?5:2.5));f.stun=e.player?2:1.2;}ring(e.x,e.y,110,'#c46a2f');break;
+    case 'rain':for(let i=0;i<14;i++){const f=foes[irnd(0,foes.length-1)];if(f)B.proj.push({x:f.x+rnd(-60,60),y:-20,tx:f.x,ty:f.y-10,tgt:f,d:e.atk*3,kind:'arrow',t:0,side:e.side,slow:true});}break;
+    case 'shield':for(const f of friends)f.shield=6;ring(e.x,e.y,200,'#9fc3ff');break;
+    case 'zip':{const tg=foes.sort(()=>Math.random()-.5).slice(0,5);tg.forEach((f,i)=>{hit(f,e.atk*4);B.fx.push({x:f.x,y:f.y-10,vx:0,vy:0,r:14,life:.4,c:'#ccc'});});if(tg.length){e.x=tg[tg.length-1].x-12*e.face;e.y=tg[tg.length-1].y;}break;}
+    case 'thunder':for(const f of foes)if(dist(e,f)<170){hit(f,e.atk*4);f.stun=1;}ring(e.x,e.y,170,'#ffe14d');B.flash=.3;break;
+    case 'sparkle':for(const f of foes)if((f.x-e.x)*e.face>-10&&Math.abs(f.x-e.x)<260&&Math.abs(f.y-e.y)<70)hit(f,e.atk*5);B.beam={x:e.x,y:e.y-14,f:e.face,life:.6};if(B.wall&&e.side==='A'&&WX-e.x<260)B.wall.hp-=e.atk*6;break;
+    case 'roar':for(const f of friends)f.buff=8;ring(e.x,e.y,220,'#ffb84d');break;
+    case 'smash':if(B.wall&&e.side==='A'){B.wall.hp-=B.wall.max*.3;B.texts.push({x:WX,y:200,t:'💥 CRACK!',life:1.4,big:true});}for(const f of foes)if(dist(e,f)<120)hit(f,e.atk*4);ring(e.x,e.y,120,'#3d7fd9');break;
+  }
+}
+function ring(x,y,r,c){B.fx.push({x,y,ring:r,life:.6,c});}
+
+function stepBattle(dt){
+  if(B.over)return;
+  B.t+=dt;B.rally=Math.max(0,B.rally-dt);B.rallyT=Math.max(0,B.rallyT-dt);
+  const wallUp=B.wall&&B.wall.hp>0;
+  for(const e of B.ents){
+    if(!e.alive)continue;e.anim+=dt*8;
+    if(e.shield>0)e.shield-=dt;if(e.buff>0)e.buff-=dt;
+    if(e.stun>0){e.stun-=dt;continue;}
+    e.cd-=dt;
+    if(e.aiPow&&!e.used&&e.hp<e.he*.6)useHeroPower(e);
+    const foes=enemiesOf(e.side);
+    const att=e.side==='A';let tgt=null,toWall=false;
+    if(att&&wallUp){
+      if(e.range>60){const inR=foes.filter(f=>dist(e,f)<=e.range);tgt=inR.length?nearest(e,inR):null;if(!tgt&&(WX-e.x)<=e.range)toWall=true;if(e.type==='catapult'&&(WX-e.x)<=e.range){toWall=true;tgt=null;}}
+      else{const close=foes.filter(f=>f.x<WX&&dist(e,f)<=e.range+10);tgt=close.length?close[0]:null;if(!tgt)toWall=true;}
+    } else tgt=nearest(e,foes);
+    let moving=false;
+    const rng=e.range+(wallUp&&!att&&e.range<60?16:0);
+    if(tgt){const d=dist(e,tgt);e.face=tgt.x>=e.x?1:-1;
+      if(d>rng&&!(wallUp&&!att&&e.range>60&&e.x<WX+70)){const dx=tgt.x-e.x,dy=tgt.y-e.y,l=Math.hypot(dx,dy)||1;let sp=e.spd*dt;if(att&&B.moat&&e.x>WX-95&&e.x<WX-25)sp*=1-.18*B.moat;e.x+=dx/l*sp;e.y+=dy/l*sp;moving=true;}
+      else if(e.cd<=0){e.cd=e.rate;const d0=dmgOf(e);if(e.range>60)shoot(e,tgt,d0,e.type==='catapult'?'rock':e.type==='hero'?'magic':'arrow');else{hit(tgt,wallUp&&!att?d0*.5:d0);e.lunge=.15;if(Math.random()<.3)B.fx.push({x:(e.x+tgt.x)/2,y:e.y-16,vx:0,vy:-20,r:0,life:.4,bonk:true});}}
+    } else if(att){
+      const stopX=WX-16;
+      if(toWall&&(WX-e.x<=Math.max(e.range,32))){e.face=1;if(e.cd<=0){e.cd=e.rate;let d0=dmgOf(e)*(e.type==='catapult'?3:e.type==='hero'?2:e.range>60?.25:1.5);if(e.range>60)shoot(e,null,d0,e.type==='catapult'?'rock':'arrow');else{B.wall.hp-=d0;e.lunge=.15;if(Math.random()<.2)B.fx.push({x:WX-10,y:e.y-16,vx:0,vy:-20,r:0,life:.4,bonk:true});}}}
+      else{let sp=e.spd*dt;if(B.moat&&e.x>WX-95&&e.x<WX-25)sp*=1-.18*B.moat;e.x=Math.min(e.x+sp,wallUp?stopX:W-20);e.face=1;moving=true;}
+    }
+    // bonk logs
+    if(att&&B.logs&&!e.logged&&e.x>WX-110&&wallUp){e.logged=true;hit(e,e.he*e.n*.05*B.logs);B.texts.push({x:e.x,y:e.y-26,t:'BONK!',life:.7});}
+    if(wallUp){if(att)e.x=Math.min(e.x,WX-16);else e.x=Math.max(e.x,WX+16);}
+    e.y=clamp(e.y,140,515);e.x=clamp(e.x,10,W-10);e.moving=moving;if(e.lunge)e.lunge-=dt;
+  }
+  // separation
+  const al=B.ents.filter(e=>e.alive);
+  for(let i=0;i<al.length;i++)for(let j=i+1;j<al.length;j++){const a=al[i],b=al[j];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);const md=a.side===b.side?16:12;if(d<md&&d>0.01){const p=(md-d)/2/d;a.x-=dx*p;a.y-=dy*p;b.x+=dx*p;b.y+=dy*p;}}
+  // towers
+  if(wallUp&&B.towers)for(let i=0;i<B.towers.n;i++){B.towerCd[i]-=dt;if(B.towerCd[i]<=0){const tp={x:WX+10,y:170+i*100};const foes=B.ents.filter(e=>e.alive&&e.side==='A'&&dist(tp,e)<260);if(foes.length){const f=nearest(tp,foes);B.proj.push({x:tp.x,y:tp.y-30,tx:f.x,ty:f.y-10,tgt:f,d:8+B.towers.lvl*6,kind:'arrow',t:0,side:'D'});B.towerCd[i]=1.1;}}}
+  // projectiles
+  for(const p of B.proj){const tx=p.tgt&&p.tgt.alive?p.tgt.x:p.tx,ty=p.tgt&&p.tgt.alive?p.tgt.y-10:p.ty;const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);const sp=(p.kind==='rock'?320:p.slow?380:520)*dt;p.t+=dt;
+    if(d<=sp||p.t>3){p.dead=true;
+      if(p.wall){if(B.wall&&B.wall.hp>0){B.wall.hp-=p.d;if(p.kind==='rock')poof(WX,ty,false);}}
+      else if(p.splash){for(const e of B.ents)if(e.alive&&e.side!==p.side&&Math.hypot(e.x-tx,e.y-10-ty)<40)hit(e,p.d*(e===p.tgt?1:.5));poof(tx,ty,false);}
+      else if(p.tgt)hit(p.tgt,p.d);
+    } else{p.x+=dx/d*sp;p.y+=dy/d*sp;p.a=Math.atan2(dy,dx);}
+  }
+  B.proj=B.proj.filter(p=>!p.dead);
+  if(B.wall&&B.wall.hp<=0&&!B.wall.down){B.wall.down=true;B.wall.hp=0;sfx('crash');B.texts.push({x:WX,y:300,t:'🧱 The wall is down!',life:2,big:true});for(let i=0;i<20;i++)poof(WX+rnd(-10,10),rnd(150,510),false);}
+  for(const f of B.fx){f.life-=dt;f.x+=(f.vx||0)*dt;f.y+=(f.vy||0)*dt;}B.fx=B.fx.filter(f=>f.life>0);
+  for(const t of B.texts){t.life-=dt;t.y-=12*dt;}B.texts=B.texts.filter(t=>t.life>0);
+  if(B.beam){B.beam.life-=dt;if(B.beam.life<=0)B.beam=null;}if(B.flash)B.flash=Math.max(0,B.flash-dt);
+  // end
+  const aAlive=B.ents.some(e=>e.alive&&e.side==='A'),dAlive=B.ents.some(e=>e.alive&&e.side==='D');
+  const wallStands=B.wall&&B.wall.hp>0;
+  if(!aAlive)endBattle('D');
+  else if(!dAlive&&!wallStands)endBattle('A');
+  else if(B.t>=150)endBattle('D',true);
+}
+
+function survivors(side){const c={};for(const u of UORDER)c[u]=0;const hs={};for(const e of B.ents){if(e.side!==side)continue;if(e.type==='hero'){if(e.player)hs[e.hero]=e.alive;}else c[e.type]+=e.n;}return {c,hs};}
+
+function endBattle(win,timeout,retreat){
+  if(B.over)return;B.over=true;
+  const pWin=win===B.pSide;const me=survivors(B.pSide);
+  const lost={};let lostN=0;
+  for(const u of UORDER){const had=B.mode==='attack'?B.sent[u]:S.army[u];lost[u]=Math.max(0,had-me.c[u]);lostN+=lost[u];}
+  for(const u of UORDER)S.army[u]=Math.max(0,S.army[u]-lost[u]);
+  const hurt=[];for(const h in me.hs){const H=S.heroes[h];if(!H)continue;H.xp+=pWin?2:1;if(H.xp>=H.lvl*3&&H.lvl<10){H.xp=0;H.lvl++;hurt.push(`⭐ ${HEROES[h].name} leveled up to ${H.lvl}!`);}if(!me.hs[h]){H.rest=75;hurt.push(`💤 ${HEROES[h].name} needs a rest (75s).`);}}
+  const ri=B.ri,R=RIVALS[ri],rv=S.rivals[ri];
+  const enemyStart=B.hp0[B.pSide==='A'?'D':'A'],enemyEnd=sideHp(B.pSide==='A'?'D':'A');
+  let html='',title='',emo='';
+  if(B.mode==='attack'){
+    if(pWin){rv.conq=true;rv.dmg=0;addRes(R.reward);S.stats.won++;sfx('fanfare');
+      title='VICTORY!';emo='🏆';
+      html=`<p>You conquered the <b>${R.name}</b>! ${R.leader} waves a white flag and joins your empire.</p><p>Loot: ${costHTML(R.reward)}</p><p>Every second they now send you: ${Object.keys(R.trib).map(x=>RIC[x]+'+'+R.trib[x]).join(' ')}</p><p>🏠 +15 room for soldiers and bigger storage.</p>`;
+      if(S.rivals.every(r=>r.conq)&&!S.won){S.won=true;html+=`<h2>👑 You conquered EVERY empire! You are the Emperor of the whole land! 👑</h2>`;}
+    } else {S.stats.lost++;rv.dmg=clamp(rv.dmg+(1-enemyEnd/Math.max(1,enemyStart))*.6,0,.7);sfx('sad');
+      title=retreat?'RETREAT!':'Not this time...';emo='🏳️';
+      html=`<p>The <b>${R.name}</b> held their ground. ${retreat?'Your army ran home safely.':timeout?'Your army got tired and marched home.':''}</p><p>Good news: you weakened them! Their army is ${Math.round(rv.dmg*100)}% weaker for a while. Train more soldiers, recruit strong fighters and try again!</p>`;}
+  } else {
+    S.wall.hp=Math.max(0,B.wall?B.wall.hp:(S.wall.lvl?0:0));
+    if(B.wall&&B.wall.hp<0)S.wall.hp=0;
+    if(pWin){S.stats.defended++;const loot={gold:Math.round(40+rivalPower(ri)*.25)};addRes(loot);rv.dmg=clamp(rv.dmg+.15,0,.7);sfx('fanfare');
+      title='DEFENDED!';emo='🛡️';html=`<p>Your walls and soldiers kept the <b>${R.name}</b> out! They ran away and dropped ${costHTML(loot)}.</p>`;}
+    else {S.stats.raided++;const st={};for(const x of RES){st[x]=Math.floor(S.res[x]*.25);S.res[x]-=st[x];}sfx('sad');
+      title='They got in!';emo='😱';html=`<p>The <b>${R.name}</b> broke in and grabbed ${costHTML(st)} before running home.</p><p>Tip: build stronger walls, towers, a moat and Bonk Logs, and train more soldiers!</p>`;}
+    const iv=DIFF[S.diff].iv;S.raid={phase:'calm',t:rnd(iv[0],iv[1]),who:null};
+  }
+  if(lostN)html+=`<p>😵 Soldiers knocked out (they hung up their helmets and went home): ${UORDER.filter(u=>lost[u]).map(u=>UNITS[u].ic+lost[u]).join(' ')}</p>`;
+  if(hurt.length)html+='<p>'+hurt.join('<br>')+'</p>';
+  setTimeout(()=>{showModal(`<div style="font-size:60px">${emo}</div><h1>${title}</h1>${html}<button class="btn huge" id="okB">OK</button>`);$('okB').onclick=()=>{hideModal();B=null;view=tab==='world'?'world':'kingdom';$('bHud').classList.remove('on');document.body.classList.remove('inBattle');dirty=true;save();if(S.won&&!S.wonShown){S.wonShown=true;}};},900);
+  save();
+}
+
+function startRaid(ri){
+  const iv=DIFF[S.diff].iv;
+  const R=RIVALS[ri];const dp=armyPower()+S.wall.hp/12+S.towers.n*S.towers.lvl*25;
+  const mins=S.t/60;
+  let p=(rnd(.55,1.15)*dp+40+mins*6)*DIFF[S.diff].raid;
+  p=Math.min(p,rivalPower(ri)*.75);p=Math.max(p,25);
+  const frac=p/rivalPower(ri);const ra=rivalArmy(ri,frac);
+  const champ=(ri>=2&&Math.random()<.4&&R.champ)?R.champ:null;
+  const heroes=Object.keys(S.heroes).filter(h=>S.heroes[h].rest<=0).map(heroEnt);
+  S.raid.phase='battle';
+  startBattle({mode:'defend',ri,title:`🛡️ The ${R.name} are attacking!`,attCounts:ra.c,attMult:ra.m,colA:R.col,attHeroes:champ?[{...champ,pow:'pound',pname:'Big Stomp',spd:38}]:[],
+    defCounts:S.army,defMult:forgeMult(),colD:S.color,defHeroes:heroes,wall:S.wall.lvl?{hp:S.wall.hp,max:WALLS[S.wall.lvl].hp,lvl:S.wall.lvl}:null,towers:S.towers,moat:S.moat,logs:S.logs});
+  if(!S.raid.who&&S.raid.who!==0)S.raid.who=ri;
+}
+function startAttack(ri,frac){
+  const R=RIVALS[ri],ra=rivalArmy(ri,1);
+  const sent={};for(const u of UORDER)sent[u]=Math.round(S.army[u]*frac);
+  const tot=UORDER.reduce((a,u)=>a+sent[u],0);
+  const heroes=Object.keys(S.heroes).filter(h=>S.heroes[h].rest<=0).map(heroEnt);
+  if(!tot&&!heroes.length)return toast('You need soldiers or fighters to attack!');
+  hideModal();
+  startBattle({mode:'attack',ri,sendFrac:frac,sent,title:`⚔️ Attack on the ${R.name}`,attCounts:sent,attMult:forgeMult(),colA:S.color,attHeroes:heroes,
+    defCounts:ra.c,defMult:ra.m,colD:R.col,defHeroes:ra.champ?[{...ra.champ,pow:'pound',pname:'Big Stomp',spd:36}]:[],
+    wall:{hp:WALLS[R.wall].hp*(1+ri*.1),max:WALLS[R.wall].hp*(1+ri*.1),lvl:R.wall},towers:{n:Math.min(4,ri+1),lvl:ri+1},moat:ri>=3?ri-2:0,logs:ri>=2?Math.min(3,ri-1):0});
+}
+
+function buildBattleBtns(){
+  const bb=$('bBtns');let h='';
+  B.ents.filter(e=>e.type==='hero'&&e.player).forEach((e,i)=>{h+=`<button class="pw" data-h="${i}"><span class="e">${e.ic}</span>${e.pname}</button>`;});
+  h+=`<button id="rallyB"><span class="e">📯</span>Rally!</button><button id="spdB"><span class="e">⏩</span>Speed x1</button>`;
+  if(B.mode==='attack')h+=`<button id="retB"><span class="e">🏳️</span>Retreat</button>`;
+  bb.innerHTML=h;
+  const hs=B.ents.filter(e=>e.type==='hero'&&e.player);
+  bb.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{useHeroPower(hs[+b.dataset.h]);});
+  $('rallyB').onclick=()=>{if(B.rallyT>0)return;B.rally=5;B.rallyT=20;sfx('horn');B.texts.push({x:B.pSide==='A'?200:780,y:130,t:'📯 RALLY! +25% power',life:1.5,big:true});};
+  $('spdB').onclick=()=>{B.speed=B.speed===1?2:B.speed===2?4:1;$('spdB').innerHTML=`<span class="e">⏩</span>Speed x${B.speed}`;};
+  if($('retB'))$('retB').onclick=()=>{if(!B.over)endBattle(B.pSide==='A'?'D':'A',false,true);};
+}
+function updBattleHud(){
+  const a=sideHp('A'),d=sideHp('D');
+  $('bA').style.width=(100*a/Math.max(1,B.hp0.A))+'%';$('bD').style.width=(100*d/Math.max(1,B.hp0.D))+'%';
+  $('bA').style.background=B.colA;$('bD').style.background=B.colD;
+  const cnt=s=>B.ents.reduce((x,e)=>x+(e.alive&&e.side===s?e.n:0),0);
+  const nm=s=>s===B.pSide?'You':RIVALS[B.ri].name;
+  $('bAt').textContent=nm('A')+': '+cnt('A');$('bDt').textContent=nm('D')+': '+cnt('D');
+  $('bTime').textContent=tfmt(150-B.t);
+  const hs=B.ents.filter(e=>e.type==='hero'&&e.player);
+  $('bBtns').querySelectorAll('[data-h]').forEach(b=>{const e=hs[+b.dataset.h];b.disabled=!e.alive||e.used;});
+  const rb=$('rallyB');if(rb){rb.disabled=B.rallyT>0;}
+}
+
+function drawUnit(e,now){
+  const f=e.face,bob=e.moving?Math.abs(Math.sin(e.anim))*2:0,lx=e.lunge>0?f*5:0;
+  const x=e.x+lx,y=e.y-bob;
+  ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(e.x,e.y+2,e.type==='hero'?16:10,4,0,0,7);ctx.fill();
+  if(e.type==='hero'){
+    const s=1.7;
+    ctx.fillStyle=e.col;rr(x-7*s,y-16*s,14*s,16*s,5);ctx.fill();
+    ctx.fillStyle='#f2c6a0';ctx.beginPath();ctx.arc(x,y-20*s,6*s,0,7);ctx.fill();
+    emoji(e.ic,x,y-21*s,20);
+    if(e.shield>0){ctx.strokeStyle='rgba(160,200,255,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-18,24,0,7);ctx.stroke();}
+    if(e.buff>0){ctx.fillStyle='rgba(255,180,60,.35)';ctx.beginPath();ctx.arc(x,y-18,26,0,7);ctx.fill();}
+    label(e.name.split(' ')[0],x,y-58,11,e.side===B.pSide?'#bfe0ff':'#ffc2c2');
+    ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(x-18,y-50,36,5);ctx.fillStyle=e.side===B.pSide?'#4ade80':'#f87171';ctx.fillRect(x-18,y-50,36*Math.max(0,e.hp/e.he),5);
+    if(e.stun>0)emoji('💫',x,y-46,14);
+    return;
+  }
+  const draws=Math.min(3,e.n);
+  for(let k=draws-1;k>=0;k--){
+    const ox=k*-6*f,oy=k*-4;const X=x+ox,Y=y+oy;
+    if(e.type==='catapult'){
+      ctx.fillStyle='#8d5a2b';ctx.fillRect(X-14,Y-8,28,7);ctx.fillStyle='#5a3b1c';ctx.beginPath();ctx.arc(X-9,Y,5,0,7);ctx.arc(X+9,Y,5,0,7);ctx.fill();
+      const arm=e.cd>e.rate-.3?-1.1:-.3;ctx.save();ctx.translate(X-4*f,Y-8);ctx.rotate(arm*f);ctx.fillStyle='#a0703a';ctx.fillRect(-2,-22,4,22);ctx.fillStyle='#777';ctx.beginPath();ctx.arc(0,-22,4,0,7);ctx.fill();ctx.restore();
+      ctx.fillStyle=e.col;ctx.fillRect(X-14,Y-10,28,3);continue;
+    }
+    if(e.type==='knight'){ctx.fillStyle='#8d5a2b';ctx.beginPath();ctx.ellipse(X,Y-4,12,6,0,0,7);ctx.fill();ctx.fillRect(X+8*f-2,Y-12,5,9);ctx.beginPath();ctx.ellipse(X+12*f,Y-12,5,3,0,0,7);ctx.fill();
+      ctx.strokeStyle='#5a3b1c';ctx.lineWidth=2;const lg=Math.sin(e.anim)*3*(e.moving?1:0);ctx.beginPath();ctx.moveTo(X-7,Y);ctx.lineTo(X-7+lg,Y+5);ctx.moveTo(X+7,Y);ctx.lineTo(X+7-lg,Y+5);ctx.stroke();}
+    const by=e.type==='knight'?Y-10:Y;
+    ctx.fillStyle=e.col;rr(X-5,by-13,10,12,3);ctx.fill();
+    if(e.type!=='knight'){ctx.strokeStyle='#4a3520';ctx.lineWidth=2;const lg=Math.sin(e.anim)*3*(e.moving?1:0);ctx.beginPath();ctx.moveTo(X-2,by-1);ctx.lineTo(X-2+lg,by+3);ctx.moveTo(X+2,by-1);ctx.lineTo(X+2-lg,by+3);ctx.stroke();}
+    ctx.fillStyle='#f2c6a0';ctx.beginPath();ctx.arc(X,by-17,5,0,7);ctx.fill();
+    ctx.fillStyle='#222';ctx.fillRect(X+1.5*f-1,by-18,2,2);
+    ctx.fillStyle=e.type==='archer'?'#2e7d32':'#b0b8c4';ctx.beginPath();ctx.arc(X,by-18,5.4,Math.PI,0);ctx.fill();
+    if(e.type==='squire'||e.type==='knight'){ctx.strokeStyle='#d9dee6';ctx.lineWidth=2;const sw=(e.lunge>0?-.2:-.9)*f;ctx.beginPath();ctx.moveTo(X+5*f,by-8);ctx.lineTo(X+5*f+Math.sin(sw+1.6*f)*12,by-8-Math.cos(sw)*10);ctx.stroke();}
+    if(e.type==='archer'){ctx.strokeStyle='#7d5226';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X+5*f,by-9,7,f>0?-1.2:1.9,f>0?1.2:4.4);ctx.stroke();}
+    if(e.type==='guard'){ctx.fillStyle='#c9ced6';rr(X+3*f-(f<0?8:0),by-14,8,14,3);ctx.fill();ctx.fillStyle=e.col;ctx.fillRect(X+3*f-(f<0?8:0)+3,by-11,2,8);}
+  }
+  if(e.n>1){ctx.fillStyle='rgba(0,0,0,.6)';rr(e.x-10,e.y+4,20,12,6);ctx.fill();label(''+e.n,e.x,e.y+10,10);}
+  if(e.hp<e.he*e.n0*.999){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(e.x-10,e.y-34,20,3);ctx.fillStyle=e.side===B.pSide?'#4ade80':'#f87171';ctx.fillRect(e.x-10,e.y-34,20*e.hp/(e.he*e.n0),3);}
+  if(e.stun>0)emoji('💫',e.x,e.y-34,11);
+  if(e.shield>0){ctx.strokeStyle='rgba(160,200,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y-10,14,0,7);ctx.stroke();}
+}
+
+function drawBattle(now){
+  const g=ctx.createLinearGradient(0,0,0,130);g.addColorStop(0,'#8fd3ff');g.addColorStop(1,'#d8f1ff');ctx.fillStyle=g;ctx.fillRect(0,0,W,130);
+  ctx.fillStyle='#9fb7a0';ctx.beginPath();ctx.moveTo(0,130);for(let x=0;x<=W;x+=60)ctx.lineTo(x,90+Math.sin(x*.013)*25+hash(x)*10);ctx.lineTo(W,130);ctx.fill();
+  const g2=ctx.createLinearGradient(0,120,0,H);g2.addColorStop(0,'#86cf68');g2.addColorStop(1,'#4c9a3f');ctx.fillStyle=g2;ctx.fillRect(0,120,W,H-120);
+  ctx.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<60;i++)ctx.fillRect(hash(i)*W,130+hash(i+40)*400,3,6);
+  // defender side castle in background
+  ctx.fillStyle='#cfc6b4';ctx.fillRect(820,60,90,70);ctx.fillRect(808,40,22,90);ctx.fillRect(900,40,22,90);ctx.fillStyle=B.colD;ctx.beginPath();ctx.moveTo(804,40);ctx.lineTo(819,18);ctx.lineTo(834,40);ctx.fill();ctx.beginPath();ctx.moveTo(896,40);ctx.lineTo(911,18);ctx.lineTo(926,40);ctx.fill();
+  ctx.fillStyle=B.colA;ctx.fillRect(30,70,3,50);ctx.beginPath();ctx.moveTo(33,70);ctx.lineTo(62,78+Math.sin(now*4)*3);ctx.lineTo(33,88);ctx.fill();
+  // moat & logs
+  if(B.moat){ctx.fillStyle='rgba(60,150,230,.8)';ctx.fillRect(WX-95,130,70,H-130);ctx.strokeStyle='rgba(255,255,255,.3)';for(let y=140;y<H;y+=24){ctx.beginPath();ctx.moveTo(WX-90,y+Math.sin(now*3+y)*3);ctx.lineTo(WX-30,y+Math.sin(now*3+y+1)*3);ctx.stroke();}}
+  if(B.logs&&B.wall&&B.wall.hp>0){for(let y=150;y<H;y+=36-B.logs*6){ctx.save();ctx.translate(WX-105,y);ctx.rotate(.6);ctx.fillStyle='#8d5a2b';rr(-3,-12,6,24,3);ctx.fill();ctx.restore();}}
+  // wall
+  if(B.wall){const wl=WALLS[B.wall.lvl]||WALLS[3];const fr=Math.max(0,B.wall.hp/B.wall.max);
+    if(B.wall.hp>0){for(let y=130;y<H;y+=20){if(fr<.999&&hash(y)<(1-fr)*.7)continue;ctx.fillStyle=wl.col;ctx.fillRect(WX-10,y,20,19);ctx.strokeStyle='rgba(0,0,0,.2)';ctx.strokeRect(WX-10,y,20,19);}
+      ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(WX-40,132,80,8);ctx.fillStyle=fr>.5?'#4ade80':fr>.25?'#facc15':'#f87171';ctx.fillRect(WX-40,132,80*fr,8);label('🧱 '+Math.ceil(B.wall.hp),WX,150,11);
+      if(B.towers)for(let i=0;i<B.towers.n;i++){const ty=170+i*100;ctx.fillStyle='#8a9098';ctx.fillRect(WX-2,ty-40,24,46);ctx.fillStyle='#6f757d';for(let j=0;j<3;j++)ctx.fillRect(WX-2+j*9,ty-46,6,6);ctx.fillStyle=B.colD;ctx.fillRect(WX+10,ty-62,12,8);ctx.fillStyle='#444';ctx.fillRect(WX+9,ty-62,2,18);}
+    } else {ctx.fillStyle='#8a8a8a';for(let i=0;i<24;i++){ctx.beginPath();ctx.arc(WX+hash(i)*30-15,140+hash(i+5)*380,4+hash(i+9)*5,0,7);ctx.fill();}}
+  }
+  const ents=B.ents.filter(e=>e.alive).sort((a,b)=>a.y-b.y);
+  for(const e of ents)drawUnit(e,now);
+  for(const p of B.proj){if(p.kind==='rock'){ctx.fillStyle='#777';ctx.beginPath();ctx.arc(p.x,p.y-Math.sin(Math.min(1,p.t*2)*Math.PI)*20,5,0,7);ctx.fill();}
+    else if(p.kind==='magic'){ctx.fillStyle='#ffd25a';ctx.beginPath();ctx.arc(p.x,p.y,4,0,7);ctx.fill();}
+    else{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a||0);ctx.strokeStyle='#5a3b1c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(6,0);ctx.stroke();ctx.fillStyle='#ccc';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(4,-2);ctx.lineTo(4,2);ctx.fill();ctx.restore();}}
+  if(B.beam){ctx.strokeStyle='rgba(255,140,220,'+B.beam.life+')';ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(B.beam.x,B.beam.y);ctx.lineTo(B.beam.x+B.beam.f*260,B.beam.y);ctx.stroke();for(let i=0;i<8;i++)emoji('✨',B.beam.x+B.beam.f*rnd(20,260),B.beam.y+rnd(-15,15),12);}
+  for(const f of B.fx){if(f.ring){ctx.strokeStyle=f.c;ctx.globalAlpha=f.life/.6;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(f.x,f.y,f.ring*(1.2-f.life),f.ring*(1.2-f.life)*.5,0,0,7);ctx.stroke();ctx.globalAlpha=1;}
+    else if(f.bonk){label('BONK!',f.x,f.y,10,'#ffe14d');}
+    else if(f.star){emoji('💫',f.x,f.y,12);}
+    else{ctx.fillStyle='rgba(255,255,255,'+Math.min(1,f.life*1.6)+')';ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill();}}
+  for(const t of B.texts)label(t.t,t.x,t.y,t.big?20:13,t.big?'#ffe14d':'#fff');
+  if(B.flash){ctx.fillStyle='rgba(255,255,200,'+B.flash+')';ctx.fillRect(0,0,W,H);}
+  if(B.rally>0)label('📯 RALLY!',B.pSide==='A'?120:840,160,16,'#ffe14d');
+  label(B.title,W/2,52,18);
+}
+
+// ---------- panel UI ----------
+function setTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(!B)view=t==='world'?'world':'kingdom';dirty=true;renderPanel();}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{setTab(b.dataset.t);sfx('click');});
+
+function renderPanel(){
+  const P=$('panel');let h='';
+  if(tab==='kingdom'){
+    h+=`<h3>🏰 ${S.name}</h3><div class="note">Upgrade buildings to get more resources. Tap a building in the picture or here. Builders: ${S.builds.length}/${builders()} busy.</div>`;
+    for(const k of BORDER){const B0=BUILD[k],l=S.b[k],ml=maxLvl(k),bq=S.builds.find(q=>q.k===k),c=bCost(k);
+      let prod='';if(B0.prod)for(const x in B0.prod)prod=`${RIC[x]} +${(B0.prod[x]*l*(1+.05*l)).toFixed(1)}/s`;
+      h+=`<div class="card ${selB===k?'sel':''}" data-b="${k}"><div class="big">${B0.ic}</div><div class="mid"><b>${B0.name}</b> <span class="pill">Lv ${l}/${ml}</span> ${prod?'<span class="pill">'+prod+'</span>':''}<div class="d">${B0.d}</div>`;
+      if(bq)h+=`<div class="bar"><i style="width:${100*(1-bq.left/bq.tot)}%"></i></div><div class="d">🔨 Building... ${tfmt(bq.left)}</div>`;
+      else if(l<ml)h+=`<div class="cost">${costHTML(c)} ⏱${tfmt(bTime(k))}</div>`;
+      else h+=`<div class="d">${l>=B0.max?'⭐ Max level!':'🔒 Upgrade the Castle to go higher'}</div>`;
+      h+=`</div>${!bq&&l<ml?`<button class="btn" data-up="${k}" ${canPay(c)&&S.builds.length<builders()?'':'disabled'}>${l?'Upgrade':'Build'}</button>`:''}</div>`;}
+    h+=`<div class="note">📦 Storage holds up to ${fmt(storeCap())} of each resource.</div>`;
+  } else if(tab==='army'){
+    h+=`<h3>⚔️ Your Army</h3><div class="row"><span class="pill">💪 Power ${fmt(armyPower())}</span><span class="pill">👥 ${popUsed()}/${popCap()} room</span><span class="pill">🎯 Training +${S.b.forge*10}%</span></div><br>`;
+    if(S.train.length){const q=S.train[0];h+=`<div class="note">Training ${UNITS[q.u].ic} ${UNITS[q.u].name}... (${S.train.length} in line)<div class="bar"><i style="width:${100*(1-q.left/q.tot)}%"></i></div></div>`;}
+    for(const u of UORDER){const U=UNITS[u],lock=S.b.barracks<U.need;
+      h+=`<div class="card"><div class="big">${U.ic}</div><div class="mid"><b>${U.name}</b> <span class="pill">x${S.army[u]}</span><div class="d">${U.d}</div><div class="d">❤️${Math.round(U.hp*forgeMult())} ⚔️${Math.round(U.atk*forgeMult())} 👥${U.pop}</div>`;
+      h+=lock?`<div class="d">🔒 Needs Barracks level ${U.need}</div></div>`:`<div class="cost">${costHTML(U.cost)} ⏱${U.time}s</div></div><div class="btns"><button class="btn" data-tr="${u}" data-n="1">+1</button><button class="btn" data-tr="${u}" data-n="5">+5</button><button class="btn" data-tr="${u}" data-n="10">+10</button></div>`;
+      h+='</div>';}
+    h+=`<div class="note">🎯 Want a stronger army? Upgrade the Training Grounds in your Kingdom. 🏠 Need more room? Build Houses or conquer empires.</div>`;
+  } else if(tab==='heroes'){
+    const slots=S.b.hall,used=Object.keys(S.heroes).length;
+    h+=`<h3>🦸 Strong Fighters</h3><div class="note">Recruit strong fighters at the Hero Hall (spots: ${used}/${slots}). They join every battle and have a special power you can use once per battle. They level up by fighting.${slots?'':' <b>Build the Hero Hall first (Castle level 2).</b>'}</div>`;
+    for(const id of HORDER){const H0=HEROES[id],me=S.heroes[id];
+      h+=`<div class="card"><div class="big">${H0.ic}</div><div class="mid"><b>${H0.name}</b> ${H0.legend?'<span class="pill">⭐ Legendary</span>':''} ${me?`<span class="pill">Lv ${me.lvl}</span>`:''}<div class="d">❤️${H0.hp} ⚔️${H0.atk}${H0.range>60?' 🏹 ranged':''} · 💪${Math.round(Math.sqrt(H0.hp*H0.atk)*.9)}</div><div class="d">✨ <b>${H0.pname}:</b> ${H0.pd}</div>`;
+      if(me)h+=me.rest>0?`<div class="d">💤 Resting ${tfmt(me.rest)}</div>`:`<div class="d">✅ In your army</div>`;else h+=`<div class="cost">${costHTML(H0.cost)}</div>`;
+      h+=`</div>${me?'':`<button class="btn gold" data-hr="${id}" ${canPay(H0.cost)&&used<slots?'':'disabled'}>Recruit</button>`}</div>`;}
+    h+=`<div class="note">🙌 Special thanks to Alessandro and Chris for helping make FunKid Games!</div>`;
+  } else if(tab==='walls'){
+    const wl=WALLS[S.wall.lvl],nx=WALLS[S.wall.lvl+1];
+    h+=`<h3>🧱 Walls & Defenses</h3><div class="note">Enemies can attack at ANY moment! Strong walls keep them out while your soldiers and towers fight back.</div>`;
+    h+=`<div class="card"><div class="big">🧱</div><div class="mid"><b>${wl.name}</b> <span class="pill">Lv ${S.wall.lvl}/5</span>${S.wall.lvl?`<div class="bar"><i style="width:${100*S.wall.hp/wl.hp}%;background:${S.wall.hp/wl.hp>.5?'#3fb768':'#e0a91a'}"></i></div><div class="d">❤️ ${Math.ceil(S.wall.hp)} / ${wl.hp}</div>`:''}`;
+    if(nx)h+=`<div class="d">Next: <b>${nx.name}</b> (❤️${nx.hp})${S.wall.lvl+1>S.b.castle?' 🔒 needs Castle '+(S.wall.lvl+1):''}</div><div class="cost">${costHTML(nx.cost)}</div>`;
+    h+=`</div><div class="btns">${nx?`<button class="btn" data-def="wall" ${canPay(nx.cost)&&S.wall.lvl+1<=S.b.castle?'':'disabled'}>Upgrade</button>`:''}`;
+    if(S.wall.lvl&&S.wall.hp<wl.hp-1){const rc=repairCost();h+=`<button class="btn blue" data-def="fix" ${canPay(rc)?'':'disabled'}>🔧 Fix ${costHTML(rc)}</button>`;}
+    h+=`</div></div>`;
+    const tc=towerCost(),tu=towerUpCost(),mc=moatCost(),lc=logCost();
+    h+=`<div class="card"><div class="big">🗼</div><div class="mid"><b>Arrow Towers</b> <span class="pill">${S.towers.n}/4</span> <span class="pill">Lv ${S.towers.lvl}/5</span><div class="d">Towers on your wall shoot arrows at attackers (damage ${8+S.towers.lvl*6}). They only work while the wall stands.</div>${S.towers.n<4?`<div class="cost">New tower: ${costHTML(tc)}</div>`:''}${S.towers.lvl<5?`<div class="cost">Upgrade all: ${costHTML(tu)}</div>`:''}</div><div class="btns">${S.towers.n<4?`<button class="btn" data-def="tower" ${canPay(tc)&&S.wall.lvl?'':'disabled'}>+Tower</button>`:''}${S.towers.lvl<5&&S.towers.n?`<button class="btn" data-def="tup" ${canPay(tu)?'':'disabled'}>Upgrade</button>`:''}</div></div>`;
+    h+=`<div class="card"><div class="big">🌊</div><div class="mid"><b>Moat</b> <span class="pill">Lv ${S.moat}/3</span><div class="d">Water around your wall. Enemies wade through it slowly, so towers and archers get more shots.</div>${S.moat<3?`<div class="cost">${costHTML(mc)}</div>`:''}</div>${S.moat<3?`<button class="btn" data-def="moat" ${canPay(mc)?'':'disabled'}>${S.moat?'Upgrade':'Dig'}</button>`:''}</div>`;
+    h+=`<div class="card"><div class="big">🪵</div><div class="mid"><b>Bonk Logs</b> <span class="pill">Lv ${S.logs}/3</span><div class="d">Springy logs in front of the wall. BONK! Every enemy group that reaches them gets bonked once.</div>${S.logs<3?`<div class="cost">${costHTML(lc)}</div>`:''}</div>${S.logs<3?`<button class="btn" data-def="logs" ${canPay(lc)?'':'disabled'}>${S.logs?'Upgrade':'Build'}</button>`:''}</div>`;
+    h+=`<div class="note">📊 Defended ${S.stats.defended} attacks · Got raided ${S.stats.raided} times</div>`;
+  } else {
+    h+=`<h3>🗺️ War Map</h3><div class="note">Conquer all 5 empires to rule the land! Enemy armies grow stronger over time, so don't wait too long. Their 💪 includes their army AND their walls, and is only a guess unless you send a scout. Try to be a good bit stronger before you attack!</div>`;
+    h+=`<div class="row"><span class="pill">Your 💪 ${fmt(armyPower())}</span><span class="pill">🏆 ${conqCount()}/5 conquered</span></div><br>`;
+    RIVALS.forEach((R,i)=>{const rv=S.rivals[i];
+      h+=`<div class="card ${selR===i?'sel':''}" data-r="${i}"><div class="big">${rv.conq?'🏳️':R.flag}</div><div class="mid"><b>${R.name}</b><div class="d">Leader: ${R.leader}${R.champ?' · Champion: '+R.champ.name:''}</div>`;
+      if(rv.conq)h+=`<div class="d">✅ Part of your empire! Sends ${Object.keys(R.trib).map(x=>RIC[x]+'+'+R.trib[x]+'/s').join(' ')}</div></div>`;
+      else{const p=rivalDef(i);const est=rv.scout?fmt(p):'~'+fmt(p*rv.fuzz);const mine=armyPower();const ratio=mine/(rv.scout?p:p*rv.fuzz)/1.15;
+        const tip=ratio>1.6?'😎 You look much stronger':ratio>1.1?'🙂 You look a bit stronger':ratio>.8?'😬 Close fight':'😱 They look stronger!';
+        h+=`<div class="d">💪 ${est} · 🧱 ${WALLS[R.wall].name}${rv.dmg>.05?' · 🤕 '+Math.round(rv.dmg*100)+'% weaker':''}</div><div class="d">${tip}</div>`;
+        if(rv.scout){const a=rivalArmy(i,1).c;h+=`<div class="d">🔍 ${UORDER.filter(u=>a[u]).map(u=>UNITS[u].ic+a[u]).join(' ')}</div>`;}
+        h+=`</div><div class="btns" style="flex-direction:column">${rv.scout?'':`<button class="btn blue" data-sc="${i}">🔍 Scout ${RIC.gold}${40+i*60}</button>`}<button class="btn red" data-at="${i}">⚔️ Attack</button></div>`;}
+      h+='</div>';});
+  }
+  P.innerHTML=h;
+  P.querySelectorAll('[data-b]').forEach(el=>el.addEventListener('click',ev=>{if(ev.target.closest('button'))return;selB=el.dataset.b;dirty=true;renderPanel();}));
+  P.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{upgrade(b.dataset.up);renderPanel();});
+  P.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{trainU(b.dataset.tr,+b.dataset.n);renderPanel();});
+  P.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{recruit(b.dataset.hr);renderPanel();});
+  P.querySelectorAll('[data-def]').forEach(b=>b.onclick=()=>{const d=b.dataset.def;if(d==='wall')wallUp();else if(d==='fix')repair();else buyDef(d);renderPanel();});
+  P.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sc,c={gold:40+i*60};if(!canPay(c))return toast('Not enough gold!');pay(c);S.rivals[i].scout=true;sfx('click');toast('🔍 Your scout counted their whole army!');renderPanel();});
+  P.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>attackDialog(+b.dataset.at));
+  P.querySelectorAll('[data-r]').forEach(el=>el.addEventListener('click',ev=>{if(ev.target.closest('button'))return;selR=+el.dataset.r;dirty=true;renderPanel();}));
+}
+
+function attackDialog(i){
+  if(B)return;const R=RIVALS[i],rv=S.rivals[i];
+  const avail=Object.keys(S.heroes).filter(h=>S.heroes[h].rest<=0);
+  const p=rivalDef(i),est=rv.scout?fmt(p):'~'+fmt(p*rv.fuzz);
+  showModal(`<div style="font-size:50px">${R.flag}</div><h2>Attack the ${R.name}?</h2><p>${R.blurb}</p>
+   <div class="cmp"><div><b>You</b><br>💪 ${fmt(armyPower())}<br>${UORDER.filter(u=>S.army[u]).map(u=>UNITS[u].ic+S.army[u]).join(' ')||'no soldiers'}<br>${avail.map(h=>HEROES[h].ic).join(' ')}</div><div><b>${R.name}</b><br>💪 ${est}<br>🧱 ${WALLS[R.wall].name}<br>🗼 ${Math.min(4,i+1)} towers${R.champ?'<br>'+R.champ.ic+' '+R.champ.name:''}</div></div>
+   <p>How much of your army do you send? Soldiers who stay home protect your walls.</p>
+   <div class="opts"><button class="btn red" data-f="1">⚔️ Everyone!</button><button class="btn red" data-f=".75">3/4 of army</button><button class="btn red" data-f=".5">Half army</button><button class="btn" id="cancelB" style="background:#9a8a6a;box-shadow:0 3px 0 #6a5a3a">Not now</button></div>
+   <p style="font-size:12px">Tip: Catapults smash walls 3x faster. Your strong fighters always come along.</p>`);
+  $('modal').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>startAttack(i,+b.dataset.f));
+  $('cancelB').onclick=hideModal;
+}
+
+// canvas clicks
+cv.addEventListener('click',ev=>{
+  const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)*W/r.width,y=(ev.clientY-r.top)*H/r.height;
+  if(view==='kingdom'){for(const k of BORDER){const[p,q]=BPOS[k];if(Math.hypot(x-p,(y-q-5)*1.3)<55){selB=k;if(tab!=='kingdom')setTab('kingdom');else renderPanel();dirty=true;sfx('click');
+    const el=document.querySelector(`[data-b="${k}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});return;}}
+    if(Math.abs(Math.hypot((x-CX)/RX,(y-CY)/RY)-1)<.08){setTab('walls');}}
+  else if(view==='world'){RIVALS.forEach((R,i)=>{if(Math.hypot(x-R.mx,y-R.my)<55){selR=i;renderPanel();dirty=true;sfx('click');const el=document.querySelector(`[data-r="${i}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});if(!S.rivals[i].conq)attackDialog(i);}});}
+});
+
+// ---------- top bar ----------
+function updTop(){
+  const r=rates(),cap=storeCap();
+  for(const x of RES){const el=$('r_'+x);el.querySelector('b').textContent=fmt(S.res[x]);el.querySelector('small').textContent='+'+r[x].toFixed(1)+'/s';el.classList.toggle('full',S.res[x]>=cap-1);}
+  $('r_pop').querySelector('b').textContent=popUsed()+'/'+popCap();
+  $('r_pow').querySelector('b').textContent=fmt(armyPower());
+  const rt=$('raidTag');
+  if(!S.rivals.some(r=>!r.conq)){rt.textContent='👑 Peace in your empire';rt.className='';}
+  else if(S.raid.phase==='warn'){rt.textContent=`🎺 ${RIVALS[S.raid.who].flag} attack in ${tfmt(S.raid.t)}!`;rt.className='warn';}
+  else if(S.raid.phase==='battle'){rt.textContent='⚔️ Battle!';rt.className='warn';}
+  else{rt.textContent='🔭 All calm... for now';rt.className='';}
+}
+
+// ---------- toasts/modals ----------
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').appendChild(d);setTimeout(()=>d.remove(),2600);while($('toasts').children.length>3)$('toasts').firstChild.remove();}
+function showModal(h){$('modal').innerHTML=h;$('ov').classList.add('on');}
+function hideModal(){$('ov').classList.remove('on');}
+
+// ---------- sound ----------
+let AC=null,soundOn=true;
+try{soundOn=localStorage.getItem('empireRumbleSnd')!=='0';}catch(e){}
+$('sndBtn').textContent=soundOn?'🔊':'🔇';
+$('sndBtn').onclick=()=>{soundOn=!soundOn;$('sndBtn').textContent=soundOn?'🔊':'🔇';try{localStorage.setItem('empireRumbleSnd',soundOn?'1':'0');}catch(e){}};
+function tone(f,d,type='square',v=.06,when=0,slide=0){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.linearRampToValueAtTime(f+slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){}}
+function sfx(k){
+  if(k==='click')tone(660,.06,'square',.03);
+  else if(k==='done'){tone(523,.1,'triangle',.08);tone(784,.15,'triangle',.08,.1);}
+  else if(k==='horn'){tone(220,.5,'sawtooth',.05);tone(294,.6,'sawtooth',.05,.45);}
+  else if(k==='fanfare'){[523,659,784,1046].forEach((f,i)=>tone(f,.18,'triangle',.09,i*.12));}
+  else if(k==='sad'){[392,330,262].forEach((f,i)=>tone(f,.25,'triangle',.08,i*.2));}
+  else if(k==='crash'){tone(120,.4,'sawtooth',.08,0,-80);}
+  else if(k==='power'){tone(400,.3,'sine',.08,0,600);}
+}
+
+// ---------- setup / help ----------
+function help(){showModal(`<h2>❓ How to play Empire Rumble</h2><div style="text-align:left;font-size:14px;line-height:1.5">
+ 🏰 <b>Build your empire:</b> upgrade Farms, Lumber Camps, Quarries and Gold Mines for resources. The Castle lets everything grow bigger.<br>
+ ⚔️ <b>Train your army:</b> the Barracks trains Squires, Archers, Shield Guards, Knights and Catapults. The Training Grounds make every soldier stronger.<br>
+ 🦸 <b>Recruit strong fighters:</b> the Hero Hall lets you recruit champions like Bruno Boulderfist. Each has a special power to use in battle.<br>
+ 🧱 <b>Build barriers:</b> enemies can attack at ANY moment! Walls, Arrow Towers, a Moat and Bonk Logs keep them out. If they get in, they grab some of your stuff.<br>
+ 🗺️ <b>Go to war:</b> on the War map, scout an empire and attack. Their army might be stronger than yours, so check before you go! Knock down their wall and beat their army to conquer them.<br>
+ 👑 <b>Win:</b> conquer all 5 empires to become Emperor of the whole land!<br>
+ 💾 Your empire saves by itself in this browser.</div><br><button class="btn huge" id="okB">Let's go!</button>`);$('okB').onclick=hideModal;}
+$('helpBtn').onclick=help;
+
+function setup(){
+  let name=NAMES[irnd(0,NAMES.length-1)],col=COLORS[0],diff='normal';
+  const has=!!load();
+  const draw=()=>{showModal(`<h1>⚔️ EMPIRE RUMBLE 🏰</h1><p>Build your empire, train your army, recruit strong fighters, put up walls and conquer the rival empires!</p>
+   <b>Your empire's name</b><div class="opts">${NAMES.map(n=>`<button class="opt ${n===name?'sel':''}" data-n="${n}">${n}</button>`).join('')}</div>
+   <b>Banner color</b><div class="opts">${COLORS.map(c=>`<div class="sw ${c===col?'sel':''}" data-c="${c}" style="background:${c}"></div>`).join('')}</div>
+   <b>How tough?</b><div class="opts">${Object.keys(DIFF).map(d=>`<button class="opt ${d===diff?'sel':''}" data-d="${d}">${DIFF[d].name}</button>`).join('')}</div>
+   <button class="btn huge" id="goB">${has?'Start a NEW empire':'Start!'}</button> ${has?'<button class="btn huge blue" id="contB">Continue</button>':''}
+   <p style="font-size:12px;margin-top:10px">🙌 Thanks to Alessandro and Chris for helping make FunKid Games!</p>`);
+   $('modal').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{name=b.dataset.n;draw();});
+   $('modal').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{col=b.dataset.c;draw();});
+   $('modal').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diff=b.dataset.d;draw();});
+   $('goB').onclick=()=>{if(has&&!confirm('Start over? Your old empire will be gone.'))return;S=newState(name,col,diff);save();hideModal();started=true;renderPanel();help();};
+   if($('contB'))$('contB').onclick=()=>{S=load();if(S.raid.phase==='battle')S.raid={phase:'warn',t:10,who:S.raid.who};hideModal();started=true;renderPanel();};
+  };
+  draw();
+}
+
+// ---------- loop ----------
+let started=false,last=performance.now(),panelT=0,saveT=0;
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;const ts=now/1000;
+  if(S&&started){
+    if(B){const st=dt*B.speed;let n=Math.ceil(st/(1/30));for(let i=0;i<n;i++)stepBattle(st/n);drawBattle(ts);updBattleHud();}
+    else{ if(!$('ov').classList.contains('on')||S.raid.phase==='warn')tick(dt);
+      if(view==='world')drawWorld(ts);else drawKingdom(ts);}
+    updTop();
+    panelT+=dt;if(dirty||panelT>.5){panelT=0;dirty=false;if(!B&&!panelBusy())renderPanel();}
+    saveT+=dt;if(saveT>5){saveT=0;save();}
+  } else {ctx.fillStyle='#4fa244';ctx.fillRect(0,0,W,H);}
+  requestAnimationFrame(frame);
+}
+let lastScroll=0;$('panel').addEventListener('scroll',()=>lastScroll=performance.now());
+function panelBusy(){return performance.now()-lastScroll<400;}
+// pause economy while a modal is up, except during raid warning (enemies don't wait!)
+window.addEventListener('beforeunload',()=>{if(S)save();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save();});
+
+// test hooks
+window.ER={get S(){return S;},set S(v){S=v;},get B(){return B;},give(n=99999){for(const x of RES)S.res[x]=n;},startRaid,startAttack,stepBattle,tick,armyPower,rivalPower,rivalDef,rivalArmy,newState,
+  quick(){S=newState('Test','#2f7bff','normal');started=true;hideModal();renderPanel();},
+  simAttack(ri,army,heroes){S.army=Object.assign({squire:0,archer:0,guard:0,knight:0,catapult:0},army);S.heroes={};(heroes||[]).forEach(h=>S.heroes[h]={lvl:1,xp:0,rest:0});startAttack(ri,1);let k=0;while(B&&!B.over&&k<20000){stepBattle(1/30);k++;}const r=survivors('A');return {win:B.ents.some(e=>e.alive&&e.side==='A')&&!(B.wall&&B.wall.hp>0)&&!B.ents.some(e=>e.alive&&e.side==='D'),t:B.t,left:r.c};}};
+
+setup();
+requestAnimationFrame(frame);
+})();
+</script>
+<script src="/online.js?v=2" defer></script>
+</body>
+</html>
