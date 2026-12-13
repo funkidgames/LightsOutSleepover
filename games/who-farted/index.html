@@ -33,7 +33,7 @@
   #acts button.off{opacity:.35}
   #acts button .cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;background:rgba(0,0,0,.45);border-radius:15px}
   #acts button.hide{display:none}
-  #bFreeze{background:rgba(40,140,220,.8)!important}
+  #bFreeze{background:rgba(90,170,40,.85)!important}
   #bSab{background:rgba(120,70,200,.8)!important}
   #bChim{background:rgba(150,80,40,.8)!important}
   #bReport{background:rgba(220,60,80,.8)!important}
@@ -110,9 +110,9 @@
 </div>
 <div id="acts">
   <button id="bUse"><span id="useIc">✋</span><small id="useTx">USE</small></button>
-  <button id="bReport">🧊<small>REPORT</small></button>
-  <button id="bFreeze">❄️<small>FREEZE</small></button>
-  <button id="bSab">🌨️<small>TRICKS</small></button>
+  <button id="bReport">😵<small>REPORT</small></button>
+  <button id="bFreeze">💨<small>FART</small></button>
+  <button id="bSab">💣<small>TRICKS</small></button>
   <button id="bChim">🏠<small>CHIMNEY</small></button>
 </div>
 <div id="stick"><div id="knob"></div></div>
@@ -120,7 +120,7 @@
 <!-- Menu -->
 <div id="menu" class="overlay on"><div class="panel">
   <h1>WHO <span>FARTED?</span> 💨</h1>
-  <div class="sub">Snowpeak Hoops Camp has a sneaky <b>Frost</b> on the team. Do your chores, find the Frost, and vote them down the mountain!</div>
+  <div class="sub">Snowpeak Hoops Camp has a sneaky <b>Stinker</b> on the team. Do your chores, find out who farted, and vote them down the mountain!</div>
   <div class="row" style="align-items:flex-start;gap:12px">
     <canvas id="preview" width="220" height="272"></canvas>
     <div style="flex:1;min-width:240px">
@@ -130,19 +130,19 @@
     </div>
   </div>
   <div class="row"><b>Players</b><span id="optPlayers"></span></div>
-  <div class="row"><b>Frosts</b><span id="optFrosts"></span></div>
+  <div class="row"><b>Stinkers</b><span id="optFrosts"></span></div>
   <div class="row"><b>Chores</b><span id="optChores"></span></div>
-  <div class="row"><b>Freeze wait</b><span id="optCd"></span></div>
+  <div class="row"><b>Fart wait</b><span id="optCd"></span></div>
   <div>
     <button class="big" id="soloBtn">▶ Play with bots</button>
     <button class="big alt" id="hostBtn">🌐 Make online room</button>
     <button class="big org" id="joinBtn">🔑 Join a room</button>
   </div>
   <div class="how"><b>How to play:</b> Move with <b>WASD / arrows</b> (or the stick on a phone). <b>E</b> or ✋ does chores when you stand next to a glowing station.
-    One or two players are secretly <b>the Frost</b>. The Frost sneaks up and presses <b>Q</b> ❄️ to freeze players into ice blocks. Frozen players become <b>snow spirits</b> who can still do chores!
-    Find an ice block? Press <b>R</b> 🧊 to report it. Or blow the <b>Huddle Whistle</b> 📣 on the lounge table. Then talk it over and vote.
-    The Frost can also use <b>F</b> 🌨️ tricks (Blizzard or Boiler Trouble) and hop through chimneys with <b>C</b>.
-    <b>Team wins</b> by finishing all chores or voting out every Frost. <b>Frost wins</b> by freezing enough players.</div>
+    One or two players are secretly <b>the Stinker</b>. The Stinker sneaks up and presses <b>Q</b> 💨 to fart on players. It smells so bad they turn green and faint! Fainted players come back as <b>ghosts</b> who can still do chores.
+    Find a fainted player? Press <b>R</b> 😵 to report it. Or blow the <b>Huddle Whistle</b> 📣 on the lounge table. Then talk it over and vote.
+    The Stinker can also use <b>F</b> 💣 tricks (Stink Bomb or Boiler Trouble) and hop through chimneys with <b>C</b>.
+    <b>Team wins</b> by finishing all chores or voting out every Stinker. <b>Stinker wins</b> by making enough players faint.</div>
   <div class="stats" id="stats"></div>
   <div class="thanks">Thanks to Alessandro and Chris for the game ideas! 🏀</div>
 </div></div>
@@ -183,10 +183,10 @@
 
 <!-- Tricks -->
 <div id="sabScr" class="overlay"><div class="panel" style="max-width:420px">
-  <h2>Frost tricks 🌨️</h2>
+  <h2>Stinker tricks 💣</h2>
   <div class="sub">Pick a trick. The team has to fix it!</div>
-  <button class="big alt" id="sabBliz">🌨️ Blizzard<br><small style="font-size:12px">Everyone else can barely see for 30s</small></button><br>
-  <button class="big org" id="sabBoil">♨️ Boiler Trouble<br><small style="font-size:12px">Fix it in 45s or the Frost wins!</small></button><br>
+  <button class="big alt" id="sabBliz">💣 Stink Bomb<br><small style="font-size:12px">A green stink cloud. Nobody can see for 30s!</small></button><br>
+  <button class="big org" id="sabBoil">♨️ Boiler Trouble<br><small style="font-size:12px">Fix it in 45s or the Stinker wins!</small></button><br>
   <button class="opt" id="sabClose">Close ✖</button>
 </div></div>
 
@@ -346,14 +346,16 @@ function drawPlayer(c,x,y,look,o={}){
   if(o.closed||sp){c.strokeStyle='#2a1a10';c.lineWidth=1.3;c.beginPath();c.arc(-3,-55,2,0,Math.PI);c.moveTo(6,-55);c.arc(4,-55,2,0,Math.PI);c.stroke();}
   else{c.fillStyle='#fff';el(c,-3,-55,2.3,2.6);el(c,4,-55,2.3,2.6);c.fillStyle='#1a1010';el(c,-2.3,-55,1.2,1.5);el(c,4.7,-55,1.2,1.5);}
   c.strokeStyle=beard?'#fff':'#5a2a1a';c.lineWidth=1.3;c.beginPath();c.arc(0.5,-50.5,3,.2,Math.PI-.2);c.stroke();
-  if(sp){c.fillStyle='#fff';c.font='10px sans-serif';c.textAlign='center';c.fillText('❄',0,-74);}
+  if(sp){c.font='11px sans-serif';c.textAlign='center';c.fillText('👻',0,-74);}
   c.restore();}
-function drawIceBlock(c,x,y,look,t){c.save();c.translate(x,y);c.fillStyle='rgba(0,0,0,.25)';el(c,0,2,26,7);
-  drawPlayer(c,0,0,look,{closed:true,ball:false,alpha:.95});
-  const g=c.createLinearGradient(-28,-80,28,4);g.addColorStop(0,'rgba(220,245,255,.75)');g.addColorStop(1,'rgba(120,190,255,.55)');
-  c.fillStyle=g;rr(c,-26,-82,52,86,10);c.fill();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2;c.stroke();
-  c.strokeStyle='rgba(255,255,255,.7)';c.beginPath();c.moveTo(-18,-70);c.lineTo(-10,-78);c.moveTo(-19,-58);c.lineTo(-4,-74);c.stroke();
-  c.fillStyle='#fff';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText('brrr',0,-86-Math.abs(Math.sin(t*3))*3);c.restore();}
+function drawIceBlock(c,x,y,look,t){c.save();c.translate(x,y);c.fillStyle='rgba(0,0,0,.25)';el(c,0,2,30,7);
+  // fainted: lying on the floor, turned green, dizzy eyes, stink lines
+  c.save();c.rotate(-Math.PI/2);c.translate(4,26);drawPlayer(c,0,0,look,{closed:true,ball:false});c.restore();
+  c.save();c.globalAlpha=.45;c.fillStyle='#7bd84a';el(c,-26,-6,40,12);c.restore();
+  c.strokeStyle='#5ab82a';c.lineWidth=2.5;
+  for(let k=0;k<3;k++){const ox=-30+k*16,ph=t*3+k;c.beginPath();for(let yy=0;yy<26;yy+=2){const xx=ox+Math.sin(ph+yy*.3)*4;if(!yy)c.moveTo(xx,-20-yy);else c.lineTo(xx,-20-yy);}c.stroke();}
+  c.fillStyle='#fff';c.strokeStyle='#2a6a10';c.lineWidth=3;c.font='bold 13px sans-serif';c.textAlign='center';const ty=-54-Math.abs(Math.sin(t*3))*3;c.strokeText('P-U!',-20,ty);c.fillText('P-U!',-20,ty);
+  drawBall(c,26,-4,6);c.restore();}
 function previewTo(canvas,look,o={}){const c=canvas.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);
   const s=canvas.height/86;drawPlayer(c,canvas.width/2,canvas.height-6*s,look,Object.assign({s,t:1,cheer:true},o));}
 
@@ -371,10 +373,17 @@ function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext
 function tone(f,d,type='sine',v=.15,slide=0,delay=0){const a=ac();if(!a||muted)return;const t=a.currentTime+delay;const o=a.createOscillator(),g=a.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05);}
+function fartSound(){const a=ac();if(!a||muted)return;const t=a.currentTime,d=rnd(.5,.9);
+  const o=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain(),f=a.createBiquadFilter(),g=a.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(rnd(85,120),t);o.frequency.exponentialRampToValueAtTime(rnd(45,60),t+d);
+  lfo.frequency.value=rnd(18,28);lg.gain.value=30;lfo.connect(lg);lg.connect(o.frequency);
+  f.type='lowpass';f.frequency.value=420;f.Q.value=6;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.35,t+.04);g.gain.setValueAtTime(.3,t+d*.7);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);lfo.start(t);o.stop(t+d+.05);lfo.stop(t+d+.05);}
 const SND={
   click:()=>tone(660,.06,'square',.05),
   task:()=>{tone(660,.1,'triangle',.15);tone(880,.12,'triangle',.15,0,.1);tone(1320,.18,'triangle',.12,0,.2);},
-  freeze:()=>{tone(1500,.6,'sine',.12,-1100);tone(2200,.35,'triangle',.06,-1500,.05);},
+  freeze:fartSound,
+  faint:()=>{tone(700,.5,'triangle',.1,-500,.15);},
   bell:()=>{for(let i=0;i<3;i++){tone(1900,.18,'square',.06,-200,i*.22);tone(2100,.16,'sine',.06,0,i*.22);}},
   alarm:()=>{tone(520,.25,'square',.07,240);tone(520,.25,'square',.07,240,.3);},
   eject:()=>tone(520,1.4,'triangle',.12,-400),
@@ -404,7 +413,7 @@ function startGame(humans){
   const nf=Math.min(save.frosts,total>=7?2:1);
   const order=shuffle(ags.slice());for(let i=0;i<nf;i++)order[i].role='frost';
   ags.forEach(a=>{if(a.ctrl==='bot')a.bot=newBot();a.tasks=shuffle(STATIONS.map(s=>s.id)).slice(0,save.chores).map(st=>({st,done:false}));});
-  G={agents:ags,ice:[],phase:'intro',introT:5,sab:null,sabCd:20,meet:null,meetN:0,ej:null,over:null,t:0,cd:save.cd};
+  G={agents:ags,ice:[],clouds:[],phase:'intro',introT:5,sab:null,sabCd:20,meet:null,meetN:0,ej:null,over:null,t:0,cd:save.cd};
   seatAll();
 }
 function seatAll(){const n=G.agents.length;G.agents.forEach((a,i)=>{const an=i/n*Math.PI*2-Math.PI/2;a.x=BELL.x+Math.cos(an)*125;a.y=BELL.y+Math.sin(an)*105;a.in.mx=a.in.my=0;a.moving=false;if(a.bot){a.bot.path=[];a.bot.work=0;a.bot.taskIdx=-1;a.bot.chase=-1;a.bot.report=-1;a.bot.wait=rnd(0,1.5);}});}
@@ -413,8 +422,8 @@ function pushFx(k,x,y,only){for(const a of G.agents){if(only!=null&&a.id!==only)
 function counts(){let crew=0,frost=0;for(const a of G.agents)if(a.alive){if(a.role==='frost')frost++;else crew++;}return{crew,frost};}
 function taskProg(){let d=0,t=0;for(const a of G.agents)if(a.role==='crew')for(const k of a.tasks){t++;if(k.done)d++;}return t?d/t:0;}
 function checkWin(){const c=counts();
-  if(c.frost===0){endGame('crew','Every Frost was found and sent down the mountain!');return true;}
-  if(c.frost>=c.crew){endGame('frost','The Frost'+(frostTotal()>1?'s':'')+' froze too many players!');return true;}
+  if(c.frost===0){endGame('crew','Every Stinker was found and sent down the mountain!');return true;}
+  if(c.frost>=c.crew){endGame('frost','The Stinker'+(frostTotal()>1?'s':'')+' made too many players faint!');return true;}
   if(taskProg()>=1){endGame('crew','The team finished every chore!');return true;}
   return false;}
 function endGame(win,why){G.phase='over';G.sab=null;G.meet=null;G.over={win,why,fr:G.agents.filter(a=>a.role==='frost').map(a=>a.id)};}
@@ -435,7 +444,8 @@ function simStep(dt){
     moveAgent(a,dt);
     if(a.freezeCd>0)a.freezeCd=Math.max(0,a.freezeCd-dt);}
   if(G.sabCd>0)G.sabCd=Math.max(0,G.sabCd-dt);
-  if(G.sab){G.sab.t-=dt;if(G.sab.t<=0){if(G.sab.k==='boiler'){endGame('frost','The boiler puffed out a giant snow cloud and everyone went home!');return;}endSab();}}
+  if(G.clouds.length&&G.t-G.clouds[0].t>4)G.clouds.shift();
+  if(G.sab){G.sab.t-=dt;if(G.sab.t<=0){if(G.sab.k==='boiler'){endGame('frost','The boiler burped out a giant stinky cloud and everyone ran home!');return;}endSab();}}
   checkWin();}
 function endSab(){G.sab=null;G.sabCd=G.cd;for(const a of G.agents)if(a.bot)a.bot.fixer=false;}
 function nearestTarget(a){let best=null,bd=88;for(const b of G.agents){if(b===a||!b.alive||b.role==='frost')continue;const d=dist(a,b);if(d<bd){bd=d;best=b;}}return best;}
@@ -455,21 +465,21 @@ function assignFixers(){const spot=G.sab.k==='boiler'?VALVE:HEATER;
   const bots=G.agents.filter(a=>a.bot&&a.alive&&a.role==='crew').sort((p,q)=>dist(p,spot)-dist(q,spot));
   bots.slice(0,G.sab.k==='boiler'?2:1).forEach(a=>{a.bot.fixer=true;a.bot.path=[];a.bot.work=0;a.bot.wait=0;});}
 function freezeAgent(a,t){t.alive=false;t.spirit=true;G.ice.push({x:t.x,y:t.y,col:t.col,look:look(t),id:t.id,room:roomIdx(t.x,t.y),t:G.t});
-  a.freezeCd=G.cd;pushFx('freeze',t.x,t.y);
+  a.freezeCd=G.cd;pushFx('freeze',t.x,t.y);G.clouds.push({x:(a.x+t.x)/2,y:(a.y+t.y)/2,t:G.t});
   for(const w of G.agents){if(w===a||w===t||!w.alive||w.role==='frost')continue;
     if(dist(w,a)<vision(w)*.65){w.sus[a.id]=(w.sus[a.id]||0)+120;w.saw=a.id;}}
   if(t.bot){t.bot.path=[];t.bot.report=-1;t.bot.fixer=false;t.bot.work=0;}}
 
 /* ---------- Meetings ---------- */
 const PHRASES=[
-  {t:'I found the ice block in {r}!',k:'r'},
-  {t:"I think it's {p}!",k:'p'},
+  {t:'I found someone fainted in {r}!',k:'r'},
+  {t:"I think {p} farted!",k:'p'},
   {t:'I saw {p} sneaking around.',k:'p'},
   {t:'{p} is safe. I saw them doing chores.',k:'p'},
   {t:'I was doing chores in {r}.',k:'r'},
   {t:"Let's skip this time.",k:''},
-  {t:"I don't know who it is!",k:''},
-  {t:"It's not me, I promise!",k:''},
+  {t:"Something smells funny...",k:''},
+  {t:"It wasn't me, I promise!",k:''},
   {t:'Where was everybody?',k:''}];
 function startMeeting(why,a,ic){
   G.meetN++;
@@ -589,7 +599,7 @@ function viewFor(a){const fr=a.role==='frost',over=G.phase==='over',seeSp=!a.ali
   const v={ph:G.phase,me:a.id,role:a.role,al:a.alive?1:0,n:G.agents.length,
     cl:G.agents.map(b=>look(b)),
     p:G.agents.filter(b=>b===a||b.alive||seeSp).map(b=>[b.id,Math.round(b.x),Math.round(b.y),b.alive?0:1,b.face,b.moving?1:0,((fr||over)&&b.role==='frost')?1:0]),
-    ice:G.ice.map(i=>[Math.round(i.x),Math.round(i.y),i.id]),
+    ice:G.ice.map(i=>[Math.round(i.x),Math.round(i.y),i.id]),sk:G.clouds.filter(k=>G.t-k.t<4).map(k=>[Math.round(k.x),Math.round(k.y),Math.round((G.t-k.t)*10)/10]),
     tk:a.tasks.map(t=>[t.st,t.done?1:0]),bar:Math.round(taskProg()*1000)/1000,
     fc:Math.ceil(a.freezeCd),sc:Math.ceil(G.sabCd),bl:a.bells,sab:G.sab?[G.sab.k,Math.ceil(G.sab.t)]:0,fx:a.fxq.splice(0)};
   if(G.phase==='intro'){v.it=Math.ceil(G.introT);v.nf=frostTotal();v.team=fr?G.agents.filter(b=>b.role==='frost').map(b=>b.id):[];}
@@ -777,7 +787,7 @@ function opts(id,list,key,fmt){const box=$(id);box.innerHTML='';list.forEach(v=>
   b.onclick=()=>{save[key]=v;store();SND.click();buildMenu();};box.appendChild(b);});}
 function buildMenu(){
   opts('optPlayers',[5,6,7,8,9,10],'players');
-  opts('optFrosts',[1,2],'frosts',v=>v===1?'1 Frost':'2 Frosts (7+ players)');
+  opts('optFrosts',[1,2],'frosts',v=>v===1?'1 Stinker':'2 Stinkers (7+ players)');
   opts('optChores',[3,5,7],'chores');
   opts('optCd',[15,25,35],'cd',v=>v===15?'Short':v===25?'Normal':'Long');
   const cp=$('colPick');cp.innerHTML='';COLS.forEach((c,i)=>{const b=document.createElement('button');b.className='opt'+(save.col===i?' sel':'');b.title=c[0];
@@ -824,19 +834,19 @@ function handleView(){const V=curView;if(!V)return;
   if(inGame)updateHud();
   if(mini){const me=myPos(),s=STATIONS[mini.st];if(!me||dist(me,s)>120)closeMini();}}
 function showRole(){const V=curView;const fr=V.role==='frost';
-  $('roleTitle').textContent=fr?'You are the FROST ❄️':'You are on the TEAM 🏀';$('roleTitle').style.color=fr?'#1a8ad6':'#16a457';
+  $('roleTitle').textContent=fr?'You are the STINKER 💨':'You are on the TEAM 🏀';$('roleTitle').style.color=fr?'#5a9a1a':'#2b7bff';
   previewTo($('roleCv'),V.cl[V.me]);
-  let t=fr?'Sneak up on players and freeze them. Pretend to do chores so nobody suspects you!':`Do your chores and find the Frost. There ${V.nf>1?'are '+V.nf+' sneaky Frosts':'is 1 sneaky Frost'} at camp!`;
-  if(fr&&V.team.length>1)t+=' Your Frost buddy: '+V.team.filter(i=>i!==V.me).map(nameOf).join(', ')+'.';
+  let t=fr?'Sneak up on players and fart on them so they faint. Pretend to do chores so nobody suspects you!':`Do your chores and find out who is farting. There ${V.nf>1?'are '+V.nf+' sneaky Stinkers':'is 1 sneaky Stinker'} at camp!`;
+  if(fr&&V.team.length>1)t+=' Your Stinker buddy: '+V.team.filter(i=>i!==V.me).map(nameOf).join(', ')+'.';
   $('roleTxt').textContent=t;show('roleScr');}
 let hudKey='';
 function updateHud(){const V=curView;$('barFill').style.width=(V.bar*100)+'%';
   const fr=V.role==='frost';
-  let h=fr?'<b class="fr">❄️ You are the Frost</b><div class="fr">Freeze players without being seen!</div><div style="opacity:.8">Pretend chores:</div>':(V.al?'<b>🏀 Your chores</b>':'<b>❄ You are a snow spirit</b><div>Keep doing chores to help your team!</div>');
+  let h=fr?'<b class="fr">💨 You are the Stinker</b><div class="fr">Fart on players without being seen!</div><div style="opacity:.8">Pretend chores:</div>':(V.al?'<b>🏀 Your chores</b>':'<b>👻 You fainted! Now you are a ghost</b><div>Keep doing chores to help your team!</div>');
   if(!fr||V.al)for(const [st,done] of V.tk){const s=STATIONS[st];h+=`<div class="${done?'done':''}">${s.ic} ${s.n} <span style="opacity:.7">(${s.room.replace('the ','')})</span></div>`;}
   if(!V.al&&fr)h+='<div>You got caught! Watch how the game ends.</div>';
   if(h!==hudKey){hudKey=h;$('tasks').innerHTML=h;}
-  const al=$('alarm');if(V.sab){al.classList.add('on');al.textContent=V.sab[0]==='boiler'?`♨️ Boiler Trouble! Fix the valve in the Boiler Room! ${V.sab[1]}s`:`🌨️ Blizzard! Flip the heater switch in the Gear Room! ${V.sab[1]}s`;}else al.classList.remove('on');
+  const al=$('alarm');if(V.sab){al.classList.add('on');al.textContent=V.sab[0]==='boiler'?`♨️ Boiler Trouble! Fix the valve in the Boiler Room! ${V.sab[1]}s`:`💣 Stink Bomb! Turn on the big fan in the Gear Room! ${V.sab[1]}s`;}else al.classList.remove('on');
   // buttons
   const u=useTarget();$('bUse').classList.toggle('off',!u);
   $('useIc').textContent=u?(u.k==='bell'?'📣':u.k==='fix'?'🔧':STATIONS[u.st].ic):'✋';$('useTx').textContent=u?(u.k==='bell'?'HUDDLE':u.k==='fix'?'FIX':'CHORE'):'USE';
@@ -849,16 +859,16 @@ function puffCanvas(l,w=76,h=96,o={}){const c=document.createElement('canvas');c
 function phraseText(e){const p=PHRASES[e[1]];if(!p)return'';return p.t.replace('{p}',nameOf(e[2])).replace('{r}',ROOMS[e[2]]?'the '+ROOMS[e[2]].n:'?');}
 function updateMeet(){const V=curView,m=V.m;if(!m)return;
   if(meetBuilt!==m.id){meetBuilt=m.id;chatLen=-1;selVote=-1;quickArg=null;
-    $('mHead').textContent=m.w==='ice'?`🧊 ${nameOf(m.vic)} was found frozen in ${m.rm>=0?'the '+ROOMS[m.rm].n:'the Hallway'}!`:`📣 ${nameOf(m.by)} called a team huddle!`;
+    $('mHead').textContent=m.w==='ice'?`😵 ${nameOf(m.vic)} was found fainted in ${m.rm>=0?'the '+ROOMS[m.rm].n:'the Hallway'}!`:`📣 ${nameOf(m.by)} called a team huddle!`;
     const box=$('mCards');box.innerHTML='';
     for(let i=0;i<V.n;i++){const d=document.createElement('div');d.className='card';d.dataset.id=i;
-      d.appendChild(puffCanvas(V.cl[i],76,96,{closed:!m.al[i],cheer:false}));const s=document.createElement('span');s.textContent=nameOf(i)+(i===V.me?' (you)':'')+(m.al[i]?'':' 🧊');d.appendChild(s);
+      d.appendChild(puffCanvas(V.cl[i],76,96,{closed:!m.al[i],cheer:false}));const s=document.createElement('span');s.textContent=nameOf(i)+(i===V.me?' (you)':'')+(m.al[i]?'':' 😵');d.appendChild(s);
       const vt=document.createElement('span');vt.className='vt';d.appendChild(vt);
       if(m.fr.includes(i))d.classList.add('fr');if(!m.al[i])d.classList.add('out');
       d.onclick=()=>{const V2=curView;if(!V2.m||V2.m.tk>0||V2.m.my!==null||!V2.al||!V2.m.al[i])return;selVote=i;SND.click();};box.appendChild(d);}
     buildQuick();}
   const canVote=V.al&&m.tk<=0&&m.my===null;
-  $('mTime').textContent=m.tk>0?`💬 Talk time: ${m.tk}s (voting opens soon)`:`🗳️ Vote! ${Math.max(0,m.t)}s left`+(V.al?'':' (snow spirits can watch but not vote)');
+  $('mTime').textContent=m.tk>0?`💬 Talk time: ${m.tk}s (voting opens soon)`:`🗳️ Vote! ${Math.max(0,m.t)}s left`+(V.al?'':' (ghosts can watch but not vote)');
   document.querySelectorAll('#mCards .card').forEach(d=>{const i=+d.dataset.id;d.classList.toggle('sel',selVote===i||m.my===i);d.querySelector('.vt').textContent=m.vd.includes(i)?'✅':'';});
   const vb=$('mVoteBtn');if(canVote&&selVote>=0){vb.style.display='';vb.textContent='Vote for '+nameOf(selVote);}else vb.style.display='none';
   const sk=$('mSkip');sk.style.display=canVote?'':'none';
@@ -875,8 +885,8 @@ function buildQuick(){const q=$('mQuick'),sub=$('mSub');q.innerHTML='';sub.inner
       list.forEach(i=>{const s=document.createElement('button');s.className='opt';s.textContent=p.k==='p'?nameOf(i):ROOMS[i].n;
         if(p.k==='p')s.style.borderBottom='4px solid '+COLS[V.cl[i][0]][1];s.onclick=()=>{sendAct('chat',[pi,i]);sub.innerHTML='';SND.click();};sub.appendChild(s);});};q.appendChild(b);});}
 function showEnd(){const V=curView,o=V.ov;const fr=V.role==='frost';const won=(o.win==='frost')===fr;
-  $('endTitle').innerHTML=o.win==='crew'?'TEAM <span>WINS!</span> 🏀':'FROST <span>WINS!</span> ❄️';$('endWhy').textContent=o.why;
-  const box=$('endFrosts');box.innerHTML='';o.fr.forEach(i=>{const d=document.createElement('div');d.className='pick';d.style.width='90px';d.appendChild(puffCanvas(V.cl[i],104,128));d.appendChild(document.createTextNode(nameOf(i)+' was the Frost'));box.appendChild(d);});
+  $('endTitle').innerHTML=o.win==='crew'?'TEAM <span>WINS!</span> 🏀':'STINKER <span>WINS!</span> 💨';$('endWhy').textContent=o.why;
+  const box=$('endFrosts');box.innerHTML='';o.fr.forEach(i=>{const d=document.createElement('div');d.className='pick';d.style.width='90px';d.appendChild(puffCanvas(V.cl[i],104,128));d.appendChild(document.createTextNode(nameOf(i)+' was the Stinker'));box.appendChild(d);});
   $('endMe').textContent=won?'🎉 You won! Great game!':'Good try! You will get them next time.';
   if(won)SND.win();else SND.lose();
   save.games++;if(won)save.wins++;store();
@@ -955,7 +965,7 @@ function render(t){const V=curView;ctx.setTransform(DPR,0,0,DPR,0,0);
     ctx.fillStyle='#fff';ctx.strokeStyle=hot?'#ffcc00':'#8899bb';ctx.lineWidth=3;rr(ctx,s.x-18,s.y-40,36,32,8);ctx.fill();ctx.stroke();
     ctx.font='22px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.ic,s.x,s.y-24);}
   // fix spots
-  for(const [spot,k,ic] of [[HEATER,'blizzard','🌡️'],[VALVE,'boiler','🔧']]){const on=V.sab&&V.sab[0]===k;ctx.fillStyle=on?`rgba(255,60,80,${.5+.3*Math.sin(t*8)})`:'#556';rr(ctx,spot.x-20,spot.y-26,40,30,8);ctx.fill();
+  for(const [spot,k,ic] of [[HEATER,'blizzard','🌀'],[VALVE,'boiler','🔧']]){const on=V.sab&&V.sab[0]===k;ctx.fillStyle=on?`rgba(255,60,80,${.5+.3*Math.sin(t*8)})`:'#556';rr(ctx,spot.x-20,spot.y-26,40,30,8);ctx.fill();
     ctx.font='20px serif';ctx.textAlign='center';ctx.fillText(ic,spot.x,spot.y-11);}
   // ice blocks and players, sorted by y
   const items=[];
@@ -965,12 +975,16 @@ function render(t){const V=curView;ctx.setTransform(DPR,0,0,DPR,0,0);
       ctx.font='bold 12px Verdana,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';const nm=nameOf(q[0])+(isMe?' (you)':'');
       ctx.strokeText(nm,p.x,p.y-(q[3]?92:80));ctx.fillStyle=q[6]?'#7fd8ff':(isMe?'#ffe36a':'#fff');ctx.fillText(nm,p.x,p.y-(q[3]?92:80));}});}
   items.sort((a,b)=>a.y-b.y).forEach(i=>i.d());
+  for(const k of V.sk||[]){if(!seen(k[0],k[1]))continue;const age=k[2],al=Math.max(0,1-age/4);
+    for(let n=0;n<7;n++){const an=n/7*Math.PI*2+age*.6,r=18+age*26;ctx.fillStyle=`rgba(130,210,70,${.45*al})`;el(ctx,k[0]+Math.cos(an)*r,k[1]-40+Math.sin(an)*r*.6-age*10,16+age*10,12+age*8);}
+    ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.globalAlpha=al;ctx.fillText('💨',k[0],k[1]-70-age*14);ctx.globalAlpha=1;}
   // fog of vision
   ctx.setTransform(DPR,0,0,DPR,0,0);
   if(R<99999){const cx=W/2,cy=H/2,rr2=R*S;const g=ctx.createRadialGradient(cx,cy,rr2*.7,cx,cy,rr2);g.addColorStop(0,'rgba(8,14,36,0)');g.addColorStop(1,'rgba(8,14,36,.93)');
     ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
-  else if(spirit&&!over){ctx.fillStyle='rgba(160,200,255,.12)';ctx.fillRect(0,0,W,H);}
-  drawSnow(t,V.sab&&V.sab[0]==='blizzard');
+  else if(spirit&&!over){ctx.fillStyle='rgba(170,255,170,.1)';ctx.fillRect(0,0,W,H);}
+  if(V.sab&&V.sab[0]==='blizzard'){ctx.fillStyle=`rgba(110,190,40,${.22+.05*Math.sin(t*2)})`;ctx.fillRect(0,0,W,H);ctx.font='26px sans-serif';ctx.globalAlpha=.5;for(let i=0;i<8;i++)ctx.fillText('💨',(i*173+t*40)%W,(i*97+Math.sin(t+i)*30+H)%H);ctx.globalAlpha=1;}
+  drawSnow(t,false);
   if(V.sab&&V.sab[0]==='boiler'){ctx.fillStyle=`rgba(255,40,60,${.1+.08*Math.sin(t*6)})`;ctx.fillRect(0,0,W,H);}
   if(mapOn&&V.ph==='play')drawMap(V,me,fr);}
 function drawMap(V,me,fr){const ms=Math.min(.16,(W-30)/WORLD_W),mw=WORLD_W*ms,mh=WORLD_H*ms,ox=W-mw-12,oy=52;
@@ -991,8 +1005,8 @@ function drawEject(t){const V=curView;if(!V||!V.ej)return;const e=V.ej;const c=$
     drawPlayer(c,0,-4,V.cl[e.id],{t:el2,cheer:true,closed:false,ball:false});c.restore();}
   let txt='';
   if(el2>1.2){if(e.id<0)txt=e.tie?'It was a tie! Nobody rode the sled.':'Nobody was voted out. (Skipped)';
-    else{txt=`${nameOf(e.id)} rode the sled down the mountain!`;if(el2>2.8)txt+=e.fr?` ${nameOf(e.id)} WAS the Frost! ❄️`:` ${nameOf(e.id)} was not the Frost.`;}
-    if(el2>3.8&&e.id>=0)txt+=` ${e.left} Frost${e.left===1?'':'s'} left.`;}
+    else{txt=`${nameOf(e.id)} rode the sled down the mountain!`;if(el2>2.8)txt+=e.fr?` ${nameOf(e.id)} WAS the Stinker! 💨`:` ${nameOf(e.id)} was not the Stinker.`;}
+    if(el2>3.8&&e.id>=0)txt+=` ${e.left} Stinker${e.left===1?'':'s'} left.`;}
   const tl=(e.tally||[]).map(([k,n])=>(k<0?'Skip':nameOf(k))+': '+n).join(' · ');
   $('ejectTxt').innerHTML=txt+(el2>1.2?`<div style="font-size:13px;font-weight:normal;opacity:.8;margin-top:6px">Votes: ${tl}</div>`:'');}
 
