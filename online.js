@@ -27,6 +27,8 @@
     '#fkonline .fko-num{color:#7be36b;font-size:22px;min-width:1ch;text-align:center}' +
     '#fkonline .fko-top{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center}' +
     '#fkonline .fko-top a{font-size:13px;font-weight:bold;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.08);color:#d9d3ff;text-decoration:none}' +
+    '#fkonline .fko-top a{display:inline-flex;align-items:center;gap:6px}' +
+    '#fkonline .fko-pic{width:34px;height:22px;object-fit:cover;border-radius:5px;flex:none}' +
     '#fkonline .fko-top a:hover{background:rgba(255,210,63,.2);color:#ffd23f}' +
     '.fko-dot{width:12px;height:12px;border-radius:50%;background:#7be36b;box-shadow:0 0 0 0 #7be36baa;animation:fkoPulse 1.8s infinite;flex:none}' +
     '@keyframes fkoPulse{0%{box-shadow:0 0 0 0 #7be36baa}70%{box-shadow:0 0 0 10px #7be36b00}100%{box-shadow:0 0 0 0 #7be36b00}}' +
@@ -89,7 +91,11 @@
       list.forEach(function (k) {
         var a = document.createElement('a');
         a.href = '/games/' + k + '/';
-        a.textContent = '🎮 ' + names[k] + ': ' + games[k];
+        var pic = document.createElement('img');
+        pic.src = '/thumbs/' + k + '.jpg?v=1'; pic.alt = ''; pic.className = 'fko-pic';
+        pic.onerror = function () { pic.remove(); };
+        a.appendChild(pic);
+        a.appendChild(document.createTextNode(names[k] + ': ' + games[k]));
         topEl.appendChild(a);
       });
       bar.style.display = 'flex';
