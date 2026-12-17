@@ -179,6 +179,7 @@ const DEF_SAVE = { gems: 0, unlocked: 0, beaten: false, best: 0,
 function deepMerge(a, b){ for (const k in b){ if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') deepMerge(a[k], b[k]); else a[k] = b[k]; } return a; }
 let save = (() => { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) return deepMerge(JSON.parse(JSON.stringify(DEF_SAVE)), s); } catch (e) {} return JSON.parse(JSON.stringify(DEF_SAVE)); })();
 if (save.beaten && !save.kingLvl){ save.unlocked = Math.max(save.unlocked, 7); save.kingLvl = 1; }
+if (!save.lvl11){ if (save.unlocked >= 7) save.unlocked = Math.max(save.unlocked, 7); save.lvl11 = 1; }
 function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
 // =====================================================================
@@ -218,7 +219,7 @@ const MK = {
   zombie:  { name:'Goo Zombie',  hp:90,  spd:1.9, dmg:12, range:1.9, atk:1.3, r:0.55,cy:1.1,  hr:0.75, gems:3,  col:0x6fae4a, emi:0x0a1a04, eye:0xfff04a },
   knight:  { name:'Goo Knight',  hp:170, spd:2.7, dmg:14, range:2.1, atk:1.2, r:0.85,cy:1.05, hr:0.95, gems:6,  col:0x7a8494, emi:0x0a0e14, eye:0x9dff3a, armor:true },
   bat:     { name:'Goo Bat',     hp:22,  spd:6.5, dmg:5,  range:1.9, atk:0.9, r:0.5, cy:0.9,  hr:0.55, gems:1,  col:0x1a1024, emi:0x1a0a2a, eye:0xff5a3a, fly:true },
-  king:    { name:'The Goo King', hp:4800, spd:1.6, dmg:28, range:5, atk:2, r:3.2, cy:3.3, hr:3.4, gems:200, col:0x0a1430, emi:0x0a1a48, eye:0x7ffcff, boss:true },
+  king:    { name:'The Goo King', hp:4500, spd:1.6, dmg:28, range:5, atk:2, r:3.2, cy:3.3, hr:3.4, gems:200, col:0x0a1430, emi:0x0a1a48, eye:0x7ffcff, boss:true },
   queen:   { name:'The Goo Queen', hp:4400, spd:1.5, dmg:24, range:5, atk:2, r:3.0, cy:2.9, hr:3.2, gems:150, col:0x14081c, emi:0x24083a, eye:0xb6ff3a, boss:true },
 };
 const NEW_HINT = { zombie:'🧟 GOO ZOMBIES! They are slow and silly... but they never give up!', knight:'🛡️ A GOO KNIGHT! Its armor blocks half your damage. Aim for the glowing visor!', bat:'🦇 GOO BATS! Small and fast. Look up!' };
@@ -379,6 +380,62 @@ const MAP_CRATER = [
   "##########################",
 ];
 
+const MAP_CARNIVAL = [
+  "##########################",
+  "#P...x....L.......x....S.#",
+  "#.C......................#",
+  "#....##....F.....##......#",
+  "#S...##..........##...L..#",
+  "#.........x...x..........#",
+  "#..L...................F.#",
+  "#......###......###......#",
+  "#S.....###..x...###.....S#",
+  "#......###......###......#",
+  "#..x..........L.......x..#",
+  "#.....F..................#",
+  "#...........x.x.......L..#",
+  "#S...##..........##.....S#",
+  "#....##....C.....##......#",
+  "#..L.........E...........#",
+  "##########################",
+];
+const MAP_MALL = [
+  "##########################",
+  "#P..#....#.......#.....S.#",
+  "#.C.#.F..#...L...#..x....#",
+  "#...#....#.......#.......#",
+  "#...##.####.....####.##..#",
+  "#S.......................#",
+  "#...L...x....L....x...L..#",
+  "#........................#",
+  "#..x...###.......###...x.#",
+  "#......###...F...###.....#",
+  "#......###.......###.....#",
+  "#S.......................#",
+  "#...L....x....L...x...L..#",
+  "#..####.####...####.###..#",
+  "#..#.......#...#...F...S.#",
+  "#.....x.C......#..E......#",
+  "##########################",
+];
+const MAP_LAKE = [
+  "##########################",
+  "#S.....x.....E.L.......S.#",
+  "#...L.....##.......x.....#",
+  "#.........##....F........#",
+  "#..F...x.........###.....#",
+  "#................###..L..#",
+  "#S....###....x...........#",
+  "#.....###............x..S#",
+  "#..L.........L...........#",
+  "#.........x......###.....#",
+  "#..x.............###..F..#",
+  "#S......##...............#",
+  "#.......##.....x.....L...#",
+  "#..L.........C...........#",
+  "#.....x....P.........C...#",
+  "##########################",
+];
 const MAP_THRONE = [
   "##########################",
   "#........................#",
@@ -529,7 +586,61 @@ const LEVELS = [
       { who:'', text:"The tiny blob hops into Maya's arms and purrs like a kitten. The team names her GLOOPY, the official Ghost Hunters mascot!" },
       { who:'', text:"Then... the ground starts to SHAKE. A giant crown pokes up out of the goo, far away, on top of a spooky old castle." },
       { who:'Goo King', text:"WHO TURNED MY QUEEN INTO A PUPPY?! I am the GOO KING... and my goo army is COMING!" },
-      { who:'Maya', text:"One more fight, team. To the castle! (You also unlocked ENDLESS GHOST HUNT!)" },
+      { who:'Maya', text:"His goo army is all over town! We stop them first, then we find that castle! (You also unlocked ENDLESS GHOST HUNT!)" },
+    ] },
+  { id:'carnival', name:'The Goo Carnival', short:'Switch off the goo-powered rides.', map:MAP_CARNIVAL, theme:'carnival', indoor:false,
+    useName:'ride switch', useVerb:'switch off the ride', usePlural:'ride switches',
+    phases:[
+      { t:'kill', n:16, kinds:{ zombie:2, runner:2, bat:1, blob:1 }, alive:8, every:1.1, text:'The Goo King\'s army took over the carnival! Splat them!' },
+      { t:'use',  text:'Switch off the 3 goo-powered rides!', trickle:{ kinds:{ zombie:1, bat:2, runner:1, spitter:1 }, alive:8, every:2.6 } },
+      { t:'kill', n:20, kinds:{ zombie:2, bat:2, runner:2, knight:1, spitter:1 }, alive:9, every:1.0, text:'A GOO BRUTE broke out of the funhouse! Team up!', brute:1 },
+      { t:'exit', text:'Get to the carnival gate!', trickle:{ kinds:{ bat:1, runner:1 }, alive:4, every:4 } },
+    ],
+    intro:[
+      { who:'', text:"The town carnival. The rides are spinning all by themselves, the music is all wobbly... and everything is covered in GOO." },
+      { who:'Sam', text:"Goo zombies on the bumper cars! Goo bats on the Ferris wheel! This is the WORST carnival ever!" },
+      { who:'Leo', text:"The Goo King is using the rides to make more goo. Switch them off and his army gets weaker!" },
+    ],
+    outro:[
+      { who:'', text:"CLUNK. The last ride stops. The carnival lights flicker back to normal, and the cotton candy machine goes PUFF." },
+      { who:'Sam', text:"I won a giant teddy bear! ...Okay, I took it from the prize booth. I'll give it back. Probably." },
+      { who:'Maya', text:"Look! A goo trail going into the shopping mall. The Goo King's army is shopping for MORE GOO!" },
+    ] },
+  { id:'mall', name:'The Midnight Mall', short:'Shut down the goo fountains.', map:MAP_MALL, theme:'mall', indoor:true,
+    useName:'goo fountain', useVerb:'shut down the goo fountain', usePlural:'fountains',
+    phases:[
+      { t:'kill', n:18, kinds:{ zombie:2, knight:1, runner:2, spitter:1, ghost:1 }, alive:8, every:1.1, text:'Goo shoppers everywhere! Clean up the mall!' },
+      { t:'use',  text:'Shut down the 3 goo fountains!', trickle:{ kinds:{ zombie:2, knight:1, spitter:1, bat:1 }, alive:8, every:2.5 } },
+      { t:'kill', n:22, kinds:{ zombie:2, knight:2, runner:2, spitter:1, bat:1 }, alive:10, every:.95, text:'TWO GOO BRUTES in the food court! Stick together!', brute:2 },
+      { t:'exit', text:'Run to the parking garage exit!', trickle:{ kinds:{ zombie:1, bat:1 }, alive:4, every:4 } },
+    ],
+    intro:[
+      { who:'', text:"The Midnight Mall. The escalators hum. Music is playing to nobody. The fountains are spraying bright green goo instead of water." },
+      { who:'Mall Guard Gus', text:"Ghost Hunters! Thank goodness! Goo knights are trying on hats in the hat store and the zombies ate ALL the pretzels!" },
+      { who:'Maya', text:"Shut off the goo fountains, team. Then we follow the goo trail wherever it goes." },
+    ],
+    outro:[
+      { who:'', text:"The last fountain sputters... and sprays clean, sparkly water again. Mall Guard Gus does a happy dance." },
+      { who:'Mall Guard Gus', text:"You saved the mall! Free pretzels for life! Er... once we buy new pretzels." },
+      { who:'Leo', text:"The goo trail heads out of town... up to Frosty Lake. And on the other side of the lake... is that a CASTLE?" },
+    ] },
+  { id:'lake', name:'Frozen Goo Lake', short:'Rescue the hockey team frozen in goo ice.', map:MAP_LAKE, theme:'lake', indoor:false,
+    useName:'frozen hockey player', useVerb:'chip out the hockey player', usePlural:'hockey players',
+    phases:[
+      { t:'kill', n:18, kinds:{ ghost:2, bat:2, zombie:1, knight:1, runner:1 }, alive:8, every:1.1, text:'Goo monsters on the ice! Careful, it\'s slippery!' },
+      { t:'use',  text:'Chip out the 3 hockey players frozen in goo ice!', trickle:{ kinds:{ ghost:2, bat:2, knight:1 }, alive:8, every:2.4 } },
+      { t:'kill', n:22, kinds:{ ghost:2, bat:2, zombie:2, knight:2, spitter:1 }, alive:10, every:.95, text:'The Goo King sent his guards! Hold the line!', brute:1 },
+      { t:'exit', text:'Cross the lake to the castle path!', trickle:{ kinds:{ bat:1, ghost:1 }, alive:4, every:4 } },
+    ],
+    intro:[
+      { who:'', text:"Frosty Lake. The snow is falling, the ice is glowing green underneath, and the night is SO cold your breath makes clouds." },
+      { who:'Coach Kim', text:"Help! The Goo King froze my hockey team in blocks of goo ice! They were in the middle of a game!" },
+      { who:'Sam', text:"Don't worry, Coach. Chipping kids out of ice is basically our job now." },
+    ],
+    outro:[
+      { who:'', text:"CRACK! The last block of goo ice breaks. The hockey team cheers and does a victory lap around the lake." },
+      { who:'Coach Kim', text:"You're the bravest kids I know! The Goo King's castle is just up that hill. Go get him!" },
+      { who:'Maya', text:"This is it, team. The castle of the GOO KING. Lights Out Ghost Hunters... LET'S GO!" },
     ] },
   { id:'throne', name:'The Goo King\'s Castle', short:'FINAL BOSS: the Goo King!', map:MAP_THRONE, theme:'throne', indoor:false,
     useName:'goo crystal', useVerb:'smash the goo crystal', usePlural:'crystals',
@@ -569,7 +680,7 @@ const STORY_INTRO = [
   { who:'Maya', text:"Last time, we ran away from the monsters. Not this time. This time... we FIGHT BACK!" },
   { who:'You', text:"Lights Out Ghost Hunters... GEAR UP!" },
 ];
-const WHO_COL = { 'Goo King':'#7ffcff', 'Sir Bloop':'#9fe0ff', Maya:'#ff8fc0', Sam:'#7fd2ff', Leo:'#a8ff8a', You:'#fff3b0', 'Goo Queen':'#c8ff4a', 'Tiny Goo':'#ffb3e6', 'Principal Plum':'#d0b0ff', 'Scout Ruby':'#ffc37a' };
+const WHO_COL = { 'Mall Guard Gus':'#ffd27a', 'Coach Kim':'#9fd8ff', 'Goo King':'#7ffcff', 'Sir Bloop':'#9fe0ff', Maya:'#ff8fc0', Sam:'#7fd2ff', Leo:'#a8ff8a', You:'#fff3b0', 'Goo Queen':'#c8ff4a', 'Tiny Goo':'#ffb3e6', 'Principal Plum':'#d0b0ff', 'Scout Ruby':'#ffc37a' };
 
 // =====================================================================
 // RENDERER / SCENE
@@ -702,6 +813,42 @@ function texFor(theme){
       g.fillStyle = 'rgba(255,240,200,.35)'; g.beginPath(); g.arc(256, 200, 34, 0, 7); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(244, 196, 4, 0, 7); g.arc(268, 196, 4, 0, 7); g.fill();
     });
     t.ceil = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#e8e0d0'; g.fillRect(0,0,w,h); g.strokeStyle = '#b8a888'; g.lineWidth = 6; g.strokeRect(12,12,w-24,h-24); });
+  } else if (theme === 'carnival'){
+    t.floor = canvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#2c2a30'; g.fillRect(0, 0, w, h); speckle(g, w, h, 8000, ['#1c1a20', '#3e3a44', '#4a4450'], 1, 4, .5);
+      for (let i = 0; i < 260; i++){ g.fillStyle = pick(['#ff5fa2', '#ffd23f', '#3fb8ff', '#7dff5a', '#ffffff', '#ff7a3a']); g.globalAlpha = .75; g.fillRect(rand(0, w), rand(0, h), rand(2, 5), rand(2, 5)); }
+      g.globalAlpha = .9; for (let i = 0; i < 40; i++){ g.fillStyle = '#f4ead0'; g.beginPath(); g.arc(rand(0, w), rand(0, h), rand(2, 4), 0, 7); g.fill(); } g.globalAlpha = 1;
+    }, 1, 1);
+    t.wall = canvasTex(256, 256, (g, w, h) => {
+      for (let x = 0; x < w; x += 32){ g.fillStyle = (x/32) % 2 ? '#e8e0d0' : '#c8283a'; g.fillRect(x, 0, 32, h); }
+      g.fillStyle = '#ffd23f'; g.fillRect(0, 0, w, 14); for (let x = 0; x < w; x += 32){ g.beginPath(); g.moveTo(x, 14); g.lineTo(x + 16, 30); g.lineTo(x + 32, 14); g.fill(); }
+      speckle(g, w, h, 2000, ['#000', '#fff'], 1, 2, .12);
+    });
+  } else if (theme === 'mall'){
+    t.floor = canvasTex(512, 512, (g, w, h) => {
+      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++){ g.fillStyle = `hsl(35,${rand(10, 18)}%,${(x + y) % 2 ? rand(70, 76) : rand(56, 62)}%)`; g.fillRect(x*64, y*64, 64, 64); }
+      g.strokeStyle = 'rgba(60,50,40,.4)'; g.lineWidth = 2; for (let i = 0; i <= 8; i++){ g.beginPath(); g.moveTo(i*64, 0); g.lineTo(i*64, h); g.moveTo(0, i*64); g.lineTo(w, i*64); g.stroke(); }
+      speckle(g, w, h, 4000, ['#8a7a6a', '#fff', '#a09080'], 1, 2, .3);
+    });
+    t.wall = canvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#d8d0c4'; g.fillRect(0, 0, w, h);
+      const shops = [['#3a6ab0', 'TOYS'], ['#b03a5a', 'HATS'], ['#3a9a5a', 'PETS'], ['#c88a2a', 'SHOES']], sp = pick(shops);
+      g.fillStyle = sp[0]; g.fillRect(0, 40, w, 70); g.fillStyle = '#fff'; g.font = 'bold 54px Verdana'; g.textAlign = 'center'; g.fillText(sp[1], w/2, 96);
+      g.fillStyle = '#1a2a3a'; g.fillRect(30, 140, w - 60, 300); g.fillStyle = 'rgba(160,200,255,.25)'; g.fillRect(36, 146, w - 72, 288);
+      g.strokeStyle = '#9aa0a8'; g.lineWidth = 8; g.strokeRect(30, 140, w - 60, 300); g.beginPath(); g.moveTo(w/2, 140); g.lineTo(w/2, 440); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(60, 150); g.lineTo(120, 150); g.lineTo(60, 260); g.fill();
+      g.fillStyle = '#8a8070'; g.fillRect(0, 470, w, 42); speckle(g, w, h, 1500, ['#000', '#fff'], 1, 2, .1);
+    });
+    t.ceil = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#e8e4dc'; g.fillRect(0, 0, w, h); speckle(g, w, h, 2500, ['#aaa49a', '#fff'], 1, 2, .4); g.strokeStyle = '#b8b2a8'; g.lineWidth = 4; g.strokeRect(0, 0, w, h); });
+  } else if (theme === 'lake'){
+    t.floor = canvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#9ab8d0'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 30; i++){ const gr = g.createRadialGradient(rand(0, w), rand(0, h), 0, rand(0, w), rand(0, h), rand(40, 120)); gr.addColorStop(0, 'rgba(230,245,255,.35)'); gr.addColorStop(1, 'rgba(230,245,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+      g.strokeStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 40; i++){ g.lineWidth = rand(.5, 2); g.beginPath(); let x = rand(0, w), y = rand(0, h); g.moveTo(x, y); for (let k = 0; k < 4; k++){ x += rand(-50, 50); y += rand(-50, 50); g.lineTo(x, y); } g.stroke(); }
+      g.strokeStyle = 'rgba(40,70,100,.35)'; for (let i = 0; i < 60; i++){ g.lineWidth = 1; g.beginPath(); const x = rand(0, w), y = rand(0, h); g.arc(x, y, rand(20, 60), rand(0, 6), rand(0, 6)); g.stroke(); }
+    }, 1, 1);
+    t.glow = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); for (let i = 0; i < 18; i++){ const x = rand(0, w), y = rand(0, h), r = rand(20, 60), gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(90,255,60,.55)'); gr.addColorStop(1, 'rgba(90,255,60,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r*2, r*2); } }, 1, 1);
+    t.wall = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#c8d4e0'; g.fillRect(0, 0, w, h); speckle(g, w, h, 6000, ['#8a98a8', '#ffffff', '#5a6878'], 1, 6, .5); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(0, 0, w, 50); });
   } else if (theme === 'throne'){
     t.floor = canvasTex(512, 512, (g, w, h) => {
       for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++){ g.fillStyle = `hsl(${rand(235,255)},${rand(8,16)}%,${rand(14,22)}%)`; g.fillRect(x*64 + 1, y*64 + 1, 62, 62); }
@@ -1311,15 +1458,18 @@ function buildLevel(idx){
     grave:   { bg:0x0a0c16, fog:0x161a24, fogD:.042, hemi:[0x7080b0, 0x1a2214, .9] },
     sewer:   { bg:0x040604, fog:0x0a1208, fogD:.045, hemi:[0x80a070, 0x102008, .55] },
     museum:  { bg:0x080606, fog:0x100a0a, fogD:.035, hemi:[0xc0a080, 0x201010, .5] },
+    carnival:{ bg:0x0c0614, fog:0x1a0e24, fogD:.03, hemi:[0xc090d0, 0x2a1830, .95] },
+    mall:    { bg:0x080708, fog:0x14100c, fogD:.032, hemi:[0xe0d0b0, 0x2a2018, .6] },
+    lake:    { bg:0x0a1222, fog:0x2a3a52, fogD:.034, hemi:[0xb0d0ff, 0x3a4a64, 1.15] },
     throne:  { bg:0x05040c, fog:0x0c0a1c, fogD:.028, hemi:[0x7a80d0, 0x1a1430, 1.05] },
     crater:  { bg:0x0e0818, fog:0x160c22, fogD:.028, hemi:[0x9070c0, 0x143a0a, .85] },
   }[L.theme];
   scene.background = new THREE.Color(TH.bg); scene.fog = new THREE.FogExp2(TH.fog, TH.fogD);
   world.add(new THREE.HemisphereLight(TH.hemi[0], TH.hemi[1], TH.hemi[2]));
   // floor
-  const fr = (L.theme === 'school' || L.theme === 'museum') ? 6 : L.theme === 'sewer' ? 4 : 8; tx.floor.repeat.set(COLS*CELL/fr, ROWS*CELL/fr);
-  const floorMat = std(0xffffff, L.theme === 'throne' ? .3 : L.theme === 'school' ? .35 : L.theme === 'museum' ? .2 : L.theme === 'sewer' ? .4 : L.theme === 'factory' ? .5 : .95, L.theme === 'factory' ? .5 : 0, { map:tx.floor });
-  if (tx.glow){ tx.glow.repeat.copy(tx.floor.repeat); floorMat.emissiveMap = tx.glow; floorMat.emissive = new THREE.Color(0x6aff2a); floorMat.emissiveIntensity = L.theme === 'sewer' ? .18 : L.theme === 'throne' ? .35 : .55; if (L.theme === 'throne') floorMat.emissive = new THREE.Color(0x5ae0ff); }
+  const fr = (L.theme === 'school' || L.theme === 'museum' || L.theme === 'mall') ? 6 : L.theme === 'sewer' ? 4 : 8; tx.floor.repeat.set(COLS*CELL/fr, ROWS*CELL/fr);
+  const floorMat = std(0xffffff, L.theme === 'lake' ? .12 : L.theme === 'mall' ? .18 : L.theme === 'throne' ? .3 : L.theme === 'school' ? .35 : L.theme === 'museum' ? .2 : L.theme === 'sewer' ? .4 : L.theme === 'factory' ? .5 : .95, L.theme === 'factory' ? .5 : 0, { map:tx.floor });
+  if (tx.glow){ tx.glow.repeat.copy(tx.floor.repeat); floorMat.emissiveMap = tx.glow; floorMat.emissive = new THREE.Color(0x6aff2a); floorMat.emissiveIntensity = L.theme === 'sewer' ? .18 : L.theme === 'throne' ? .35 : L.theme === 'lake' ? .22 : .55; if (L.theme === 'throne') floorMat.emissive = new THREE.Color(0x5ae0ff); }
   const floor = mesh(new THREE.PlaneGeometry(W + 40, H + 40), floorMat, W/2, 0, H/2); floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; world.add(floor);
   if (L.theme === 'throne'){ /* castle hall: dark sky, no moon */ }
   else if (L.indoor){
@@ -1333,7 +1483,7 @@ function buildLevel(idx){
     world.add(new THREE.Points(sg, new THREE.PointsMaterial({ color:0xffffff, size:1.3, sizeAttenuation:false, fog:false })));
     const moon = mesh(G.sph, basic(L.theme === 'crater' ? 0xc8ffb0 : 0xfff6d8, { fog:false }), W/2 - 80, 110, H/2 - 120, 9, 9, 9); world.add(moon);
     const ms = new THREE.Sprite(new THREE.SpriteMaterial({ map:GLOW_TEX, color:0xfff6d8, transparent:true, blending:THREE.AdditiveBlending, fog:false, depthWrite:false })); ms.scale.set(70, 70, 1); ms.position.copy(moon.position); world.add(ms);
-    const moonL = new THREE.DirectionalLight(L.theme === 'crater' ? 0xb0ffb0 : 0x9fb4ff, 1.1); moonL.position.set(-80, 110, -120); moonL.target.position.set(W/2, 0, H/2); world.add(moonL, moonL.target);
+    const moonL = new THREE.DirectionalLight(L.theme === 'crater' ? 0xb0ffb0 : 0x9fb4ff, L.theme === 'lake' ? 1.5 : 1.1); moonL.position.set(-80, 110, -120); moonL.target.position.set(W/2, 0, H/2); world.add(moonL, moonL.target);
   }
   // walls & props
   const wallMat = std(0xffffff, L.theme === 'school' ? .75 : .9, 0, { map:tx.wall, bumpMap:tx.bump, bumpScale:.6 });
@@ -1359,11 +1509,11 @@ function buildLevel(idx){
     }
   }
   if (wallCells.length){
-    const wh = L.indoor ? WALLH : (L.theme === 'woods' ? 5 : L.theme === 'grave' ? 2.6 : L.theme === 'throne' ? 8 : 6);
+    const wh = L.indoor ? WALLH : (L.theme === 'woods' ? 5 : L.theme === 'grave' ? 2.6 : L.theme === 'carnival' ? 3.2 : L.theme === 'throne' ? 8 : 6);
     const im = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL, wh, CELL), wallMat, wallCells.length);
-    wallCells.forEach(([x, z], i) => { _m4.makeTranslation(x, wh/2, z); if (!L.indoor && L.theme !== 'grave' && L.theme !== 'throne'){ _m4.multiply(new THREE.Matrix4().makeScale(1, rand(.85, 1.4), 1)); } im.setMatrixAt(i, _m4); });
+    wallCells.forEach(([x, z], i) => { _m4.makeTranslation(x, wh/2, z); if (!L.indoor && L.theme !== 'grave' && L.theme !== 'throne' && L.theme !== 'carnival'){ _m4.multiply(new THREE.Matrix4().makeScale(1, rand(.85, 1.4), 1)); } im.setMatrixAt(i, _m4); });
     im.castShadow = sh; im.receiveShadow = true; world.add(im);
-    if (!L.indoor && L.theme !== 'grave' && L.theme !== 'throne'){ // rocky caps so outdoor walls look like boulders
+    if (!L.indoor && L.theme !== 'grave' && L.theme !== 'throne' && L.theme !== 'carnival'){ // rocky caps so outdoor walls look like boulders
       const rk = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(2.6, 0), wallMat, wallCells.length);
       wallCells.forEach(([x, z], i) => { _m4.compose(_p.set(x + rand(-.6,.6), wh*rand(.9,1.3), z + rand(-.6,.6)), _q.setFromEuler(new THREE.Euler(rand(0,3), rand(0,3), rand(0,3))), _s.set(rand(.8,1.2), rand(.6,1), rand(.8,1.2))); rk.setMatrixAt(i, _m4); });
       rk.castShadow = sh; world.add(rk);
@@ -1422,6 +1572,25 @@ function addLamp(x, z){
     world.add(mesh(G.sphLo, basic(0xffc27a), x, WALLH - 1.25, z, .16, .16, .16));
     const l = new THREE.PointLight(0xffa860, 30, 20, 1.6); l.position.set(x, WALLH - 1.4, z); world.add(l); levelLights.push(l);
     if (Math.random() < .4) flicker.push({ l, base:30, t:0 });
+  } else if (th === 'carnival'){
+    const pole = std(0xe8e0d0, .5, .3);
+    world.add(mesh(G.cyl, pole, x, 2, z, .08, 4, .08)); world.add(mesh(G.sph, std(0xffd23f, .4), x, 4.05, z, .14, .14, .14));
+    const cols = [0xff5fa2, 0xffd23f, 0x3fb8ff, 0x7dff5a, 0xff7a3a];
+    for (let i = 0; i < 10; i++){ const a = i/10*6.28; world.add(mesh(G.sphLo, basic(cols[i % 5]), x + Math.cos(a)*1.3, 3.55 - Math.abs(Math.sin(i*1.3))*.2, z + Math.sin(a)*1.3, .07, .09, .07)); }
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:GLOW_TEX, color:0xff9ad0, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false })); sp.position.set(x, 3.6, z); sp.scale.set(4, 2, 1); world.add(sp);
+    const l = new THREE.PointLight(pick([0xff9ad0, 0xffd890, 0x9ad8ff]), 30, 22, 1.5); l.position.set(x, 3.4, z); world.add(l); levelLights.push(l);
+    if (Math.random() < .3) flicker.push({ l, base:30, t:0 });
+  } else if (th === 'mall'){
+    world.add(mesh(G.box, basic(0xfff4e0), x, WALLH - .03, z, 2, .05, 2));
+    world.add(mesh(G.box, std(0xb8b2a8, .4, .6), x, WALLH - .02, z, 2.2, .04, 2.2));
+    const l = new THREE.PointLight(0xffe8c8, 30, 20, 1.6); l.position.set(x, WALLH - .5, z); world.add(l); levelLights.push(l);
+    if (Math.random() < .35) flicker.push({ l, base:30, t:0, mat:world.children.at(-3).material });
+  } else if (th === 'lake'){
+    const wood = std(0x5a3e26, .8);
+    world.add(mesh(G.cyl, wood, x, 1.1, z, .1, 2.2, .1)); world.add(mesh(G.box, std(0x2a2a2a, .5, .6), x, 2.35, z, .34, .4, .34));
+    world.add(mesh(G.box, basic(0xffd890), x, 2.35, z, .26, .3, .26)); world.add(mesh(G.box, std(0xffffff, .9), x, 2.58, z, .4, .06, .4));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:GLOW_TEX, color:0xffc880, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false })); sp.position.set(x, 2.35, z); sp.scale.set(2.4, 2.4, 1); world.add(sp);
+    const l = new THREE.PointLight(0xffc880, 26, 20, 1.5); l.position.set(x, 2.2, z); world.add(l); levelLights.push(l); flicker.push({ l, base:26, t:0, fire:true, spr:sp, x, z, noSpark:true });
   } else if (th === 'throne'){
     const iron = std(0x2a2a34, .45, .7);
     world.add(mesh(G.cyl, iron, x, 1.2, z, .09, 2.4, .09)); world.add(mesh(G.cyl, iron, x, 2.45, z, .3, .12, .3));
@@ -1462,6 +1631,39 @@ function makeCover(x, z){
     const wood = std(0x8a6236, .8), band = std(0x3a3a3a, .5, .6);
     g.add(mesh(G.box, wood, -.5, .55, 0, 1.1, 1.1, 1.1)); g.add(mesh(G.box, band, -.5, .55, 0, 1.12, .12, 1.12));
     g.add(mesh(G.box, wood, .7, .45, .2, .9, .9, .9)); g.add(mesh(G.box, std(0xff6aa8, .6), .7, .92, .2, .5, .06, .5));
+  } else if (th === 'carnival'){
+    if (Math.random() < .5){ // popcorn cart
+      g.add(mesh(G.box, std(0xc8283a, .6), 0, .55, 0, 1.4, 1.1, .9)); g.add(mesh(G.box, std(0xf4ead0, .6), 0, .55, .46, 1.2, .25, .02));
+      g.add(mesh(G.box, std(0xbfe0ff, .05, 0, { transparent:true, opacity:.3 }), 0, 1.45, 0, 1.2, .7, .8));
+      for (let i = 0; i < 14; i++) g.add(mesh(G.sphLo, std(0xfff0c0, .8), rand(-.5, .5), 1.2 + rand(0, .25), rand(-.3, .3), .07, .06, .07));
+      g.add(mesh(G.cone, std(0xffd23f, .5), 0, 2.05, 0, .95, .4, .7));
+      for (const dx of [-.6, .6]) g.add(mesh(G.cyl, std(0x2a2a2a, .6), dx, .2, .5, .2, .06, .2).rotateZ(Math.PI/2));
+    } else { // stack of prize boxes with a big plush
+      for (const [dx, dy, c] of [[-.4, .35, 0x3fb8ff], [.4, .35, 0xff5fa2], [0, 1.05, 0x7dff5a]]) g.add(mesh(G.box, std(c, .7), dx, dy, 0, .75, .7, .75));
+      g.add(mesh(G.sph, std(0xc89a6a, .9), 0, 1.75, 0, .3, .3, .28)); for (const s of [-1, 1]) g.add(mesh(G.sph, std(0xc89a6a, .9), s*.22, 2.0, 0, .1, .1, .08));
+      for (const s of [-1, 1]) g.add(mesh(G.sph, basic(0x111111), s*.1, 1.8, .26, .03, .03, .02));
+    }
+  } else if (th === 'mall'){
+    if (Math.random() < .5){ // bench + planter
+      g.add(mesh(G.box, std(0x8a5a32, .6), 0, .45, 0, 1.8, .08, .55)); g.add(mesh(G.box, std(0x8a5a32, .6), 0, .75, -.25, 1.8, .4, .06));
+      for (const dx of [-.8, .8]) g.add(mesh(G.box, std(0x3a3a3a, .4, .7), dx, .22, 0, .08, .44, .5));
+      g.add(mesh(G.cyl, std(0xd0c8b8, .7), 1.4, .35, 0, .4, .7, .4)); g.add(mesh(new THREE.IcosahedronGeometry(1, 1), std(0x2a6a2a, .9), 1.4, 1.0, 0, .45, .55, .45));
+    } else { // kiosk
+      g.add(mesh(G.box, std(0xe8e2d6, .4), 0, .55, 0, 1.4, 1.1, 1.0)); g.add(mesh(G.box, std(pick([0x3a6ab0, 0xb03a5a, 0x3a9a5a]), .5), 0, 1.15, 0, 1.5, .1, 1.1));
+      for (let i = 0; i < 6; i++) g.add(mesh(G.box, std(pick([0xff5fa2, 0xffd23f, 0x3fb8ff, 0x7dff5a]), .6), -.5 + (i % 3)*.5, 1.32, -.2 + Math.floor(i/3)*.4, .3, .25, .25));
+    }
+  } else if (th === 'lake'){
+    if (Math.random() < .55){ // silly snowman
+      const snow = std(0xf4f8ff, .85);
+      g.add(mesh(G.sph, snow, 0, .5, 0, .6, .55, .6)); g.add(mesh(G.sph, snow, 0, 1.25, 0, .42, .4, .42)); g.add(mesh(G.sph, snow, 0, 1.8, 0, .3, .3, .3));
+      g.add(mesh(G.cone, std(0xff7a1a, .6), 0, 1.8, .38, .05, .25, .05).rotateX(Math.PI/2));
+      for (const s of [-1, 1]) g.add(mesh(G.sph, basic(0x111111), s*.1, 1.9, .27, .035, .035, .02));
+      g.add(mesh(G.cyl, std(0xc8283a, .8), 0, 1.55, 0, .33, .08, .33)); g.add(mesh(G.cyl, std(0x2a2a3a, .6), 0, 2.15, 0, .22, .3, .22));
+      for (const s of [-1, 1]){ const arm = mesh(G.cyl, std(0x5a3e26, .8), s*.6, 1.35, 0, .025, .6, .025); arm.rotation.z = s*1.0; g.add(arm); }
+    } else { // block of goo ice
+      g.add(mesh(G.box, std(0xbfe8ff, .05, .1, { transparent:true, opacity:.7 }), 0, .6, 0, 1.6, 1.2, 1.2));
+      g.add(mesh(G.sphLo, basic(0x6aff3a), .2, .6, 0, .25, .2, .25));
+    }
   } else if (th === 'throne'){
     const stone = std(0x4a4a5a, .8);
     g.add(mesh(G.cyl, stone, 0, .1, 0, .9, .2, .9)); g.add(mesh(G.cyl, stone, 0, .9, 0, .6, 1.6, .6));
@@ -1518,6 +1720,25 @@ function addUse(x, z){
     g.add(mesh(G.cyl, std(0xc8a24a, .3, .9), 0, 1.02, 0, .55, .05, .55));
     o.shard = mesh(G.oct, basic(0x7dff3a), 0, 1.5, 0, .22, .4, .22); g.add(o.shard);
     o.caseM = mesh(G.box, std(0xbfe0ff, .05, 0, { transparent:true, opacity:.22 }), 0, 1.5, 0, .9, .9, .9); g.add(o.caseM);
+  } else if (th === 'carnival'){
+    g.add(mesh(G.box, std(0x5a5e66, .4, .7), 0, .7, 0, .6, 1.4, .5));
+    o.lever = mesh(G.box, std(0x222222, .4), 0, 1.2, .3, .06, .35, .06); g.add(o.lever); o.lever.rotation.x = .6;
+    o.bulb = mesh(G.sphLo, basic(0xff3a3a), .2, 1.5, .26, .07, .07, .07); g.add(o.bulb);
+    // a little spinning goo-powered ride wheel on top
+    o.wheel = mesh(G.ring, std(0xffd23f, .4, .5), 0, 2.4, 0, .8, .8, 1.6); g.add(o.wheel);
+    o.spokes = []; for (let i = 0; i < 4; i++){ const sp = mesh(G.box, std(0xff5fa2, .5), 0, 2.4, 0, 1.6, .05, .05); sp.rotation.z = i*.785; g.add(sp); o.spokes.push(sp); }
+    g.add(mesh(G.cyl, std(0x5a5e66, .4, .7), 0, 1.6, -.1, .06, 1.6, .06));
+  } else if (th === 'mall'){
+    g.add(mesh(G.cyl, std(0xd8d0c4, .3, .1), 0, .35, 0, 1.2, .7, 1.2));
+    g.add(mesh(G.cyl, basic(0x5aff2a), 0, .66, 0, 1.08, .04, 1.08));
+    o.jet = new THREE.Group(); g.add(o.jet);
+    o.jet.add(mesh(G.cyl, basic(0x7dff3a, { transparent:true, opacity:.8 }), 0, 1.3, 0, .08, 1.3, .08)); o.jet.add(mesh(G.sphLo, basic(0x9dff6a), 0, 2.0, 0, .3, .2, .3));
+    o.bulb = mesh(G.sphLo, basic(0x5aff2a), .9, .8, .9, .1, .1, .1); g.add(o.bulb);
+  } else if (th === 'lake'){
+    const kid = makePerson({ color:0xc83a3a, skin:pick([0xf0c7a0, 0x8a5a3c, 0xc68e6a]), hair:pick([0x3a2a1a, 0xd9a441, 0x141414]), plain:true, pants:0x1a1a2a });
+    kid.g.scale.setScalar(.85); g.add(kid.g); o.kid = kid; kid.arms[0].rotation.z = -.4; kid.arms[1].rotation.x = -1.2;
+    kid.g.add(mesh(G.cyl, std(0x5a3e26, .7), .25, .8, .3, .03, 1.4, .03).rotateX(.5));
+    o.shell = mesh(G.box, std(0xbfe8ff, .05, .1, { transparent:true, opacity:.6, emissive:0x1a4a2a }), 0, .85, 0, 1, 1.7, 1); g.add(o.shell);
   } else if (th === 'throne'){
     g.add(mesh(G.cyl, std(0x3a3a4a, .7), 0, .25, 0, .8, .5, .8));
     o.shard = mesh(G.oct, std(0x5ae0ff, .1, .2, { emissive:0x1a8ab0, emissiveIntensity:1.2, transparent:true, opacity:.9 }), 0, 1.6, 0, .55, 1.1, .55); g.add(o.shard);
@@ -1716,10 +1937,10 @@ function spawnMonster(kind, x, z){
     const list = far.length ? far.slice(0, 3) : spawns; const s = pick(list); x = s[0] + rand(-.8, .8); z = s[1] + rand(-.8, .8);
   }
   const k = MK[kind], dm = DIFF[save.settings.diff];
-  const lvlMul = mode === 'endless' ? (1 + wave*.07) : (1 + levelIdx*.08);
+  const lvlMul = mode === 'endless' ? (1 + wave*.07) : (1 + Math.min(levelIdx, 8)*.08 + Math.max(0, levelIdx - 8)*.03);
   const md = makeMonster(kind); md.g.position.set(x, 0, z); md.g.scale.setScalar(.01); scene.add(md.g);
   const hp = Math.round(k.hp * dm.hp * lvlMul);
-  const m = { kind, k, x, z, y:0, hp, max:hp, ...md, atkT:rand(.5, 1.2), spawnT:0, slow:0, flashT:0, target:null, tgtT:0, face:rand(0,6), dead:false, wind:0, walk:rand(0,6), dmgMul:dm.dmg*(mode === 'endless' ? 1 + wave*.04 : 1 + levelIdx*.045) };
+  const m = { kind, k, x, z, y:0, hp, max:hp, ...md, atkT:rand(.5, 1.2), spawnT:0, slow:0, flashT:0, target:null, tgtT:0, face:rand(0,6), dead:false, wind:0, walk:rand(0,6), dmgMul:dm.dmg*(mode === 'endless' ? 1 + wave*.04 : 1 + Math.min(levelIdx, 8)*.045) };
   if (kind === 'queen'){ m.summonT = 10; m.spitT = 4; m.slamT = 6; m.phase = 1; m.spawnT = 0; }
   if (kind === 'king'){ m.summonT = 9; m.spitT = 3; m.slamT = 7; m.rainT = 5; m.phase = 1; m.spawnT = 0; }
   if (kind === 'bat') m.y = 1.2;
@@ -2249,6 +2470,9 @@ function useDone(u){
   else if (L.theme === 'woods'){ u.shell.visible = false; burst(u.x, 1, u.z, 30, 0x2a6a1a, 5, .15); feed(`<b style="color:#ffc37a">Scout:</b> ${pick(['Thank you! I was SO sticky in there!', 'You guys are the best! Thanks!', 'Yay! I can move again!'])}`); const kid = u.kid; setTimeout(() => { if (kid && kid.g.parent) kid.g.visible = false; }, 2500); u.kid.arms[0].rotation.z = -2.9; }
   else if (L.theme === 'grave'){ u.bulb.material.color.setHex(0xffc060); const l = new THREE.PointLight(0xffb060, 20, 16, 1.6); l.position.set(u.x, 2.3, u.z); world.add(l); feed(`🏮 Ghost lantern lit! ${left ? left + ' to go.' : 'The whole graveyard is glowing!'}`); }
   else if (L.theme === 'sewer'){ u.bulb.material.color.setHex(0xff3a3a); u.stopped = true; feed(`🔧 Goo valve closed! ${left ? left + ' to go.' : 'All valves are shut!'}`); }
+  else if (L.theme === 'carnival'){ u.bulb.material.color.setHex(0x3aff5a); u.lever.rotation.x = -.6; u.stopped = true; feed(`🎡 Ride switched off! ${left ? left + ' to go.' : 'The carnival is goo-free!'}`); }
+  else if (L.theme === 'mall'){ u.jet.visible = false; u.bulb.material.color.setHex(0x3a9aff); burst(u.x, 1.2, u.z, 24, 0x9ad8ff, 4, .1, 'glow', .8, 4); feed(`⛲ Goo fountain shut down! ${left ? left + ' to go.' : 'All the fountains are clean!'}`); }
+  else if (L.theme === 'lake'){ u.shell.visible = false; burst(u.x, 1, u.z, 30, 0xdff4ff, 5, .15); u.kid.arms[0].rotation.z = -2.9; const kid = u.kid; setTimeout(() => { if (kid && kid.g.parent) kid.g.visible = false; }, 2500); feed(`<b style="color:#9fd8ff">Hockey player:</b> ${pick(['Brrr! Thanks! My toes were SO cold!', 'Woo! Back in the game!', 'You guys are faster than our goalie!'])}`); }
   else if (L.theme === 'throne'){ u.shard.visible = false; if (u.light) u.light.intensity = 0; burst(u.x, 1.6, u.z, 30, 0x7ffcff, 6, .14, 'glow', .8, 4); sfx.clang(); feed(`💎 Goo crystal SMASHED! ${left ? left + ' to go.' : 'The Goo King lost his power boost!'}`); }
   else if (L.theme === 'museum'){ u.shard.visible = false; feed(`💚 Meteor shard saved! ${left ? left + ' to go.' : 'You have all the shards!'}`); }
   else { u.bulb.material.color.setHex(0xff3a3a); u.stopped = true; feed(`🔧 Goo pump shut down! ${left ? left + ' to go.' : 'All pumps are off!'}`); }
