@@ -268,10 +268,16 @@
   }
   function currentSongs() { return playable(getList(st.list)); }
   function playIndex(i) {
-    blocked = null;
-    var ids = currentSongs();
+    blocked = null; note = '';
+    var was = st.idx, ids = currentSongs();
     if (!ids.length) { st.list = ALL; ids = currentSongs(); }
     st.idx = ((i % ids.length) + ids.length) % ids.length;
+    if (navigator.onLine === false && BY_ID[ids[st.idx]].yt) { // no internet: YouTube songs can't play, use our own FunKid Tunes
+      var k = 0, back = i < was ? -1 : 1;
+      while (k < ids.length && BY_ID[ids[st.idx]].yt) { st.idx = ((st.idx + back) % ids.length + ids.length) % ids.length; k++; }
+      if (BY_ID[ids[st.idx]].yt) { st.list = '__all'; ids = currentSongs(); st.idx = 0; }
+      note = '📴 No internet: playing FunKid Tunes';
+    }
     st.on = true; save();
     startSong(BY_ID[ids[st.idx]]);
   }
