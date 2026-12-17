@@ -727,7 +727,7 @@ function netLobby(){if(!net)return;const list=net.role==='host'?[myLook()].conca
   if(net.role==='host'){for(const p of net.players)if(p.conn.open)try{p.conn.send({t:'lobby',list});}catch(e){}
     const n=net.players.length;$('hostStatus').textContent=n?`${n} friend${n>1?'s':''} joined! Press Start when everyone is in.`:'Waiting for friends to join...';
     $('netNote').textContent=`Bots fill the empty spots up to ${save.players} players.`;$('netStart').style.display=net.ready?'':'none';}}
-function netHost(){netClose();if(!window.Peer){alert('Online play could not load. Check your internet and try again.');return;}
+function netHost(){netClose();if(navigator.onLine===false){alert('📴 No internet right now. Online rooms need internet, but you can still play on this device!');return;}if(!window.Peer){alert('Online play could not load. Check your internet and try again.');return;}
   netShow('host');net={role:'host',players:[],nextSlot:1,started:false,ready:false};mode='host';
   const tryCode=()=>{const code=Array.from({length:4},()=>CODE_ABC[Math.random()*CODE_ABC.length|0]).join('');$('roomCode').textContent='....';
     const peer=new Peer(roomId(code),peerOpts());net.peer=peer;
@@ -754,6 +754,7 @@ function netTick(dt){if(!net||net.role!=='host'||!G)return;netT+=dt;if(netT<1/15
 function netJoinScreen(){netClose();mode='menu';netShow('client');$('joinStatus').textContent='';const ci=$('codeIn');ci.value='';setTimeout(()=>ci.focus(),50);}
 function netJoin(){const code=$('codeIn').value.toUpperCase().trim();const st=$('joinStatus');
   if(!/^[A-Z]{4}$/.test(code)){st.textContent='The code has 4 letters.';return;}
+  if(navigator.onLine===false){st.textContent='📴 No internet right now. Online rooms need internet, but you can still play on this device!';return;}
   if(!window.Peer){st.textContent='Online play could not load. Check your internet and try again.';return;}
   if(net){try{net.peer.destroy();}catch(e){}net=null;}
   st.textContent='Looking for room '+code+'...';

@@ -36,6 +36,12 @@ There is no build step and there are no dependencies.
 1. Create `games/<your-game>/index.html`.
 2. Add a card for it in the root `index.html`, linking to `/games/<your-game>/`.
 3. Add a "⬅ All games" link back to `/` inside the game.
+4. Run `node tools/offline-files.js` so the game is saved for offline play (it updates the file list and version in `sw.js`).
+
+## Works without internet
+
+After the first visit, `/sw.js` (a service worker, registered by `online.js` on every page) saves the hub and every game on the device, so funkid.app keeps working offline. It can also be installed as an app ("Add to Home Screen") thanks to `manifest.webmanifest` and `icons/`.
+Online-only parts handle no internet nicely: the players-online bar says the saved games still work, YouTube songs are skipped for FunKid Tunes, and online rooms in Jiggle Jiggle and Who Farted? say they need internet.
 
 ## Run locally
 
