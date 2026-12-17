@@ -226,9 +226,9 @@ const seenKinds = {};
 const DIFF = { easy:{ hp:0.75, dmg:0.55, name:'Easy' }, normal:{ hp:1, dmg:1, name:'Normal' }, hard:{ hp:1.35, dmg:1.45, name:'Hard' } };
 
 const MATES = [
-  { name:'Maya', color:0xff5fa2, hair:0x2a160c, skin:0xc68e6a, role:'Sharpshooter', css:'#ff8fc0', gun:'rifle', slot:[-2.4,-1.6] },
-  { name:'Sam',  color:0x3fb8ff, hair:0xd9a441, skin:0xf0c7a0, role:'Shotgun', css:'#7fd2ff', gun:'shotgun', slot:[2.4,-1.6] },
-  { name:'Leo',  color:0x6fe04a, hair:0x141414, skin:0x8a5a3c, role:'Medic', css:'#a8ff8a', gun:'blaster', slot:[0,-3.6] },
+  { name:'Maya', color:0xff5fa2, hair:0x2a160c, skin:0xc68e6a, role:'Sharpshooter', css:'#ff8fc0', gun:'rifle', slot:[-2.4,-1.6], style:'pony', eyes:0x5a3a1a, pants:0x2a3550, shoe:0xf0f0f0 },
+  { name:'Sam',  color:0x3fb8ff, hair:0xd9a441, skin:0xf0c7a0, role:'Shotgun', css:'#7fd2ff', gun:'shotgun', slot:[2.4,-1.6], style:'short', eyes:0x3a6a9a, pants:0x4a4a40, shoe:0x2a2e3a },
+  { name:'Leo',  color:0x6fe04a, hair:0x141414, skin:0x8a5a3c, role:'Medic', css:'#a8ff8a', gun:'blaster', slot:[0,-3.6], style:'curly', eyes:0x2a1a10, pants:0x34466a, shoe:0xc83a2a },
 ];
 const LINES = {
   kill: { Maya:['Got one!','Splat! Bullseye.','Right in the eyes!','Next!'], Sam:['SPLAT! Ha ha!','Booyah!','Eat sparkles, goo-face!','That one was STICKY!'], Leo:['Splatted it!','Gross... but awesome!','Clean-up on aisle you!'] },
@@ -906,66 +906,149 @@ function nameTag(text, css){
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, depthTest:false, transparent:true })); s.scale.set(.8, 0.2, 1); s.renderOrder = 10; return s;
 }
+// fabric + denim textures shared by every person
+const FABRIC_TEX = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 2){ g.fillStyle = `rgba(0,0,0,${rand(.03, .09)})`; g.fillRect(0, y, w, 1); } for (let x = 0; x < w; x += 2){ g.fillStyle = `rgba(0,0,0,${rand(.02, .06)})`; g.fillRect(x, 0, 1, h); } speckle(g, w, h, 600, ['#000', '#fff'], 1, 2, .12); }, 3, 3);
+const DENIM_TEX = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); for (let i = -h; i < w; i += 3){ g.strokeStyle = `rgba(0,0,0,${rand(.06, .14)})`; g.lineWidth = 1; g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke(); } speckle(g, w, h, 900, ['#fff', '#000'], 1, 2, .18); }, 2, 4);
+const SKIN_TEX = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); speckle(g, w, h, 1400, ['#e8d8d0', '#fff6f0', '#f0d0c8'], 1, 2, .35);
+  // soft rosy cheeks on the face side of the head (u = .25 faces forward)
+  for (const cx of [.2, .3]){ const gr = g.createRadialGradient(cx*w, .56*h, 0, cx*w, .56*h, 10); gr.addColorStop(0, 'rgba(255,120,120,.28)'); gr.addColorStop(1, 'rgba(255,120,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } });
+let torsoGeo = null;
+function personTorso(){
+  if (torsoGeo) return torsoGeo;
+  const pts = [[0, 0], [.135, 0], [.15, .08], [.145, .18], [.165, .3], [.19, .4], [.2, .46], [.16, .5], [.07, .53], [0, .535]].map(([x, y]) => new THREE.Vector2(x, y));
+  return (torsoGeo = new THREE.LatheGeometry(pts, 20));
+}
 function makePerson(o){
   const g = new THREE.Group();
-  const jacket = std(o.color, .65), pants = std(o.pants || 0x26324a, .85), shoe = std(0xe8e8e8, .6), skin = std(o.skin, .6), hair = std(o.hair, .85), dark = std(0x24272e, .45, .5);
-  const stripe = basic(0xd9ff66), glowG = basic(0x7dff5a);
-  const legs = [], arms = [];
+  const fab = (c, r = .8) => std(c, r, 0, { map:FABRIC_TEX });
+  const jacket = fab(o.color, .7), shirt = fab(0xf2f2ee, .85), pants = std(o.pants || 0x34466a, .9, 0, { map:DENIM_TEX }), sole = std(0xf4f4f0, .7), shoe = fab(o.shoe || 0x2a2e3a, .6);
+  const skin = new THREE.MeshPhysicalMaterial({ color:o.skin, roughness:.55, map:SKIN_TEX, sheen:.4, sheenRoughness:.6, sheenColor:new THREE.Color(0xffd0c0) });
+  const hair = std(o.hair, .6, 0, { map:FABRIC_TEX }), dark = std(0x24272e, .45, .5), white = std(0xf8f6f2, .25), lip = std(0xb0606a, .45);
+  const stripe = std(0xd9ff66, .3, 0, { emissive:0x6a8a20, emissiveIntensity:.6 }), glowG = basic(0x7dff5a);
+  const iris = std(o.eyes || 0x5a3a22, .2);
+  const legs = [], arms = [], knees = [], elbows = [];
+  // legs: hip -> thigh -> knee -> shin -> sneaker
   for (const s of [-1, 1]){
-    const hip = new THREE.Group(); hip.position.set(s*0.12, 0.9, 0);
-    hip.add(mesh(caps(0.1, 0.55), pants, 0, -0.4, 0));
-    hip.add(mesh(G.box, shoe, 0, -0.84, 0.05, 0.16, 0.1, 0.28));
-    g.add(hip); legs.push(hip);
+    const hip = new THREE.Group(); hip.position.set(s*0.085, 0.84, 0);
+    hip.add(mesh(caps(0.072, 0.3), pants, 0, -0.2, 0));
+    const knee = new THREE.Group(); knee.position.y = -0.4; hip.add(knee);
+    knee.add(mesh(caps(0.058, 0.3), pants, 0, -0.18, 0));
+    knee.add(mesh(G.cyl, pants, 0, -0.37, 0, 0.062, 0.05, 0.062));
+    const foot = new THREE.Group(); foot.position.y = -0.4; knee.add(foot);
+    foot.add(mesh(caps(0.05, 0.14), shoe, 0, 0.02, 0.05, 1.05, 0.85, 1).rotateX(Math.PI/2));
+    foot.add(mesh(G.box, sole, 0, -0.025, 0.05, 0.1, 0.025, 0.26));
+    foot.add(mesh(G.box, white, 0, 0.055, 0.1, 0.05, 0.01, 0.08));
+    g.add(hip); legs.push(hip); knees.push(knee);
   }
-  g.add(mesh(caps(0.24, 0.36), jacket, 0, 1.22, 0, 1, 1, 0.78));
-  g.add(mesh(G.box, stripe, 0, 1.16, 0, 0.5, 0.045, 0.39));
-  g.add(mesh(G.box, stripe, 0, 1.36, 0, 0.5, 0.045, 0.39));
+  g.add(mesh(G.sph, pants, 0, 0.88, 0, 0.165, 0.1, 0.12));
+  g.add(mesh(G.box, std(0x2a2420, .5), 0, 0.93, 0, 0.32, 0.035, 0.23));
+  // torso (jacket shell) with open front showing the shirt, collar, stripes, zipper
+  const torso = mesh(personTorso(), jacket, 0, 0.9, 0, 1, 1, 0.68); g.add(torso);
+  g.add(mesh(G.box, shirt, 0, 1.2, 0.125, 0.1, 0.38, 0.02));
+  g.add(mesh(G.box, dark, 0, 1.2, 0.137, 0.008, 0.38, 0.004));
+  g.add(mesh(G.cyl, jacket, 0, 1.42, 0, 0.085, 0.05, 0.075));
+  for (const y of [1.08, 1.2]) g.add(mesh(G.cyl, stripe, 0, y, 0, 0.158 + (y - 1.08)*0.15, 0.025, 0.11 + (y - 1.08)*0.1));
   if (!o.plain){
-    g.add(mesh(G.cyl, dark, 0, 1.26, -0.25, 0.15, 0.5, 0.15));
-    g.add(mesh(G.cyl, glowG, 0.11, 1.26, -0.3, 0.05, 0.42, 0.05));
+    const pack = new THREE.Group(); pack.position.set(0, 1.18, -0.15); g.add(pack);
+    pack.add(mesh(caps(0.09, 0.2), dark, 0, 0, -0.02, 1.2, 1, 0.75));
+    pack.add(mesh(G.cyl, glowG, 0.07, 0.0, -0.08, 0.022, 0.26, 0.022));
+    for (const s of [-1, 1]){ g.add(mesh(G.box, dark, s*0.1, 1.24, 0.118, 0.035, 0.3, 0.012).rotateX(-.12)); g.add(mesh(G.box, dark, s*0.1, 1.42, 0.0, 0.035, 0.012, 0.2)); }
   }
+  // arms: shoulder -> upper arm -> elbow -> forearm -> hand with fingers
   for (const s of [-1, 1]){
-    const sh = new THREE.Group(); sh.position.set(s*0.31, 1.46, 0);
-    sh.add(mesh(caps(0.075, 0.38), jacket, 0, -0.24, 0));
-    sh.add(mesh(G.sph, skin, 0, -0.5, 0, 0.08, 0.08, 0.08));
-    g.add(sh); arms.push(sh);
+    const sh = new THREE.Group(); sh.position.set(s*0.2, 1.33, 0);
+    sh.add(mesh(G.sph, jacket, 0, 0, 0, 0.07, 0.07, 0.07));
+    sh.add(mesh(caps(0.052, 0.2), jacket, 0, -0.13, 0));
+    const el = new THREE.Group(); el.position.y = -0.26; sh.add(el);
+    el.add(mesh(caps(0.045, 0.18), jacket, 0, -0.1, 0));
+    el.add(mesh(G.cyl, stripe, 0, -0.2, 0, 0.05, 0.02, 0.05));
+    el.add(mesh(caps(0.032, 0.05), skin, 0, -0.24, 0));
+    const hand = new THREE.Group(); hand.position.y = -0.29; el.add(hand);
+    hand.add(mesh(G.box, skin, 0, -0.03, 0, 0.022, 0.07, 0.06));
+    for (let f = 0; f < 4; f++) hand.add(mesh(caps(0.009, 0.04), skin, s*0.004, -0.085, -0.022 + f*0.015, 1, 1, 1).rotateX(.15));
+    hand.add(mesh(caps(0.01, 0.035), skin, s*-0.012, -0.03, 0.035, 1, 1, 1).rotateX(-.8));
+    g.add(sh); arms.push(sh); elbows.push(el);
   }
-  const head = new THREE.Group(); head.position.y = 1.72; g.add(head);
-  head.add(mesh(G.sph, skin, 0, 0, 0, 0.18, 0.2, 0.18));
-  head.add(mesh(G.sph, hair, 0, 0.06, -0.02, 0.19, 0.15, 0.2));
-  if (o.longHair) head.add(mesh(G.box, hair, 0, -0.1, -0.13, 0.3, 0.32, 0.08));
-  const white = std(0xf6f4ee, .3), lip = std(0x9a4a4a, .6);
+  // neck + head
+  g.add(mesh(caps(0.045, 0.07), skin, 0, 1.44, 0.005));
+  const head = new THREE.Group(); head.position.y = 1.58; g.add(head);
+  head.add(mesh(G.sph, skin, 0, 0, 0, 0.098, 0.118, 0.108));
+  head.add(mesh(G.sph, skin, 0, -0.055, 0.03, 0.078, 0.07, 0.08));
+  head.add(mesh(G.sph, skin, 0, -0.088, 0.062, 0.032, 0.028, 0.028));
   for (const s of [-1, 1]){
-    head.add(mesh(G.sph, white, s*0.065, 0.01, 0.152, 0.042, 0.036, 0.022));
-    head.add(mesh(G.sph, basic(0x3a2416), s*0.065, 0.01, 0.168, 0.024, 0.026, 0.01));
-    head.add(mesh(G.sph, basic(0x050505), s*0.065, 0.01, 0.174, 0.012, 0.013, 0.006));
-    head.add(mesh(G.box, hair, s*0.068, 0.068, 0.165, 0.065, 0.014, 0.015).rotateZ(s*-0.12));
-    head.add(mesh(G.sph, skin, s*0.18, 0.0, 0.0, 0.035, 0.055, 0.03));
+    head.add(mesh(G.sph, skin, s*0.05, -0.02, 0.078, 0.03, 0.022, 0.02));
+    head.add(mesh(G.sph, white, s*0.036, 0.008, 0.088, 0.019, 0.015, 0.012));
+    head.add(mesh(G.sph, iris, s*0.036, 0.008, 0.097, 0.011, 0.011, 0.005));
+    head.add(mesh(G.sph, basic(0x050505), s*0.036, 0.008, 0.101, 0.0055, 0.0055, 0.003));
+    head.add(mesh(G.sph, basic(0xffffff), s*0.032 + 0.004, 0.012, 0.103, 0.0022, 0.0022, 0.001));
+    head.add(mesh(G.sph, skin, s*0.036, 0.02, 0.09, 0.022, 0.011, 0.016).rotateX(-.25));
+    head.add(mesh(G.box, hair, s*0.038, 0.036, 0.094, 0.034, 0.006, 0.008).rotateZ(s*-0.12));
+    head.add(mesh(G.sph, skin, s*0.098, 0.0, -0.005, 0.014, 0.03, 0.02));
   }
-  head.add(mesh(G.sph, skin, 0, -0.035, 0.18, 0.028, 0.035, 0.03));
-  head.add(mesh(G.box, lip, 0, -0.095, 0.16, 0.07, 0.014, 0.012));
+  head.add(mesh(G.cone, skin, 0, -0.012, 0.11, 0.014, 0.04, 0.016).rotateX(.35));
+  head.add(mesh(G.sph, skin, 0, -0.03, 0.108, 0.016, 0.01, 0.012));
+  head.add(mesh(G.sph, lip, 0, -0.055, 0.1, 0.024, 0.006, 0.008));
+  head.add(mesh(G.sph, lip, 0, -0.063, 0.098, 0.02, 0.007, 0.008));
+  // hair styles
+  const hs = o.hairStyle || 'short';
+  head.add(mesh(G.sph, hair, 0, 0.032, -0.012, 0.104, 0.1, 0.11));
+  if (hs === 'pony'){
+    head.add(mesh(G.sph, hair, 0, 0.065, 0.055, 0.09, 0.04, 0.06).rotateX(.3));
+    for (const s of [-1, 1]) head.add(mesh(G.sph, hair, s*0.088, -0.01, 0.0, 0.025, 0.08, 0.06));
+    head.add(mesh(G.sph, std(0xff5fa2, .5), 0, 0.03, -0.11, 0.025, 0.025, 0.025));
+    for (let i = 0; i < 4; i++) head.add(mesh(G.sph, hair, 0, -0.01 - i*0.055, -0.13 - i*0.012, 0.04 - i*0.004, 0.045, 0.04 - i*0.004));
+  } else if (hs === 'curly'){
+    for (let i = 0; i < 26; i++){ const a = rand(0, 6.28), e = rand(.05, 1.25); head.add(mesh(G.sphLo, hair, Math.cos(a)*Math.cos(e)*0.1, 0.02 + Math.sin(e)*0.1, Math.sin(a)*Math.cos(e)*0.1 - 0.01, 0.03, 0.03, 0.03)); }
+  } else {
+    head.add(mesh(G.sph, hair, 0.02, 0.085, 0.05, 0.085, 0.035, 0.06).rotateZ(-.25));
+    for (const s of [-1, 1]) head.add(mesh(G.sph, hair, s*0.085, 0.02, -0.01, 0.025, 0.06, 0.07));
+  }
   if (!o.plain){
-    head.add(mesh(G.box, dark, 0, 0.12, 0.14, 0.32, 0.07, 0.07));
-    head.add(mesh(G.cyl, glowG, -0.07, 0.12, 0.18, 0.04, 0.02, 0.04).rotateX(Math.PI/2));
-    head.add(mesh(G.cyl, glowG, 0.07, 0.12, 0.18, 0.04, 0.02, 0.04).rotateX(Math.PI/2));
+    // night-vision goggles pushed up on the forehead
+    head.add(mesh(G.cyl, dark, 0, 0.06, 0, 0.108, 0.018, 0.114));
+    head.add(mesh(G.box, dark, 0, 0.085, 0.1, 0.11, 0.035, 0.035));
+    for (const s of [-1, 1]) head.add(mesh(G.cyl, glowG, s*0.03, 0.085, 0.12, 0.016, 0.01, 0.016).rotateX(Math.PI/2));
   }
   let gun = null;
   if (o.gunColor){
-    gun = new THREE.Group(); gun.position.set(0.1, 1.28, 0.36);
-    gun.add(mesh(G.box, dark, 0, 0, 0, 0.08, 0.11, 0.48));
-    gun.add(mesh(G.box, basic(o.gunColor), 0, 0.06, 0, 0.085, 0.02, 0.4));
-    gun.add(mesh(G.sph, basic(o.gunColor), 0, 0, 0.26, 0.04, 0.04, 0.02));
+    gun = new THREE.Group(); gun.position.set(0.03, 1.13, 0.42);
+    gun.add(mesh(G.box, dark, 0, 0, 0, 0.06, 0.09, 0.42));
+    gun.add(mesh(G.box, std(o.gunColor, .3, .3, { emissive:o.gunColor, emissiveIntensity:.3 }), 0, 0.05, 0, 0.065, 0.015, 0.34));
+    gun.add(mesh(G.box, dark, 0, -0.07, -0.08, 0.04, 0.09, 0.05));
+    gun.add(mesh(G.sph, basic(o.gunColor), 0, 0, 0.22, 0.03, 0.03, 0.015));
     g.add(gun);
-    arms[0].rotation.x = -1.25; arms[1].rotation.x = -1.35; arms[0].rotation.z = 0.45; arms[1].rotation.z = -0.3;
+    arms[0].rotation.x = -1.15; arms[1].rotation.x = -1.3; arms[0].rotation.z = 0.35; arms[1].rotation.z = -0.25;
+    elbows[0].rotation.x = -0.35; elbows[1].rotation.x = -0.15; elbows[0].rotation.z = 0.5; elbows[1].rotation.z = -0.2;
   }
   g.traverse(m => { if (m.isMesh){ m.castShadow = shadowsOn(); } });
-  g.add(contactShadow(0.32));
-  return { g, legs, arms, head, gun };
+  g.add(contactShadow(0.3));
+  return { g, legs, arms, head, gun, knees, elbows };
 }
+// lumpy, slimy skin: bump map with bubbles and wrinkles, plus a colour map with darker veins and lighter spots
+const GOO_BUMP = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 160; i++){ const x = rand(0, w), y = rand(0, h), r = rand(2, 14), gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,255,255,${rand(.25, .6)})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r*2, r*2); }
+  g.strokeStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 40; i++){ g.lineWidth = rand(1, 3); g.beginPath(); let x = rand(0, w), y = rand(0, h); g.moveTo(x, y); for (let k = 0; k < 5; k++){ x += rand(-25, 25); y += rand(-25, 25); g.lineTo(x, y); } g.stroke(); }
+}, 2, 2, false);
+const GOO_COL = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(60,40,70,.35)'; for (let i = 0; i < 50; i++){ g.lineWidth = rand(.5, 2); g.beginPath(); let x = rand(0, w), y = rand(0, h); g.moveTo(x, y); for (let k = 0; k < 6; k++){ x += rand(-20, 20); y += rand(-20, 20); g.lineTo(x, y); } g.stroke(); }
+  for (let i = 0; i < 90; i++){ g.fillStyle = `rgba(255,255,255,${rand(.1, .35)})`; g.beginPath(); g.arc(rand(0, w), rand(0, h), rand(1, 5), 0, 7); g.fill(); }
+  speckle(g, w, h, 3000, ['#000', '#fff'], 1, 2, .15); }, 2, 2);
+const ZOMBIE_COL = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#e4ecd8'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 40; i++){ g.fillStyle = pick(['rgba(90,120,60,.35)', 'rgba(120,90,140,.25)', 'rgba(60,80,40,.3)']); g.beginPath(); g.ellipse(rand(0, w), rand(0, h), rand(6, 22), rand(4, 14), rand(0, 3), 0, 7); g.fill(); }
+  speckle(g, w, h, 4000, ['#5a6a40', '#fff', '#3a4a2a'], 1, 2, .3); }, 1, 1);
+const SCRATCH_TEX = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#9a9a9a'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 120; i++){ g.strokeStyle = `rgba(${pick(['255,255,255', '30,30,30'])},${rand(.2, .5)})`; g.lineWidth = rand(.5, 1.5); g.beginPath(); const x = rand(0, w), y = rand(0, h); g.moveTo(x, y); g.lineTo(x + rand(-30, 30), y + rand(-8, 8)); g.stroke(); }
+  for (let i = 0; i < 20; i++){ g.fillStyle = 'rgba(90,60,30,.25)'; g.beginPath(); g.arc(rand(0, w), rand(0, h), rand(4, 16), 0, 7); g.fill(); } }, 1, 1);
+const eyeWhite = new THREE.MeshPhysicalMaterial({ color:0xf4f0dc, roughness:.15, clearcoat:1, clearcoatRoughness:.02, emissive:0x30302a });
 function eyes(parent, k, x, y, z, r, mat){
   for (const s of [-1, 1]){
-    parent.add(mesh(G.sphLo, mat, s*x, y, z, r, r*1.15, r*0.7));
-    if (k !== 'ghost') parent.add(mesh(G.sphLo, basic(0x050505), s*x, y, z + r*0.55, r*0.42, r*0.55, r*0.3));
+    if (k === 'ghost'){ parent.add(mesh(G.sphLo, mat, s*x, y, z, r, r*1.15, r*0.7)); continue; }
+    // wet eyeball, glowing iris, slit pupil, shine and a lumpy eyelid
+    parent.add(mesh(G.sph, eyeWhite, s*x, y, z, r, r*1.1, r*0.8));
+    parent.add(mesh(G.sph, mat, s*x, y, z + r*0.55, r*0.6, r*0.66, r*0.32));
+    parent.add(mesh(G.sphLo, basic(0x050505), s*x, y, z + r*0.75, r*0.16, r*0.5, r*0.16));
+    parent.add(mesh(G.sphLo, basic(0xffffff), s*x + r*0.25, y + r*0.3, z + r*0.82, r*0.13, r*0.13, r*0.06));
+    if (k !== 'bat') parent.add(mesh(G.sph, parent.userData.lidMat || eyeWhite, s*x, y + r*0.55, z + r*0.1, r*1.1, r*0.5, r*0.9).rotateX(-.35));
   }
 }
 function makeMonster(kind){
@@ -974,7 +1057,11 @@ function makeMonster(kind){
   const wet = ['blob', 'runner', 'spitter', 'brute', 'queen', 'king'].includes(kind);
   const mat = new (wet ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({ color:k.col, roughness:fly ? .5 : .12, metalness:.05, emissive:k.emi, emissiveIntensity:1,
     transparent:kind === 'ghost', opacity:kind === 'ghost' ? .62 : 1, depthWrite:kind !== 'ghost' });
-  if (wet){ mat.clearcoat = 1; mat.clearcoatRoughness = .06; mat.sheen = .3; mat.sheenColor = new THREE.Color(k.eye); }
+  if (wet){ mat.clearcoat = 1; mat.clearcoatRoughness = .06; mat.sheen = .12; mat.sheenColor = new THREE.Color(k.eye); mat.map = GOO_COL; mat.bumpMap = GOO_BUMP; mat.bumpScale = kind === 'queen' || kind === 'king' ? 3 : 1.6; mat.roughness = .25; }
+  if (kind === 'zombie'){ mat.map = ZOMBIE_COL; mat.bumpMap = GOO_BUMP; mat.bumpScale = .8; }
+  if (kind === 'knight'){ mat.map = SCRATCH_TEX; mat.roughnessMap = SCRATCH_TEX; mat.bumpMap = SCRATCH_TEX; mat.bumpScale = .5; }
+  if (kind === 'bat'){ mat.bumpMap = GOO_BUMP; mat.bumpScale = .6; mat.roughness = .7; }
+  body.userData.lidMat = mat;
   parts.shadow = contactShadow(k.r*(kind === 'bat' ? .6 : 1)); g.add(parts.shadow);
   if (kind === 'zombie' || kind === 'knight') mat.roughness = kind === 'knight' ? .35 : .75;
   if (kind === 'knight') mat.metalness = .75;
@@ -1085,6 +1172,11 @@ function makeMonster(kind){
     for (let t = 0; t < 4; t++){ const a = t/4*6.28 + .78, seg = [];
       for (let i = 0; i < 6; i++){ const s = mesh(G.sph, mat, 0, 0, 0, .5 - i*.06, .5 - i*.06, .5 - i*.06); body.add(s); seg.push(s); }
       parts.tent.push({ a, seg }); }
+  }
+  if (wet && parts.main){ // slow goo drips hanging from the body
+    const pm = parts.main, sx = pm.scale.x, sy = pm.scale.y, sz = pm.scale.z; parts.drips = [];
+    for (let i = 0; i < (kind === 'queen' || kind === 'king' ? 9 : 5); i++){ const a = i/5*6.28 + rand(-.4, .4), d = mesh(caps(1, 1.6), mat, pm.position.x + Math.cos(a)*sx*.72, pm.position.y - sy*.5, pm.position.z + Math.sin(a)*sz*.72, sx*.07, sx*.07, sx*.07);
+      body.add(d); parts.drips.push({ d, base:sx*.07, ph:rand(0, 6.28) }); }
   }
   g.traverse(m => { if (m.isMesh) m.castShadow = shadowsOn() && kind !== 'ghost'; });
   return { g, body, mat, parts };
@@ -1455,8 +1547,8 @@ function addExit(x, z){
 // =====================================================================
 function spawnTeam(){
   mates = MATES.map((d, i) => {
-    const model = makePerson({ color:d.color, skin:d.skin, hair:d.hair, gunColor:WEAPONS[d.gun].color, longHair:d.name === 'Maya' });
-    const tag = nameTag(d.name, d.css); tag.position.y = 2.15; model.g.add(tag);
+    const model = makePerson({ color:d.color, skin:d.skin, hair:d.hair, gunColor:WEAPONS[d.gun].color, hairStyle:d.style, eyes:d.eyes, pants:d.pants, shoe:d.shoe });
+    const tag = nameTag(d.name, d.css); tag.position.y = 1.98; model.g.add(tag);
     const cocoon = mesh(G.sph, std(0x2a8a1a, .08, 0, { transparent:true, opacity:.75, emissive:0x1a5a08 }), 0, .9, 0, .75, 1.1, .75); cocoon.visible = false; model.g.add(cocoon);
     scene.add(model.g);
     const max = 70 + save.gear.team*20;
@@ -1561,7 +1653,7 @@ function updateMates(dt){
         else m.healT = 1.5; } }
     // animate
     const g = m.model.g; g.position.set(m.x, 0, m.z); g.rotation.y = m.face;
-    const sw = ml > .05 ? Math.sin(m.walk)*.7 : 0; m.model.legs[0].rotation.x = sw; m.model.legs[1].rotation.x = -sw;
+    const sw = ml > .05 ? Math.sin(m.walk)*.7 : 0; m.model.legs[0].rotation.x = sw; m.model.legs[1].rotation.x = -sw; m.model.knees[0].rotation.x = ml > .05 ? Math.max(0, -Math.cos(m.walk))*.9 : 0; m.model.knees[1].rotation.x = ml > .05 ? Math.max(0, Math.cos(m.walk))*.9 : 0;
     g.position.y = ml > .05 ? Math.abs(Math.sin(m.walk))*.05 : 0;
     if (reviving && dg <= stopR){ m.model.arms[0].rotation.x = -.6 + Math.sin(levelT*12)*.3; m.model.arms[1].rotation.x = -.6 - Math.sin(levelT*12)*.3; }
     else { m.model.arms[0].rotation.x = -1.25; m.model.arms[1].rotation.x = -1.35; }
@@ -1718,6 +1810,7 @@ function animMonster(m, dt, moving){
   m.g.position.set(m.x, m.y, m.z); m.g.rotation.y = m.face;
   if (p.shadow){ p.shadow.position.y = .03 - m.y; const f = 1/Math.max(.4, 1 + m.y*.35); p.shadow.material.opacity = 1; p.shadow.scale.set(m.k.r*2.4*f, m.k.r*2.4*f, 1); }
   const wob = Math.sin(m.walk*1.2);
+  if (p.drips) for (const dr of p.drips){ const k2 = 1 + Math.sin(levelT*2.2 + dr.ph)*.35; dr.d.scale.set(dr.base/Math.sqrt(k2), dr.base*k2, dr.base/Math.sqrt(k2)); }
   if (m.kind === 'blob' || m.kind === 'brute' || m.kind === 'spitter'){
     const sq = 1 + wob*.07 + (m.wind > 0 ? .12 : 0); b.scale.set(1/Math.sqrt(sq), sq, 1/Math.sqrt(sq)); b.rotation.x = m.wind > 0 ? -.2 : .08;
     if (m.kind === 'brute'){ const up = m.wind > 0 ? -2.2*(1 - m.wind/.8) : wob*.3; p.arms[0].rotation.x = up; p.arms[1].rotation.x = m.wind > 0 ? up : -wob*.3; }
@@ -1842,6 +1935,21 @@ function resetAmmo(){
   wst = {};
   for (const id of WORDER){ const s = wStat(id); wst[id] = { ammo:s.mag, reserve:s.reserve, heat:0, over:false }; }
 }
+const cylZ = new THREE.CylinderGeometry(1, 1, 1, 16).rotateX(Math.PI/2);
+const vmMat = { sleeve:std(0x2f4a72, .75, 0, { map:FABRIC_TEX }), stripe:std(0xd9ff66, .3, 0, { emissive:0x6a8a20, emissiveIntensity:.6 }), glove:std(0x23262c, .55, 0, { map:FABRIC_TEX }),
+  skin:new THREE.MeshPhysicalMaterial({ color:0xd09a78, roughness:.5, map:SKIN_TEX, sheen:.4, sheenColor:new THREE.Color(0xffd0c0) }), cuff:std(0x2a2e3a, .7) };
+// your own arm in first person: jacket sleeve, cuff, fingerless glove and real fingers wrapped around the grip
+function vmArm(g, hand, elbow, support){
+  const mid = hand.clone().lerp(elbow, .5), len = hand.distanceTo(elbow);
+  const sl = new THREE.Mesh(cylZ, vmMat.sleeve); sl.position.copy(mid); sl.scale.set(.058, .058, len); sl.lookAt(elbow); g.add(sl);
+  const st = new THREE.Mesh(cylZ, vmMat.stripe); st.position.copy(hand.clone().lerp(elbow, .22)); st.scale.set(.061, .061, .03); st.lookAt(elbow); g.add(st);
+  const cf = new THREE.Mesh(cylZ, vmMat.cuff); cf.position.copy(hand.clone().lerp(elbow, .08)); cf.scale.set(.06, .06, .05); cf.lookAt(elbow); g.add(cf);
+  const h = new THREE.Group(); h.position.copy(hand); g.add(h);
+  h.add(mesh(G.sph, vmMat.glove, 0, 0, 0, .05, .065, .055));
+  for (let f = 0; f < 4; f++){ const fz = support ? -.035 + f*.022 : -.04 + f*.022, fx = support ? .03 : -.035;
+    const fg = mesh(caps(.011, .03), vmMat.skin, fx, support ? .035 : .02, fz, 1, 1, 1); fg.rotation.z = support ? -1.2 : 1.3; h.add(fg); }
+  const th = mesh(caps(.012, .035), vmMat.skin, support ? -.02 : .035, .04, -.02, 1, 1, 1); th.rotation.x = -.9; h.add(th);
+}
 function buildGun(id){
   const w = WEAPONS[id], g = new THREE.Group(), body = std(({ blaster:0x2f6fd0, shotgun:0x7a34b0, rifle:0x1f8a8a, vacuum:0x2f8a3a, lantern:0xa07a30, beam:0xdcdce8 })[id], .35, .45), dark = std(0x15171c, .5, .5), glow = basic(w.color), glove = std(0x1d2a1d, .8);
   const B = (sx, sy, sz, x, y, z, m = body) => g.add(mesh(G.box, m, x, y, z, sx, sy, sz));
@@ -1854,8 +1962,8 @@ function buildGun(id){
   else if (id === 'vacuum'){ B(.12, .12, .42, 0, 0, -.16); const n = mesh(G.cone, dark, 0, .01, -.52, .1, .28, .1); n.rotation.x = -Math.PI/2; g.add(n); C(.06, .3, 0, .13, -.12, glow); B(.07, .15, .08, 0, -.11, .02, dark); tip = -.67; }
   else if (id === 'lantern'){ C(.075, .55, 0, 0, -.25, std(0x6a3a1a, .5, .4)); C(.08, .05, 0, 0, -.52, dark); g.add(mesh(G.sph, glow, 0, .1, -.12, .05, .05, .05)); B(.07, .15, .08, 0, -.1, .0, dark); tip = -.56; }
   else if (id === 'beam'){ B(.1, .12, .5, 0, 0, -.2, std(0xe8e8f4, .25, .6)); for (let i = 0; i < 3; i++){ const r = mesh(G.ring, glow, 0, .01, -.38 - i*.08, .07, .07, .5); g.add(r); } C(.03, .25, 0, .01, -.6, dark); B(.07, .15, .08, 0, -.1, .02, dark); tip = -.74; }
-  g.add(mesh(G.sph, glove, .0, -.12, .06, .07, .07, .09));
-  g.add(mesh(G.sph, glove, -.03, -.06, -.3, .06, .06, .08));
+  vmArm(g, new V3(0, -.12, .06), new V3(.12, -.42, .6), false);
+  vmArm(g, new V3(-.03, -.07, -.3), new V3(-.32, -.42, .3), true);
   const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map:GLOW_TEX, color:w.color, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, depthTest:false })); fl.position.set(0, .01, tip - .05); fl.scale.set(.001, .001, 1); g.add(fl);
   g.scale.setScalar(.52);
   g.userData = { tip, fl };
