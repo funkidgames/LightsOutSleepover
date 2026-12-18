@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat &amp; Friends - FunKid Games</title>
+<link rel="icon" href="/favicon.png?v=monkey" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=monkey">
+<meta name="description" content="Make a FunKid Games player account, add friends with friend codes and chat with safe tap-to-say messages.">
+<style>
+  :root{--bg:#120f26;--ink:#f4f0ff;--muted:#aaa3d8;--accent:#ffd23f;--card:#1f1a3f;--green:#7be36b;--pink:#ff7ab6}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;color:var(--ink);font-family:"Trebuchet MS",Verdana,system-ui,sans-serif;
+    background:radial-gradient(1100px 650px at 20% -10%,#3a2a8a 0%,transparent 60%),radial-gradient(900px 600px at 100% 10%,#6a1a5a 0%,transparent 55%),var(--bg)}
+  a{color:var(--accent)}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;color:inherit}
+  .wrap{max-width:860px;margin:0 auto;padding:16px 14px 60px}
+  .topbar{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+  .home{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:900;font-size:20px}
+  .home img{width:44px;height:44px;border-radius:12px;object-fit:cover}
+  h1{font-size:clamp(30px,6vw,48px);margin:18px 0 4px;text-align:center;line-height:1.05;
+    background:linear-gradient(90deg,#ffd23f,#ff7ab6,#7be3ff,#7be36b);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{text-align:center;color:var(--muted);margin:0 0 18px}
+  .card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 14px 34px rgba(0,0,0,.45);margin-bottom:16px}
+  .btn{background:var(--accent);color:#2a1a00;font-weight:900;padding:11px 20px;box-shadow:0 3px 0 #a07800;font-size:17px}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a07800}
+  .btn.soft{background:rgba(255,255,255,.1);color:var(--ink);box-shadow:none;font-weight:bold}
+  .btn.red{background:#ff6b6b;color:#2a0000;box-shadow:0 3px 0 #9b2a2a}
+  .btn.green{background:var(--green);color:#0b2a05;box-shadow:0 3px 0 #3c8a30}
+  .btn.small{padding:7px 12px;font-size:14px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .center{text-align:center}
+  .safe{background:rgba(123,227,107,.1);border:2px solid #7be36b55;border-radius:14px;padding:10px 14px;color:#d8ffd2;font-size:14px;line-height:1.45}
+  .pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin:8px 0 14px}
+  .pickgrid button{font-size:30px;padding:6px;background:rgba(255,255,255,.07);border:3px solid transparent}
+  .pickgrid button.on{border-color:var(--accent);background:rgba(255,210,63,.18)}
+  .colors{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+  .colors button{width:38px;height:38px;border-radius:50%;border:3px solid transparent}
+  .colors button.on{border-color:#fff;transform:scale(1.12)}
+  select{font:inherit;font-weight:bold;font-size:17px;padding:9px 10px;border-radius:12px;border:0;background:#2c2560;color:var(--ink)}
+  .avatar{width:60px;height:60px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:36px;flex:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+  .avatar.sm{width:38px;height:38px;font-size:22px}
+  .uname{font-weight:900;font-size:22px}
+  .preview{display:flex;align-items:center;gap:14px;justify-content:center;margin:10px 0 16px}
+  .me{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .me .who{flex:1;min-width:180px}
+  .code{font-family:"Courier New",monospace;font-weight:900;font-size:24px;letter-spacing:3px;background:#0e0b22;color:var(--accent);padding:6px 12px;border-radius:10px;display:inline-block}
+  .status{font-size:13px;color:var(--muted);margin-top:4px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#777;vertical-align:middle;margin-right:5px}
+  .dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+  .tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .tabs button{flex:1;min-width:120px;padding:12px;font-weight:900;font-size:17px;background:rgba(255,255,255,.08)}
+  .tabs button.on{background:var(--accent);color:#2a1a00}
+  .badge{display:inline-block;min-width:22px;padding:1px 7px;border-radius:999px;background:var(--pink);color:#fff;font-size:13px;margin-left:4px}
+  .msgs{height:min(46vh,420px);overflow-y:auto;background:#140f30;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .msg{display:flex;gap:8px;align-items:flex-start;max-width:88%}
+  .msg .bub{background:#2c2560;padding:8px 12px;border-radius:14px;line-height:1.35}
+  .msg .nm{font-size:12px;font-weight:bold;color:var(--muted);margin-bottom:2px;display:flex;gap:6px;align-items:center}
+  .msg .nm button{font-size:11px;padding:1px 6px;background:rgba(255,255,255,.1);border-radius:8px}
+  .msg.mine{align-self:flex-end;flex-direction:row-reverse}
+  .msg.mine .bub{background:#4a3aa0}
+  .msg .big{font-size:34px;line-height:1}
+  .msg .tick{font-size:11px;color:var(--muted)}
+  .sys{align-self:center;font-size:13px;color:var(--muted);text-align:center}
+  .pad{margin-top:10px}
+  .padtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .padtabs button{padding:6px 12px;background:rgba(255,255,255,.08);font-weight:bold;font-size:14px}
+  .padtabs button.on{background:#7be3ff;color:#002a33}
+  .phr{display:flex;flex-wrap:wrap;gap:6px}
+  .phr button{background:#2c2560;padding:8px 12px;font-size:15px;font-weight:bold}
+  .phr button:hover{background:#3d3480}
+  .phr.emo button{font-size:28px;padding:4px 10px}
+  .phr button:disabled{opacity:.4;cursor:default}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .person{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border-radius:14px;padding:8px 10px}
+  .person .pn{flex:1;font-weight:bold}
+  .person .pn small{display:block;color:var(--muted);font-weight:normal}
+  .person.click{cursor:pointer}.person.click:hover{background:rgba(255,210,63,.12)}
+  input.codein{font:inherit;font-family:"Courier New",monospace;font-weight:900;font-size:22px;letter-spacing:3px;text-transform:uppercase;width:10ch;padding:8px 10px;border-radius:12px;border:0;background:#0e0b22;color:var(--accent);text-align:center}
+  .note{color:var(--muted);font-size:14px;margin:6px 0}
+  .hid{display:none!important}
+  h2{margin:0 0 10px;font-size:22px}
+  h3{margin:14px 0 8px;font-size:17px;color:var(--accent)}
+  textarea{width:100%;font:13px "Courier New",monospace;border-radius:12px;border:0;background:#0e0b22;color:var(--ink);padding:10px;min-height:70px}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2c2560;color:var(--ink);padding:10px 18px;border-radius:999px;font-weight:bold;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:50;opacity:0;transition:opacity .25s;pointer-events:none}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="home" href="/"><img src="/logo.png?v=monkey" alt="">FunKid Games</a>
+    <span id="netState" class="status"></span>
+  </div>
+  <h1>💬 Chat &amp; Friends</h1>
+  <p class="sub">Make your player account, add your friends and chat!</p>
+
+  <!-- Make an account -->
+  <section id="makeScr" class="hid">
+    <div class="card">
+      <h2 id="makeTitle">Make your player account</h2>
+      <div class="safe">🛡️ <b>Safe and private:</b> no email, no real name and no password. You build your username from fun words, and you chat by tapping ready-made messages, so nobody can type mean or private things. Never share your real name, address or school.</div>
+      <h3>1. Pick your buddy</h3>
+      <div id="avGrid" class="pickgrid"></div>
+      <h3>2. Pick your color</h3>
+      <div id="colGrid" class="colors"></div>
+      <h3>3. Build your username</h3>
+      <div class="row">
+        <select id="selA" aria-label="First word"></select>
+        <select id="selB" aria-label="Second word"></select>
+        <select id="selN" aria-label="Number"></select>
+        <button class="btn soft" id="shuffleBtn">🎲 Shuffle</button>
+      </div>
+      <div class="preview"><span id="pvAv" class="avatar"></span><span id="pvName" class="uname"></span></div>
+      <div class="row" style="justify-content:center">
+        <button class="btn" id="makeBtn">Make my account! ✨</button>
+        <button class="btn soft hid" id="cancelEditBtn">Cancel</button>
+      </div>
+      <p class="note center" id="restoreLink">Already have an account on another device? <a href="#" id="showRestore">Use a move code</a></p>
+      <div id="restoreBox" class="hid">
+        <textarea id="restoreIn" placeholder="Paste your move code here"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn small" id="restoreBtn">Bring my account here</button><span id="restoreMsg" class="note"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main -->
+  <section id="mainScr" class="hid">
+    <div class="card me">
+      <span id="meAv" class="avatar"></span>
+      <div class="who">
+        <div id="meName" class="uname"></div>
+        <div class="status">My friend code: <span id="meCode" class="code"></span> <button class="btn soft small" id="copyCode">Copy</button></div>
+        <div class="status">Give your code only to friends you know in real life.</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button data-tab="pub" class="on">🌍 Public Chat</button>
+      <button data-tab="fr">👫 Friends <span id="frBadge" class="badge hid">0</span></button>
+      <button data-tab="acc">⚙️ My Account</button>
+    </div>
+
+    <!-- public chat -->
+    <div id="tab-pub" class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">🌍 Fun Town Square</h2><span class="status"><span id="pubDot" class="dot"></span><span id="pubCount">Connecting...</span></span></div>
+      <p class="note">Everyone on FunKid Games can see these messages. Only ready-made messages, so it stays friendly.</p>
+      <div id="pubMsgs" class="msgs"></div>
+      <div class="pad" id="pubPad"></div>
+    </div>
+
+    <!-- friends -->
+    <div id="tab-fr" class="card hid">
+      <div id="frList">
+        <h2>Add a friend</h2>
+        <div class="row">
+          <input id="addCode" class="codein" maxlength="7" placeholder="ABC-123" autocomplete="off" spellcheck="false" aria-label="Friend code">
+          <button class="btn" id="addBtn">Send friend request</button>
+        </div>
+        <p class="note" id="addMsg">Ask your friend for their friend code and type it here. They need to say yes before you can chat.</p>
+        <div id="reqBox" class="hid"><h3>📨 Friend requests</h3><div id="reqList" class="list"></div></div>
+        <div id="outBox" class="hid"><h3>⏳ Waiting for them to say yes</h3><div id="outList" class="list"></div></div>
+        <h3>👫 My friends</h3>
+        <div id="friendList" class="list"></div>
+      </div>
+      <div id="dm" class="hid">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <button class="btn soft small" id="dmBack">⬅ Friends</button>
+          <div class="row"><span id="dmAv" class="avatar sm"></span><div><b id="dmName"></b><div class="status" id="dmOn"></div></div></div>
+          <span></span>
+        </div>
+        <p class="note">🔒 Private chat: only you and your friend can see this. If your friend is away, your message waits and gets sent when you are both here.</p>
+        <div id="dmMsgs" class="msgs"></div>
+        <div class="pad" id="dmPad"></div>
+      </div>
+    </div>
+
+    <!-- account -->
+    <div id="tab-acc" class="card hid">
+      <h2>My account</h2>
+      <div class="row"><button class="btn" id="editBtn">✏️ Change buddy, color or username</button></div>
+      <h3>🔄 Move to another device</h3>
+      <p class="note">Your account is saved in this browser. To use it on another computer or tablet, copy this move code and paste it there. Keep it secret, like a key!</p>
+      <div class="row"><button class="btn soft small" id="moveBtn">Show my move code</button></div>
+      <textarea id="moveOut" class="hid" readonly></textarea>
+      <h3>🙈 Hidden players</h3>
+      <p class="note">Players you hid in the public chat. You will not see their messages.</p>
+      <div id="mutedList" class="list"></div>
+      <h3>🗑️ Delete account</h3>
+      <p class="note">Removes your account, friends and messages from this device.</p>
+      <button class="btn red small" id="delBtn">Delete my account</button>
+    </div>
+  </section>
+</div>
+<div id="toast" class="toast"></div>
+
+<script src="peerjs.min.js"></script>
+<script>
+'use strict';
+/* FunKid Games accounts, friends and chat.
+   Kid-safe by design:
+   - No email, real name or password. Usernames are built from fixed word lists
+     (stored as numbers, so no typed text can ever be shown to anyone).
+   - Every chat message is a ready-made phrase or emoji (sent as a number).
+   - Private chat only with friends who said yes to a friend code request.
+   - The account lives in this browser (localStorage). Nothing is stored on a server.
+   - Players connect directly with PeerJS (same as Who Farted? online rooms).
+   - Public "Town Square": whoever is on the page first hosts it and passes along messages. */
+
+const ADJ=['Happy','Speedy','Super','Mighty','Sparkly','Bouncy','Brave','Clever','Cosmic','Fuzzy','Giggly','Jolly','Lucky','Ninja','Rocket','Silly','Sneaky','Sunny','Turbo','Zippy','Epic','Frosty','Golden','Hyper','Laser','Magic','Pixel','Rainbow','Shiny','Thunder','Wacky','Wild','Chill','Comet','Dizzy','Electric','Fluffy','Groovy','Neon','Stormy'];
+const NOUN=['Panda','Tiger','Dragon','Penguin','Fox','Otter','Koala','Dolphin','Falcon','Llama','Monkey','Owl','Puppy','Kitten','Bunny','Shark','Turtle','Unicorn','Yeti','Robot','Taco','Pickle','Rocket','Wizard','Ninja','Comet','Cactus','Donut','Waffle','Pancake','Narwhal','Hamster','Gecko','Moose','Badger','Sloth','Raccoon','Meteor','Gamer','Champ'];
+const AV=['🐵','🐼','🐯','🦊','🐸','🐧','🐨','🦁','🐶','🐱','🐰','🐻','🦄','🐲','🐙','🦖','🐢','🦉','🐬','🦈','🤖','👽','🦕','🐹'];
+const COL=['#ffd23f','#ff7ab6','#7be3ff','#7be36b','#b48cff','#ff9f43','#ff6b6b','#4dd0b5','#f4f0ff','#5c7cfa'];
+const PH=[ // [category, text]
+ ['Hi','Hi! 👋'],['Hi','Hello everyone!'],['Hi','Good morning! ☀️'],['Hi','Good night! 🌙'],['Hi','Bye! See you later!'],['Hi','I\'m back!'],['Hi','Brb (be right back)'],['Hi','How are you?'],['Hi','I\'m great!'],['Hi','I\'m okay.'],
+ ['Play','Want to play?'],['Play','Let\'s play Who Farted?!'],['Play','Let\'s play Jiggle Jiggle!'],['Play','Let\'s play Lights Out Sleepover 2!'],['Play','Let\'s play Empire Rumble!'],['Play','Let\'s play Slither Storm!'],['Play','I made a room!'],['Play','Join my game!'],['Play','One more round!'],['Play','I have to go soon.'],['Play','What is your favorite game?'],
+ ['Cheer','GG! Good game!'],['Cheer','You are awesome!'],['Cheer','Nice move!'],['Cheer','That was so funny! 😂'],['Cheer','Let\'s go!!!'],['Cheer','I won! 🏆'],['Cheer','You won! 🎉'],['Cheer','Close one!'],['Cheer','Thank you!'],['Cheer','You\'re welcome!'],['Cheer','Sorry!'],['Cheer','No problem!'],
+ ['Answer','Yes!'],['Answer','No.'],['Answer','Maybe.'],['Answer','Okay!'],['Answer','Cool!'],['Answer','Wait for me!'],['Answer','I don\'t know.'],['Answer','Me too!'],['Answer','Same!'],['Answer','Be nice, please.'],
+];
+const EMO=['😀','😂','😎','🥳','😮','😢','😡','🤔','😴','🤢','👍','👎','❤️','🔥','⭐','🎮','🏆','💩','👻','🍕','🎉','💯','🙌','👋'];
+const PHCATS=['Hi','Play','Cheer','Answer','Emoji'];
+const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const PREFIX='funkid-friend-';
+const PLAZA_ID='funkid-plaza-v1';
+const QS=new URLSearchParams(location.search);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- storage ----------
+const LS='fkAccount';
+let acct=null, friends={}, chats={}, outbox={}, muted={}, blocked={};
+function load(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&validProfile(o.me)&&validCode(o.code)){acct=o;friends=o.friends||{};chats=o.chats||{};outbox=o.outbox||{};muted=o.muted||{};blocked=o.blocked||{};}}catch(e){}}
+function save(){if(!acct)return;acct.friends=friends;acct.chats=chats;acct.outbox=outbox;acct.muted=muted;acct.blocked=blocked;try{localStorage.setItem(LS,JSON.stringify(acct));}catch(e){}}
+function int(v,max){v=Number(v);return Number.isInteger(v)&&v>=0&&v<max?v:-1;}
+function validProfile(p){return p&&int(p.a,ADJ.length)>=0&&int(p.b,NOUN.length)>=0&&int(p.n,100)>=0&&int(p.av,AV.length)>=0&&int(p.c,COL.length)>=0;}
+function cleanProfile(p){return validProfile(p)?{a:p.a,b:p.b,n:p.n,av:p.av,c:p.c}:null;}
+function validCode(c){return typeof c==='string'&&/^[A-HJ-NP-Z2-9]{6}$/.test(c);}
+function nameOf(p){return ADJ[p.a]+NOUN[p.b]+(p.n?p.n:'');}
+function fmtCode(c){return c.slice(0,3)+'-'+c.slice(3);}
+function codeFromPeer(id){if(typeof id!=='string'||!id.startsWith(PREFIX))return null;const c=id.slice(PREFIX.length).toUpperCase();return validCode(c)?c:null;}
+function avatarHTML(p,cls){return `<span class="avatar ${cls||''}" style="background:${COL[p.c]}">${AV[p.av]}</span>`;}
+function rnd(n){return Math.floor(Math.random()*n);}
+function newCode(){let c='';for(let i=0;i<6;i++)c+=CODE_ABC[rnd(CODE_ABC.length)];return c;}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200);}
+function msgText(m){if(m.k==='e')return EMO[m.i]||'';return (PH[m.i]||[])[1]||'';}
+function validMsg(m){return m&&(m.k==='p'?int(m.i,PH.length)>=0:m.k==='e'?int(m.i,EMO.length)>=0:false);}
+
+// ---------- make / edit account ----------
+let draft=null, editing=false;
+function buildMake(){
+  const sa=$('selA'),sb=$('selB'),sn=$('selN');
+  ADJ.forEach((w,i)=>sa.add(new Option(w,i)));NOUN.forEach((w,i)=>sb.add(new Option(w,i)));
+  sn.add(new Option('(no number)',0));for(let i=1;i<100;i++)sn.add(new Option(i,i));
+  [sa,sb,sn].forEach(s=>s.onchange=()=>{draft.a=+sa.value;draft.b=+sb.value;draft.n=+sn.value;drawMake();});
+  AV.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>{draft.av=i;drawMake();};$('avGrid').appendChild(b);});
+  COL.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label','color '+(i+1));b.onclick=()=>{draft.c=i;drawMake();};$('colGrid').appendChild(b);});
+  $('shuffleBtn').onclick=()=>{draft.a=rnd(ADJ.length);draft.b=rnd(NOUN.length);draft.n=rnd(100);drawMake();};
+  $('makeBtn').onclick=finishMake;
+  $('cancelEditBtn').onclick=()=>{editing=false;showMain();};
+  $('showRestore').onclick=e=>{e.preventDefault();$('restoreBox').classList.remove('hid');};
+  $('restoreBtn').onclick=restore;
+}
+function drawMake(){
+  $('selA').value=draft.a;$('selB').value=draft.b;$('selN').value=draft.n;
+  [...$('avGrid').children].forEach((b,i)=>b.classList.toggle('on',i===draft.av));
+  [...$('colGrid').children].forEach((b,i)=>b.classList.toggle('on',i===draft.c));
+  const pv=$('pvAv');pv.textContent=AV[draft.av];pv.style.background=COL[draft.c];$('pvName').textContent=nameOf(draft);
+}
+function showMake(edit){
+  editing=!!edit;
+  draft=edit?Object.assign({},acct.me):{a:rnd(ADJ.length),b:rnd(NOUN.length),n:rnd(100),av:rnd(AV.length),c:rnd(COL.length)};
+  $('makeTitle').textContent=edit?'Change my look and username':'Make your player account';
+  $('makeBtn').textContent=edit?'Save changes ✅':'Make my account! ✨';
+  $('cancelEditBtn').classList.toggle('hid',!edit);$('restoreLink').classList.toggle('hid',!!edit);
+  $('makeScr').classList.remove('hid');$('mainScr').classList.add('hid');drawMake();scrollTo(0,0);
+}
+function finishMake(){
+  if(editing){acct.me=Object.assign({},draft);save();editing=false;showMain();sayHiAll();toast('Saved!');return;}
+  acct={v:1,me:Object.assign({},draft),code:newCode(),made:Date.now()};friends={};chats={};outbox={};muted={};blocked={};save();
+  showMain();startNet();toast('Welcome, '+nameOf(acct.me)+'! 🎉');
+}
+function restore(){
+  const msg=$('restoreMsg');
+  try{const o=JSON.parse(decodeURIComponent(escape(atob($('restoreIn').value.trim()))));
+    if(!o||!validProfile(o.me)||!validCode(o.code))throw 0;
+    const fr={};for(const [c,f] of Object.entries(o.friends||{}))if(validCode(c)&&f&&validProfile(f.p)&&f.s==='friend')fr[c]={p:cleanProfile(f.p),s:'friend'};
+    acct={v:1,me:cleanProfile(o.me),code:o.code,made:Date.now()};friends=fr;chats={};outbox={};muted={};blocked={};save();
+    showMain();startNet();toast('Your account is here! 🎉');
+  }catch(e){msg.textContent='That move code does not look right. Copy it again.';}
+}
+
+// ---------- main UI ----------
+let tab='pub', dmCode=null;
+function showMain(){
+  $('makeScr').classList.add('hid');$('mainScr').classList.remove('hid');
+  const av=$('meAv');av.textContent=AV[acct.me.av];av.style.background=COL[acct.me.c];
+  $('meName').textContent=nameOf(acct.me);$('meCode').textContent=fmtCode(acct.code);
+  drawFriends();drawPub();drawMuted();
+}
+function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  ['pub','fr','acc'].forEach(x=>$('tab-'+x).classList.toggle('hid',x!==t));
+  if(t==='fr'&&dmCode)openDM(dmCode);if(t==='pub')scrollDown($('pubMsgs'));}
+function buildPad(el,send){
+  let cat='Hi';
+  const tabs=document.createElement('div');tabs.className='padtabs';
+  const box=document.createElement('div');
+  PHCATS.forEach(c=>{const b=document.createElement('button');b.textContent=c==='Hi'?'👋 Hi & Bye':c==='Play'?'🎮 Play':c==='Cheer'?'🎉 Cheer':c==='Answer'?'💬 Answers':'😀 Emoji';
+    b.onclick=()=>{cat=c;draw();};tabs.appendChild(b);});
+  function draw(){[...tabs.children].forEach((b,i)=>b.classList.toggle('on',PHCATS[i]===cat));box.innerHTML='';box.className='phr'+(cat==='Emoji'?' emo':'');
+    if(cat==='Emoji')EMO.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>send({k:'e',i});box.appendChild(b);});
+    else PH.forEach((p,i)=>{if(p[0]!==cat)return;const b=document.createElement('button');b.textContent=p[1];b.onclick=()=>send({k:'p',i});box.appendChild(b);});}
+  el.innerHTML='';el.appendChild(tabs);el.appendChild(box);draw();
+}
+function scrollDown(el){el.scrollTop=el.scrollHeight;}
+function msgHTML(m,mine,p,extra){
+  const big=m.k==='e';
+  return `<div class="msg${mine?' mine':''}">${avatarHTML(p,'sm')}<div><div class="nm">${esc(mine?'Me':nameOf(p))}${extra||''}</div><div class="bub${big?' big':''}">${esc(msgText(m))}</div></div></div>`;
+}
+let lastSend=0;
+function canSend(){const t=Date.now();if(t-lastSend<1500){toast('Slow down a little! 🐢');return false;}lastSend=t;return true;}
+
+// ---------- friends UI ----------
+function personRow(c,f,btns,click){
+  const on=conns[c]&&conns[c].open;
+  const unread=f.u?`<span class="badge">${f.u}</span>`:'';
+  const av=f.p?avatarHTML(f.p,'sm'):'<span class="avatar sm" style="background:#2c2560">🕑</span>';
+  const nm=f.p?esc(nameOf(f.p)):'Friend code '+fmtCode(c);
+  return `<div class="person${click?' click':''}" data-c="${c}">${av}<div class="pn">${f.s==='friend'?`<span class="dot${on?' on':''}"></span>`:''}${nm} ${unread}<small>${fmtCode(c)}</small></div>${btns||''}</div>`;
+}
+function drawFriends(){
+  if(!acct)return;
+  const req=[],out=[],fr=[];let unread=0;
+  for(const [c,f] of Object.entries(friends)){if(f.s==='in')req.push([c,f]);else if(f.s==='out')out.push([c,f]);else if(f.s==='friend'){fr.push([c,f]);unread+=f.u||0;}}
+  $('reqBox').classList.toggle('hid',!req.length);$('outBox').classList.toggle('hid',!out.length);
+  $('reqList').innerHTML=req.map(([c,f])=>personRow(c,f,`<button class="btn green small" data-act="yes">Yes, be friends</button><button class="btn soft small" data-act="no">No thanks</button>`)).join('');
+  $('outList').innerHTML=out.map(([c,f])=>personRow(c,f,`<button class="btn soft small" data-act="cancel">Cancel</button>`)).join('');
+  fr.sort((x,y)=>(y[1].t||0)-(x[1].t||0));
+  $('friendList').innerHTML=fr.length?fr.map(([c,f])=>personRow(c,f,`<button class="btn small">Chat 💬</button>`,true)).join(''):'<p class="note">No friends yet. Share your friend code with a friend, or type theirs above!</p>';
+  const nb=$('frBadge');const n=unread+req.length;nb.textContent=n;nb.classList.toggle('hid',!n);
+  if(dmCode&&!$('dm').classList.contains('hid'))drawDM();
+}
+function onListClick(e){
+  const row=e.target.closest('.person');if(!row)return;const c=row.dataset.c;const act=e.target.dataset.act;const f=friends[c];if(!f)return;
+  if(act==='yes'){f.s='friend';f.t=Date.now();save();send(c,{t:'acc',p:acct.me});drawFriends();toast('You are now friends with '+nameOf(f.p)+'! 🎉');return;}
+  if(act==='no'){send(c,{t:'no'});delete friends[c];save();drawFriends();return;}
+  if(act==='cancel'){send(c,{t:'no'});delete friends[c];save();drawFriends();return;}
+  if(f.s==='friend')openDM(c);
+}
+function addFriend(){
+  const raw=$('addCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');const msg=$('addMsg');
+  if(!validCode(raw)){msg.textContent='A friend code has 6 letters and numbers, like ABC-123.';return;}
+  if(raw===acct.code){msg.textContent='That is your own code! Ask your friend for theirs. 😄';return;}
+  const f=friends[raw];
+  if(f&&f.s==='friend'){msg.textContent='You are already friends!';return;}
+  delete blocked[raw];
+  if(f&&f.s==='in'){f.s='friend';f.t=Date.now();save();send(raw,{t:'acc',p:acct.me});drawFriends();toast('You are now friends! 🎉');$('addCode').value='';return;}
+  friends[raw]={p:null,s:'out',t:Date.now()};save();$('addCode').value='';
+  msg.textContent='Friend request sent to '+fmtCode(raw)+'! When they say yes, you can chat.';
+  connectTo(raw);drawFriends();
+}
+function openDM(c){
+  dmCode=c;const f=friends[c];if(!f||f.s!=='friend'){dmCode=null;return;}
+  $('frList').classList.add('hid');$('dm').classList.remove('hid');
+  f.u=0;save();drawDM();drawFriends();scrollDown($('dmMsgs'));
+}
+function closeDM(){dmCode=null;$('dm').classList.add('hid');$('frList').classList.remove('hid');drawFriends();}
+function drawDM(){
+  const c=dmCode,f=friends[c];if(!f)return closeDM();
+  const av=$('dmAv');av.textContent=AV[f.p.av];av.style.background=COL[f.p.c];$('dmName').textContent=nameOf(f.p);
+  const on=conns[c]&&conns[c].open;$('dmOn').innerHTML=`<span class="dot${on?' on':''}"></span>${on?'Here now':'Away'}`;
+  const list=chats[c]||[];const box=$('dmMsgs');const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+  box.innerHTML=list.length?list.map(m=>msgHTML(m,m.me,m.me?acct.me:f.p,m.me&&m.q?' <span class="tick">⏳ waiting</span>':'')).join(''):'<div class="sys">Say hi to your friend! Tap a message below.</div>';
+  if(atEnd)scrollDown(box);
+  if(f.u){f.u=0;save();drawFriends();}
+}
+function sendDM(m){
+  if(!dmCode||!canSend())return;const c=dmCode;const id=Date.now().toString(36)+rnd(1e6).toString(36);
+  const rec={k:m.k,i:m.i,me:1,ts:Date.now(),id,q:1};pushChat(c,rec);
+  (outbox[c]=outbox[c]||[]).push({id,k:m.k,i:m.i});if(outbox[c].length>30)outbox[c].shift();
+  friends[c].t=Date.now();save();flush(c);drawDM();scrollDown($('dmMsgs'));
+}
+function pushChat(c,rec){const l=chats[c]=chats[c]||[];l.push(rec);if(l.length>150)l.splice(0,l.length-150);}
+
+// ---------- networking: friends ----------
+let peer=null, conns={}, netOK=false, pollT=null;
+function peerOpts(){const o={debug:0};const ph=QS.get('peerhost');if(ph){const [h,pt]=ph.split(':');Object.assign(o,{host:h,port:+pt||9000,path:'/',secure:false});}return o;}
+function setNet(t){$('netState').innerHTML=t;}
+function startNet(){
+  if(peer||!acct)return;
+  if(!window.Peer){setNet('<span class="dot"></span>Offline');return;}
+  setNet('<span class="dot"></span>Connecting...');
+  peer=new Peer(PREFIX+acct.code.toLowerCase(),peerOpts());
+  peer.on('open',()=>{netOK=true;setNet('<span class="dot on"></span>Online');pollFriends();clearInterval(pollT);pollT=setInterval(pollFriends,20000);plazaStart();});
+  peer.on('connection',conn=>setupConn(conn));
+  peer.on('disconnected',()=>{netOK=false;setNet('<span class="dot"></span>Reconnecting...');setTimeout(()=>{try{if(peer&&!peer.destroyed)peer.reconnect();}catch(e){}},2000);});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){setNet('<span class="dot"></span>Open in another tab');peer.destroy();peer=null;
+      $('pubCount').textContent='Your account is open in another tab or window. Close it, then reload this page.';return;}
+    if(e.type==='peer-unavailable'){const id=(String(e.message).match(/funkid-[a-z0-9-]+/)||[])[0];if(id===PLAZA_ID)plazaHostLost();return;}
+    if(!netOK)setNet('<span class="dot"></span>Could not connect. Check your internet.');
+  });
+}
+function setupConn(conn){
+  const c=codeFromPeer(conn.peer);
+  if(conn.metadata&&conn.metadata.plaza)return plazaIncoming(conn);
+  if(!c||blocked[c]){conn.on('open',()=>conn.close());return;}
+  conn.on('open',()=>{conn.heard=Date.now();const old=conns[c];conns[c]=conn;if(old&&old!==conn&&old.open)setTimeout(()=>{try{old.close();}catch(e){}},3000);
+    sendHi(c);drawFriends();});
+  conn.on('data',d=>{conn.heard=Date.now();onData(c,conn,d);});
+  const gone=()=>{if(conns[c]===conn){delete conns[c];drawFriends();}};
+  conn.on('close',gone);conn.on('error',gone);
+}
+function connectTo(c){if(!peer||!netOK||conns[c]&&conns[c].open||c===acct.code)return;
+  const conn=peer.connect(PREFIX+c.toLowerCase(),{reliable:true});setupConn(conn);}
+function pollFriends(){for(const [c,f] of Object.entries(friends))if(f.s==='friend'||f.s==='out')connectTo(c);}
+function rel(c){const f=friends[c];return !f?'none':f.s==='friend'?'friend':f.s==='out'?'req':'none';}
+function sendHi(c){send(c,{t:'hi',p:acct.me,r:rel(c)});}
+function sayHiAll(){for(const c in conns)if(conns[c].open)sendHi(c);}
+function send(c,d){const conn=conns[c];if(conn&&conn.open){try{conn.send(d);return true;}catch(e){}}return false;}
+function flush(c){const q=outbox[c];if(!q||!q.length)return;for(const m of q)send(c,{t:'msg',id:m.id,k:m.k,i:m.i});}
+let reqCount=0;
+function onData(c,conn,d){
+  if(!d||typeof d!=='object'||!acct)return;
+  let f=friends[c];
+  if(d.t==='hi'){
+    const p=cleanProfile(d.p);if(!p)return;
+    if(f)f.p=p;
+    if(d.r==='req'){
+      if(!f){if(Object.values(friends).filter(x=>x.s==='in').length>=15||++reqCount>30)return;friends[c]={p,s:'in',t:Date.now()};toast('📨 New friend request from '+nameOf(p)+'!');}
+      else if(f.s==='out'){f.s='friend';f.t=Date.now();send(c,{t:'acc',p:acct.me});toast('You are now friends with '+nameOf(p)+'! 🎉');}
+      else if(f.s==='friend')send(c,{t:'acc',p:acct.me});
+    }else if(d.r==='friend'){
+      if(f&&f.s==='out'){f.s='friend';f.t=Date.now();}
+      if(!f||f.s!=='friend')send(c,{t:'unf'});
+    }
+    save();drawFriends();if(friends[c]&&friends[c].s==='friend')flush(c);return;
+  }
+  if(d.t==='acc'){const p=cleanProfile(d.p);if(f&&f.s==='out'&&p){f.s='friend';f.p=p;f.t=Date.now();save();drawFriends();flush(c);toast(nameOf(p)+' said yes! You are friends now! 🎉');}return;}
+  if(d.t==='no'){if(f&&(f.s==='out'||f.s==='in')){delete friends[c];save();drawFriends();}return;}
+  if(d.t==='unf'){if(f&&f.s==='friend'){delete friends[c];delete outbox[c];save();if(dmCode===c)closeDM();drawFriends();}return;}
+  if(d.t==='msg'){
+    if(!f||f.s!=='friend'||!validMsg(d)||typeof d.id!=='string'||d.id.length>20)return;
+    send(c,{t:'ack',id:d.id});
+    const l=chats[c]=chats[c]||[];if(l.some(m=>!m.me&&m.id===d.id))return;
+    pushChat(c,{k:d.k,i:d.i,ts:Date.now(),id:d.id});f.t=Date.now();
+    if(!(dmCode===c&&tab==='fr'&&!$('dm').classList.contains('hid')))f.u=Math.min(99,(f.u||0)+1);
+    save();drawFriends();return;
+  }
+  if(d.t==='ack'){const q=outbox[c];if(!q)return;outbox[c]=q.filter(m=>m.id!==d.id);
+    const r=(chats[c]||[]).find(m=>m.me&&m.id===d.id);if(r)delete r.q;save();if(dmCode===c)drawDM();return;}
+}
+function removeFriend(c){send(c,{t:'unf'});delete friends[c];delete chats[c];delete outbox[c];save();}
+
+// ---------- networking: public Town Square ----------
+// One player hosts the square (holds the id funkid-plaza-v1) and passes messages to everyone.
+let plaza={role:null,hostPeer:null,clients:[],conn:null,list:[],count:0,timer:null};
+function plazaStart(){
+  if(plaza.role)return;plaza.role='trying';
+  const hp=new Peer(PLAZA_ID,peerOpts());plaza.hostPeer=hp;
+  hp.on('open',()=>{plaza.role='host';plaza.clients=[];plaza.count=1;drawPubCount();sysPub('');});
+  hp.on('connection',conn=>plazaIncoming(conn));
+  hp.on('error',e=>{if(e.type==='unavailable-id'){try{hp.destroy();}catch(x){}plaza.hostPeer=null;plazaJoin();}
+    else if(plaza.role==='trying'){try{hp.destroy();}catch(x){}plaza.hostPeer=null;plaza.role=null;setTimeout(plazaStart,5000);}});
+  hp.on('disconnected',()=>{try{if(!hp.destroyed)hp.reconnect();}catch(x){}});
+}
+function plazaJoin(){
+  plaza.role='client';if(!peer||!netOK){plaza.role=null;return;}
+  const conn=peer.connect(PLAZA_ID,{reliable:true,metadata:{plaza:1}});plaza.conn=conn;
+  const to=setTimeout(()=>{if(plaza.conn===conn&&!conn.open)plazaHostLost();},9000);
+  conn.on('open',()=>{clearTimeout(to);plaza.heard=Date.now();conn.send({t:'join',p:acct.me});});
+  conn.on('data',d=>plazaClientData(d));
+  conn.on('close',()=>{if(plaza.conn===conn)plazaHostLost();});
+  conn.on('error',()=>{if(plaza.conn===conn)plazaHostLost();});
+}
+setInterval(()=>{ // keep-alive: notice quickly when the host is gone, and drop quiet players
+  if(plaza.role==='host'){const now=Date.now();for(const cl of plaza.clients.slice()){if(cl.heard&&now-cl.heard>30000){try{cl.conn.close();}catch(e){}const i=plaza.clients.indexOf(cl);if(i>=0)plaza.clients.splice(i,1);}}plazaCount();}
+  else if(plaza.role==='client'&&plaza.conn&&plaza.conn.open){try{plaza.conn.send({t:'ping'});}catch(e){}if(Date.now()-(plaza.heard||0)>25000){const c=plaza.conn;plazaHostLost();try{c.close();}catch(e){}}}
+  for(const c in conns){const x=conns[c];if(!x.open)continue;try{x.send({t:'ping'});}catch(e){}if(Date.now()-(x.heard||Date.now())>40000){delete conns[c];try{x.close();}catch(e){}drawFriends();}}
+},8000);
+function plazaHostLost(){ // host left: someone else takes over
+  if(plaza.role!=='client')return;const old=plaza.conn;plaza.conn=null;if(old)setTimeout(()=>{try{old.close();}catch(e){}},0);plaza.role=null;$('pubDot').classList.remove('on');$('pubCount').textContent='Reconnecting...';
+  clearTimeout(plaza.timer);plaza.timer=setTimeout(plazaStart,300+rnd(2500));
+}
+function plazaIncoming(conn){
+  if(plaza.role!=='host'){conn.on('open',()=>conn.close());return;}
+  const c=codeFromPeer(conn.peer);if(!c){conn.on('open',()=>conn.close());return;}
+  const cl={conn,c,p:null,last:0,n:0};
+  conn.on('open',()=>{for(const o of plaza.clients.filter(x=>x.c===c)){try{o.conn.close();}catch(e){}plaza.clients.splice(plaza.clients.indexOf(o),1);}
+    if(plaza.clients.length>=60){try{conn.send({t:'full'});}catch(e){}setTimeout(()=>conn.close(),300);return;}plaza.clients.push(cl);});
+  conn.on('data',d=>{
+    if(!d||typeof d!=='object')return;cl.heard=Date.now();
+    if(d.t==='join'){const p=cleanProfile(d.p);if(!p)return;cl.p=p;try{conn.send({t:'hist',list:plaza.list.slice(-40)});}catch(e){}plazaCount();return;}
+    if(d.t==='say'&&cl.p&&validMsg(d)){const now=Date.now();if(now-cl.last<1200)return;cl.last=now;
+      plazaPost({p:cl.p,c,k:d.k,i:d.i,ts:now});}
+  });
+  const gone=()=>{const i=plaza.clients.indexOf(cl);if(i>=0){plaza.clients.splice(i,1);plazaCount();}};
+  conn.on('close',gone);conn.on('error',gone);
+}
+function plazaCount(){plaza.count=1+plaza.clients.filter(x=>x.p).length;drawPubCount();
+  for(const cl of plaza.clients)if(cl.p&&cl.conn.open)try{cl.conn.send({t:'n',n:plaza.count});}catch(e){}}
+function plazaPost(e){addPub(e);for(const cl of plaza.clients)if(cl.p&&cl.conn.open)try{cl.conn.send({t:'m',e});}catch(x){}}
+function cleanEntry(e){if(!e||typeof e!=='object')return null;const p=cleanProfile(e.p);if(!p||!validCode(e.c)||!validMsg(e))return null;return {p,c:e.c,k:e.k,i:e.i,ts:+e.ts||Date.now()};}
+function plazaClientData(d){
+  if(!d||typeof d!=='object')return;plaza.heard=Date.now();
+  if(d.t==='hist'&&Array.isArray(d.list)){const mine=plaza.list;const seen=new Set(mine.map(e=>e.c+e.ts));
+    for(const x of d.list.slice(-40)){const e=cleanEntry(x);if(e&&!seen.has(e.c+e.ts))mine.push(e);}mine.sort((a,b)=>a.ts-b.ts);plaza.list=mine.slice(-60);
+    $('pubDot').classList.add('on');drawPub();return;}
+  if(d.t==='m'){const e=cleanEntry(d.e);if(e)addPub(e);return;}
+  if(d.t==='n'){plaza.count=Math.max(1,d.n|0);drawPubCount();return;}
+  if(d.t==='full'){$('pubCount').textContent='The square is full right now. Try again soon!';}
+}
+function addPub(e){plaza.list.push(e);if(plaza.list.length>60)plaza.list.shift();drawPub();}
+function sendPub(m){
+  if(!canSend())return;
+  if(plaza.role==='host')plazaPost({p:acct.me,c:acct.code,k:m.k,i:m.i,ts:Date.now()});
+  else if(plaza.role==='client'&&plaza.conn&&plaza.conn.open)plaza.conn.send({t:'say',k:m.k,i:m.i});
+  else toast('Still connecting to the square...');
+}
+function drawPubCount(){$('pubDot').classList.toggle('on',plaza.role==='host'||!!(plaza.conn&&plaza.conn.open));
+  $('pubCount').textContent=plaza.count+(plaza.count===1?' player here':' players here');}
+function sysPub(){drawPub();}
+function drawPub(){
+  if(!acct)return;const box=$('pubMsgs');const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+  const list=plaza.list.filter(e=>!muted[e.c]);
+  box.innerHTML=list.length?list.map(e=>{const mine=e.c===acct.code;
+    const extra=mine?'':` <button data-mute="${e.c}" title="Hide this player">🙈 Hide</button>`+(friends[e.c]?'':` <button data-add="${e.c}" title="Send a friend request">➕ Friend</button>`);
+    return msgHTML(e,mine,e.p,extra);}).join(''):'<div class="sys">No messages yet. Be the first to say hi! 👋</div>';
+  if(atEnd)scrollDown(box);
+}
+function drawMuted(){const ks=Object.keys(muted);$('mutedList').innerHTML=ks.length?ks.map(c=>personRow(c,{p:muted[c],s:'m'},'<button class="btn soft small" data-unmute="1">Show again</button>')).join(''):'<p class="note">Nobody is hidden.</p>';}
+
+// ---------- wire up ----------
+function init(){
+  load();buildMake();
+  buildPad($('pubPad'),sendPub);buildPad($('dmPad'),sendDM);
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+  $('addBtn').onclick=addFriend;$('addCode').onkeydown=e=>{if(e.key==='Enter')addFriend();};
+  $('frList').addEventListener('click',onListClick);
+  $('dmBack').onclick=closeDM;
+  $('copyCode').onclick=()=>{const t=fmtCode(acct.code);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Code copied!'),()=>toast('Your code is '+t));};
+  $('editBtn').onclick=()=>showMake(true);
+  $('moveBtn').onclick=()=>{const o={me:acct.me,code:acct.code,friends:{}};for(const [c,f] of Object.entries(friends))if(f.s==='friend')o.friends[c]={p:f.p,s:'friend'};
+    const t=$('moveOut');t.value=btoa(unescape(encodeURIComponent(JSON.stringify(o))));t.classList.remove('hid');t.select();};
+  $('delBtn').onclick=()=>{if(!confirm('Delete your account, friends and messages from this device?'))return;
+    for(const c of Object.keys(friends))if(friends[c].s==='friend')send(c,{t:'unf'});
+    setTimeout(()=>{try{localStorage.removeItem(LS);}catch(e){}location.reload();},400);};
+  $('pubMsgs').addEventListener('click',e=>{const m=e.target.dataset.mute,a=e.target.dataset.add;
+    if(m){const en=plaza.list.find(x=>x.c===m);muted[m]=en?en.p:{a:0,b:0,n:0,av:0,c:8};save();drawPub();drawMuted();toast('Hidden. You can show them again in My Account.');}
+    if(a){$('addCode').value=fmtCode(a);setTab('fr');addFriend();}});
+  $('mutedList').addEventListener('click',e=>{const row=e.target.closest('.person');if(row&&e.target.dataset.unmute){delete muted[row.dataset.c];save();drawPub();drawMuted();}});
+  // remove friend: long-press style via a button inside the DM header
+  const rm=document.createElement('button');rm.className='btn soft small';rm.textContent='Unfriend';rm.onclick=()=>{const c=dmCode;if(c&&confirm('Remove '+nameOf(friends[c].p)+' from your friends?')){removeFriend(c);closeDM();}};
+  $('dm').firstElementChild.lastElementChild.replaceWith(rm);
+  if(acct){showMain();startNet();}else showMake(false);
+  window.addEventListener('beforeunload',()=>{try{plaza.hostPeer&&plaza.hostPeer.destroy();peer&&peer.destroy();}catch(e){}});
+}
+init();
+</script>
+</body>
+</html>
