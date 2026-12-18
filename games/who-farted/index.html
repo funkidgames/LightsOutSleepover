@@ -297,18 +297,20 @@ function drawBall(c,x,y,r){c.fillStyle='#f07a24';el(c,x,y,r,r);c.strokeStyle='#5
   c.beginPath();c.arc(x-r*1.2,y,r*.9,-.8,.8);c.stroke();c.beginPath();c.arc(x+r*1.2,y,r*.9,Math.PI-.8,Math.PI+.8);c.stroke();}
 // look = [jerseyColor, style, skin, beard]
 // Realistic athlete: ~8 heads tall, shaded skin, muscles, face details.
-function limb(c,x1,y1,x2,y2,w1,w2,col){const a=Math.atan2(y2-y1,x2-x1),l=Math.hypot(x2-x1,y2-y1);c.save();c.translate(x1,y1);c.rotate(a);
+let LIMB_W=1;
+function limb(c,x1,y1,x2,y2,w1,w2,col){w1*=LIMB_W;w2*=LIMB_W;const a=Math.atan2(y2-y1,x2-x1),l=Math.hypot(x2-x1,y2-y1);c.save();c.translate(x1,y1);c.rotate(a);
   c.fillStyle=col;c.beginPath();c.moveTo(0,-w1/2);c.quadraticCurveTo(l*.45,-w1*.62,l,-w2/2);c.arc(l,0,w2/2,-Math.PI/2,Math.PI/2);c.quadraticCurveTo(l*.45,w1*.62,0,w1/2);c.arc(0,0,w1/2,Math.PI/2,Math.PI*1.5);c.fill();
   c.fillStyle='rgba(0,0,0,.16)';c.beginPath();c.moveTo(0,w1*.1);c.quadraticCurveTo(l*.45,w1*.55,l,w2*.3);c.lineTo(l,w2/2);c.quadraticCurveTo(l*.45,w1*.62,0,w1/2);c.fill();
   c.fillStyle='rgba(255,255,255,.13)';c.beginPath();c.moveTo(l*.1,-w1*.32);c.quadraticCurveTo(l*.45,-w1*.5,l*.85,-w2*.3);c.lineTo(l*.85,-w2*.1);c.quadraticCurveTo(l*.45,-w1*.25,l*.1,-w1*.12);c.fill();c.restore();}
 function drawPlayer(c,x,y,look,o={}){
-  const [col,sty,skin,beard]=look;const t=o.t||0;const sp=!!o.spirit;
+  const [col,sty,skin,beard]=look;const t=o.t||0;const sp=!!o.spirit;o=Object.assign({},o,{cheer:false});const BX=1.2;
   const jer=sp?'#cfe6ff':COLS[col][1],sk=sp?'#e6f2ff':SKINS[skin],skD=sp?'#c8dcf4':shade(SKINS[skin],-28),hair=sp?'#b8d4f4':HAIRS[skin];
   const light=col===8||col===2;const trim=sp?'#fff':(light?'#2b2f3a':'#ffffff');
   c.save();c.translate(x,y);c.scale((o.s||1)*(o.face<0?-1:1),o.s||1);
   if(o.alpha!=null)c.globalAlpha=o.alpha;
   if(!sp){c.fillStyle='rgba(0,0,0,.25)';el(c,0,0,14,4.5);}
   if(sp)c.translate(0,-8+Math.sin(t*3)*3);
+  c.save();c.scale(BX,1);LIMB_W=1.3;
   const ph=o.moving?t*13:0,sw=o.moving?Math.sin(ph):0;
   const bob=o.moving?Math.abs(Math.cos(ph))*1.6:Math.sin(t*2.5)*.5;
   // legs (hip -38, knee -20, ankle -6)
@@ -339,17 +341,17 @@ function drawPlayer(c,x,y,look,o={}){
   if(!sp){c.save();if(o.face<0)c.scale(-1,1);c.fillStyle=trim;c.strokeStyle=light?'#ffffff':shade(jer,-60);c.lineWidth=.8;c.font='bold 9px Impact,Arial Black,sans-serif';c.textAlign='center';c.textBaseline='middle';
     c.strokeText(String(NUMS[col]),0,-51.5);c.fillText(String(NUMS[col]),0,-51.5);c.restore();}
   // shoulders (deltoids) and neck
-  c.fillStyle=sk;el(c,-11.2,-62.8,3.3,3);el(c,11.2,-62.8,3.3,3);
   limb(c,0,-71,0,-64.5,5.6,6.4,sk);c.fillStyle=skD;c.beginPath();c.moveTo(-3,-66.5);c.quadraticCurveTo(0,-64,3,-66.5);c.lineTo(3,-65);c.quadraticCurveTo(0,-62.5,-3,-65);c.fill();
   // front arm (holding or dribbling the ball, or cheering)
   if(o.cheer){limb(c,11,-62,15.5,-73,6.4,5,sk);limb(c,15.5,-73,17,-84,5,4,sk);c.fillStyle=sk;el(c,17,-86,2.6,3);c.fillRect(16.2,-92,1.8,5);}
   else{const hx=o.moving?15:14.5,hy=o.moving?-38+Math.max(0,Math.sin(t*7))*1.5:-39;limb(c,11,-62,13.8+armSw*.3,-50,6.4,5,sk);limb(c,13.8+armSw*.3,-50,hx,hy,5,4,sk);c.fillStyle=sk;el(c,hx,hy+1,2.6,3);}
-  if(!sp&&o.ball!==false){if(o.moving)drawBall(c,17,-34+Math.abs(Math.sin(t*7))*31,5);else if(o.cheer)drawBall(c,-15,-36,5.5);else drawBall(c,18.5,-34,5.5);}
-  if(o.cheer&&!sp&&o.ball!==false){/* back hand already behind ball */}
+  LIMB_W=1;c.restore();c.save();c.translate(0,-bob);
+  if(!sp&&o.ball!==false){if(o.moving)drawBall(c,19,-34+Math.abs(Math.sin(t*7))*31,5.5);else{drawBall(c,18.5,-31,6);c.fillStyle=sk;el(c,17.6,-37.6,3.3,3.5);}}
+  c.translate(0,-77);c.scale(1.14,1.06);c.translate(0,77);
   // head
   c.fillStyle=sk;c.beginPath();c.ellipse(0,-77,6.6,8,0,0,Math.PI*2);c.fill();
-  c.fillStyle=skD;c.beginPath();c.ellipse(0,-77,6.6,8,0,-.4,Math.PI*.55);c.lineTo(0,-77);c.fill();
-  c.fillStyle=sk;c.beginPath();c.ellipse(-1,-77.5,5.4,7.4,0,0,Math.PI*2);c.fill();
+  c.fillStyle=skD;c.beginPath();c.ellipse(0,-77,6.6,8,0,0,Math.PI*2);c.fill();
+  c.fillStyle=sk;c.beginPath();c.ellipse(-.7,-77.3,6,7.6,0,0,Math.PI*2);c.fill();
   c.fillStyle=skD;el(c,-6.4,-77,1.4,2.2);el(c,6.4,-77,1.4,2.2);
   // hair
   c.fillStyle=hair;
@@ -365,13 +367,13 @@ function drawPlayer(c,x,y,look,o={}){
   if(beard){c.fillStyle=hair;c.beginPath();c.moveTo(-6.4,-78);c.quadraticCurveTo(-6.2,-69.2,0,-68.8);c.quadraticCurveTo(6.2,-69.2,6.4,-78);c.quadraticCurveTo(4.5,-73,2.5,-73.6);c.quadraticCurveTo(0,-74.4,-2.5,-73.6);c.quadraticCurveTo(-4.5,-73,-6.4,-78);c.fill();
     c.fillRect(-2.8,-74.6,5.6,1.1);}
   // face
-  const fx=1.2;c.strokeStyle=sp?'#8aa8c8':shade(hair,10);c.lineWidth=1;c.beginPath();c.moveTo(-3.4+fx,-80.6);c.lineTo(-.9+fx,-80.2);c.moveTo(1.3+fx,-80.2);c.lineTo(3.8+fx,-80.6);c.stroke();
+  const fx=1.2;c.strokeStyle=sp?'#8aa8c8':shade(hair,10);c.lineWidth=.8;c.beginPath();c.moveTo(-3.6+fx,-80.3);c.quadraticCurveTo(-2.2+fx,-81.1,-.8+fx,-80.6);c.moveTo(1.4+fx,-80.6);c.quadraticCurveTo(2.8+fx,-81.1,4.2+fx,-80.3);c.stroke();
   if(o.closed||sp){c.strokeStyle='#2a1a10';c.lineWidth=.9;c.beginPath();c.arc(-2+fx,-78.4,1.2,0,Math.PI);c.moveTo(3.8+fx,-78.4);c.arc(2.6+fx,-78.4,1.2,0,Math.PI);c.stroke();}
-  else{c.fillStyle='#fff';el(c,-2+fx,-78.3,1.5,1);el(c,2.6+fx,-78.3,1.5,1);c.fillStyle='#3a2414';el(c,-1.6+fx,-78.3,.85,.95);el(c,3+fx,-78.3,.85,.95);}
-  c.strokeStyle=skD;c.lineWidth=.9;c.beginPath();c.moveTo(.6+fx,-77.5);c.lineTo(1.2+fx,-75);c.lineTo(.2+fx,-74.8);c.stroke();
+  else{c.fillStyle='#fff';el(c,-2+fx,-78.3,1.8,1.3);el(c,2.6+fx,-78.3,1.8,1.3);c.fillStyle='#3a2414';el(c,-1.6+fx,-78.2,1.05,1.15);el(c,3+fx,-78.2,1.05,1.15);c.fillStyle='#fff';el(c,-1.3+fx,-78.6,.35,.35);el(c,3.3+fx,-78.6,.35,.35);}
+  c.fillStyle=skD;el(c,.8+fx,-75.4,1.1,.7);
   c.strokeStyle=beard?'#f4e8e0':'#7a3a2a';c.lineWidth=1;c.beginPath();c.moveTo(-1.8+fx,-72.6);c.quadraticCurveTo(.4+fx,-71.4,2.6+fx,-72.6);c.stroke();
   if(sp){c.font='11px sans-serif';c.textAlign='center';c.fillText('👻',0,-98);}
-  c.restore();}
+  c.restore();c.restore();}
 function drawIceBlock(c,x,y,look,t){c.save();c.translate(x,y);c.fillStyle='rgba(0,0,0,.25)';el(c,0,2,30,7);
   // fainted: lying on the floor, turned green, dizzy eyes, stink lines
   c.save();c.rotate(-Math.PI/2);c.translate(8,34);drawPlayer(c,0,0,look,{closed:true,ball:false});c.restore();
