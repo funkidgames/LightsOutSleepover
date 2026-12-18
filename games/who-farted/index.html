@@ -303,14 +303,14 @@ function limb(c,x1,y1,x2,y2,w1,w2,col){w1*=LIMB_W;w2*=LIMB_W;const a=Math.atan2(
   c.fillStyle='rgba(0,0,0,.16)';c.beginPath();c.moveTo(0,w1*.1);c.quadraticCurveTo(l*.45,w1*.55,l,w2*.3);c.lineTo(l,w2/2);c.quadraticCurveTo(l*.45,w1*.62,0,w1/2);c.fill();
   c.fillStyle='rgba(255,255,255,.13)';c.beginPath();c.moveTo(l*.1,-w1*.32);c.quadraticCurveTo(l*.45,-w1*.5,l*.85,-w2*.3);c.lineTo(l*.85,-w2*.1);c.quadraticCurveTo(l*.45,-w1*.25,l*.1,-w1*.12);c.fill();c.restore();}
 function drawPlayer(c,x,y,look,o={}){
-  const [col,sty,skin,beard]=look;const t=o.t||0;const sp=!!o.spirit;o=Object.assign({},o,{cheer:false});const BX=1.1;
+  const [col,sty,skin,beard]=look;const t=o.t||0;const sp=!!o.spirit;o=Object.assign({},o,{cheer:false});const BX=1.2;
   const jer=sp?'#cfe6ff':COLS[col][1],sk=sp?'#e6f2ff':SKINS[skin],skD=sp?'#c8dcf4':shade(SKINS[skin],-28),hair=sp?'#b8d4f4':HAIRS[skin];
   const light=col===8||col===2;const trim=sp?'#fff':(light?'#2b2f3a':'#ffffff');
   c.save();c.translate(x,y);c.scale((o.s||1)*(o.face<0?-1:1),o.s||1);
   if(o.alpha!=null)c.globalAlpha=o.alpha;
   if(!sp){c.fillStyle='rgba(0,0,0,.25)';el(c,0,0,14,4.5);}
   if(sp)c.translate(0,-8+Math.sin(t*3)*3);
-  c.save();c.scale(BX,1);LIMB_W=1.15;
+  c.save();c.scale(BX,1);LIMB_W=1.3;
   const ph=o.moving?t*13:0,sw=o.moving?Math.sin(ph):0;
   const bob=o.moving?Math.abs(Math.cos(ph))*1.6:Math.sin(t*2.5)*.5;
   // legs (hip -38, knee -20, ankle -6)
@@ -347,7 +347,7 @@ function drawPlayer(c,x,y,look,o={}){
   else{const hx=o.moving?15:14.5,hy=o.moving?-38+Math.max(0,Math.sin(t*7))*1.5:-39;limb(c,11,-62,13.8+armSw*.3,-50,6.4,5,sk);limb(c,13.8+armSw*.3,-50,hx,hy,5,4,sk);c.fillStyle=sk;el(c,hx,hy+1,2.6,3);}
   LIMB_W=1;c.restore();c.save();c.translate(0,-bob);
   if(!sp&&o.ball!==false){if(o.moving)drawBall(c,19,-34+Math.abs(Math.sin(t*7))*31,5.5);else{drawBall(c,18.5,-31,6);c.fillStyle=sk;el(c,17.6,-37.6,3.3,3.5);}}
-  c.translate(0,-77);c.scale(1.08,1.04);c.translate(0,77);
+  c.translate(0,-77);c.scale(1.14,1.06);c.translate(0,77);
   // head
   c.fillStyle=sk;c.beginPath();c.ellipse(0,-77,6.6,8,0,0,Math.PI*2);c.fill();
   c.fillStyle=skD;c.beginPath();c.ellipse(0,-77,6.6,8,0,0,Math.PI*2);c.fill();
