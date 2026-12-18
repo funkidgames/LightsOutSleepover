@@ -27,6 +27,10 @@
     filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
   .site-logo{display:block;width:min(92vw, 620px);height:auto;margin:0 auto 14px;border-radius:28px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
   header p{color:var(--muted);font-size:18px;margin:14px 0 0}
+  .chat-btn{display:inline-flex;align-items:center;gap:10px;margin-top:16px;padding:10px 20px 10px 10px;border-radius:999px;background:var(--accent);color:#2a1a00;
+    font-weight:900;font-size:18px;text-decoration:none;box-shadow:0 4px 0 #a07800,0 10px 24px rgba(0,0,0,.4);transition:transform .15s}
+  .chat-btn:hover{transform:translateY(-3px) scale(1.03)}
+  .chat-btn .cb-av{width:38px;height:38px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px}
   .grid{max-width:1040px;margin:26px auto 40px;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fit, minmax(290px, 1fr));gap:24px;position:relative}
   .game{display:block;text-decoration:none;color:inherit;border-radius:22px;overflow:hidden;background:#1f1a3f;
     box-shadow:0 14px 34px rgba(0,0,0,.45);transition:transform .18s, box-shadow .18s;outline:none}
@@ -229,8 +233,19 @@
 <header>
   <img class="site-logo" src="/logo.png?v=monkey" alt="Fun Kid Games monkey logo">
   <h1 class="logo">FunKid Games</h1>
-  <p>Pick a game and press play. No downloads, no sign-up. 🎮</p>
+  <p>Pick a game and press play. No downloads needed. 🎮</p>
+  <a class="chat-btn" id="chatBtn" href="/chat/"><span class="cb-av" id="chatAv">💬</span><span id="chatLbl">Make an account · Chat &amp; Friends</span></a>
 </header>
+<script>
+/* Show the player's username on the Chat & Friends button when they have an account (saved in this browser only). */
+(function(){try{var o=JSON.parse(localStorage.getItem('fkAccount')||'null');if(!o||!o.me)return;
+  var A=['Happy','Speedy','Super','Mighty','Sparkly','Bouncy','Brave','Clever','Cosmic','Fuzzy','Giggly','Jolly','Lucky','Ninja','Rocket','Silly','Sneaky','Sunny','Turbo','Zippy','Epic','Frosty','Golden','Hyper','Laser','Magic','Pixel','Rainbow','Shiny','Thunder','Wacky','Wild','Chill','Comet','Dizzy','Electric','Fluffy','Groovy','Neon','Stormy'];
+  var N=['Panda','Tiger','Dragon','Penguin','Fox','Otter','Koala','Dolphin','Falcon','Llama','Monkey','Owl','Puppy','Kitten','Bunny','Shark','Turtle','Unicorn','Yeti','Robot','Taco','Pickle','Rocket','Wizard','Ninja','Comet','Cactus','Donut','Waffle','Pancake','Narwhal','Hamster','Gecko','Moose','Badger','Sloth','Raccoon','Meteor','Gamer','Champ'];
+  var V=['🐵','🐼','🐯','🦊','🐸','🐧','🐨','🦁','🐶','🐱','🐰','🐻','🦄','🐲','🐙','🦖','🐢','🦉','🐬','🦈','🤖','👽','🦕','🐹'];
+  var m=o.me;if(!A[m.a]||!N[m.b]||!V[m.av])return;
+  document.getElementById('chatAv').textContent=V[m.av];
+  document.getElementById('chatLbl').textContent=A[m.a]+N[m.b]+(m.n?m.n:'')+' · Chat & Friends';}catch(e){}})();
+</script>
 
 <main class="grid">
   <a class="game" href="/games/lights-out-sleepover-2/">
