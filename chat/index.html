@@ -61,6 +61,10 @@
   .msg.mine .bub{background:#4a3aa0}
   .msg .big{font-size:34px;line-height:1}
   .msg .tick{font-size:11px;color:var(--muted)}
+  .typebox{display:flex;gap:8px;margin-top:10px}
+  .typebox input{flex:1;min-width:0;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid #3d3480;background:#0e0b22;color:var(--ink)}
+  .typebox input.bad{border-color:#ff6b6b}
+  #dmTypeNote.bad{color:#ffb0b0;font-weight:bold}
   .sys{align-self:center;font-size:13px;color:var(--muted);text-align:center}
   .pad{margin-top:10px}
   .padtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
@@ -171,6 +175,11 @@
         </div>
         <p class="note">🔒 Private chat: only you and your friend can see this. If your friend is away, your message waits and gets sent when you are both here.</p>
         <div id="dmMsgs" class="msgs"></div>
+        <div class="typebox">
+          <input id="dmType" maxlength="80" placeholder="Type a message to your friend..." autocomplete="off" aria-label="Type a message">
+          <button class="btn" id="dmSend">Send</button>
+        </div>
+        <p class="note" id="dmTypeNote">💛 Be kind. No bad words, and never type private info like your real name, phone, address, school or other apps.</p>
         <div class="pad" id="dmPad"></div>
       </div>
     </div>
@@ -242,8 +251,46 @@ function avatarHTML(p,cls){return `<span class="avatar ${cls||''}" style="backgr
 function rnd(n){return Math.floor(Math.random()*n);}
 function newCode(){let c='';for(let i=0;i<6;i++)c+=CODE_ABC[rnd(CODE_ABC.length)];return c;}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200);}
-function msgText(m){if(m.k==='e')return EMO[m.i]||'';return (PH[m.i]||[])[1]||'';}
-function validMsg(m){return m&&(m.k==='p'?int(m.i,PH.length)>=0:m.k==='e'?int(m.i,EMO.length)>=0:false);}
+function msgText(m){if(m.k==='t')return typeof m.s==='string'?m.s:'';if(m.k==='e')return EMO[m.i]||'';return (PH[m.i]||[])[1]||'';}
+function validMsg(m){return m&&(m.k==='p'?int(m.i,PH.length)>=0:m.k==='e'?int(m.i,EMO.length)>=0:false);} // public chat: ready-made only
+function validDM(m){return m&&m.k==='t'?typeof m.s==='string'&&checkText(m.s).ok:validMsg(m);} // friends: ready-made or filtered typing
+
+// ---------- typed messages (private friend chat only) ----------
+// Safety filter: blocks mean/rude words and anything that looks like private info
+// (phone numbers, emails, links, addresses, schools, social apps, meet-ups).
+// The word lists are scrambled (ROT13) so the page source stays kid-friendly.
+// Public Town Square never allows typing: only ready-made messages.
+const MAXLEN=80;
+const rot=s=>s.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-97+13)%26+97));
+const BAD_IN=rot('shpx|fuvg|ovgpu|phag|avtt|sntt|cbea|qvyqb|juber|fyhg|chffl|zbgures|nffubyr|cravf|intvan|obbo|gvgg|ubeal|qhzonff|wnpxnff|ohyyfuvg|jnax|gjng').split('|');   // blocked anywhere, even hidden inside other letters
+const BAD_WORD=new Set(rot('nff|nefr|qvpx|pbpx|snt|qnza|qnzzvg|uryy|penc|cvff|onfgneq|ergneq|ergneqrq|frk|frkl|ahqr|ahqrf|anxrq|encr|xlf|jgs|fgsh|bzst|anmv|uvgyre|vqvbg|fghcvq|qhzo|ybfre|zbeba|htyl|fhpx|fhpxf|ohggubyr|gvgf|oen|xvff|ungr').split('|')); // blocked as whole words
+const PRIVATE=[/@/,/https?|www|\.(com|net|org|gg|io|co|ly|me|tv|be)\b/,/\bdot\s*(com|net|org)\b/,
+  /g\s*mail|yahoo|hotmail|outlook|icloud|e-?mail/,/snap|insta|tik\s*tok|discord|whats\s*app|telegram|facebook|messenger|\bkik\b|youtube|twitch|twitter/,
+  /where\s*(do\s*)?(you|u|ya)\s*live|\b(i|we)\s*live\b|\blive\s*(in|on|at|near)\b|address|street|\bave(nue)?\b|\broad\b|\bzip\b|neighbou?rhood|\btown\b|\bcity\b/,
+  /school|\bgrade\b|teacher|class\s*room/,/phone|\bcell\b|\bcall\s*me|text\s*me|face\s*time|number/,
+  /real\s*name|last\s*name|full\s*name|my\s*name\s*is|\bage\b|how\s*old|birthday|years?\s*old/,
+  /meet\s*(up|me|you|u)\b|come\s*over|my\s*house|your\s*house|ur\s*house|hang\s*out\s*at/,
+  /password|\bpw\b|log\s*in|credit\s*card|\bpics?\b|photo|selfie|camera|webcam|video\s*chat|send\s*me|don'?t\s*tell|secret/];
+const NUMW=/\b(zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\b/g;
+function checkText(raw){
+  const t=String(raw||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\ufeff]/g,'').replace(/\s+/g,' ').trim();
+  if(!t)return {ok:false,why:'empty'};
+  if(t.length>MAXLEN)return {ok:false,why:'long'};
+  const low=t.toLowerCase();
+  if((low.match(/[0-9\u0660-\u0669\u06f0-\u06f9\uff10-\uff19\u2460-\u24ff]/g)||[]).length>2)return {ok:false,why:'private'};
+  if((low.match(NUMW)||[]).length>2)return {ok:false,why:'private'};
+  const leet=low.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[0@4]/g,m=>m==='0'?'o':'a').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[5$]/g,'s').replace(/7/g,'t').replace(/8/g,'b').replace(/9/g,'g');
+  for(const re of PRIVATE)if(re.test(low)||re.test(leet))return {ok:false,why:'private'};
+  const words=leet.replace(/[^a-z]+/g,' ').trim().split(' ');
+  const squash=w=>w.replace(/(.)\1+/g,'$1');
+  for(const w of words)if(BAD_WORD.has(w)||BAD_WORD.has(squash(w))||BAD_WORD.has(w.replace(/(.)\1{2,}/g,'$1$1'))||BAD_WORD.has(w.replace(/e?s$/,'')))return {ok:false,why:'mean'};
+  const joined=leet.replace(/[^a-z]/g,''),joined2=squash(joined);
+  for(const b of BAD_IN)if(joined.includes(b)||joined2.includes(squash(b)))return {ok:false,why:'mean'};
+  if(/(.)\1{7,}/.test(low))return {ok:false,why:'spam'};
+  return {ok:true,text:t};
+}
+function textWhy(why){return why==='long'?'That is too long. Keep it under '+MAXLEN+' letters.':why==='mean'?'Oops! That has a word that is not allowed. Let\'s keep it kind. 💛':
+  why==='private'?'Stop! 🛑 That looks like private info (numbers, places, school, apps, links or names). Keep it secret to stay safe.':why==='spam'?'Too many of the same letter!':'Type something first!';}
 
 // ---------- make / edit account ----------
 let draft=null, editing=false;
@@ -375,8 +422,8 @@ function drawDM(){
 }
 function sendDM(m){
   if(!dmCode||!canSend())return;const c=dmCode;const id=Date.now().toString(36)+rnd(1e6).toString(36);
-  const rec={k:m.k,i:m.i,me:1,ts:Date.now(),id,q:1};pushChat(c,rec);
-  (outbox[c]=outbox[c]||[]).push({id,k:m.k,i:m.i});if(outbox[c].length>30)outbox[c].shift();
+  const rec={k:m.k,i:m.i,me:1,ts:Date.now(),id,q:1};if(m.k==='t')rec.s=m.s;pushChat(c,rec);
+  const ob={id,k:m.k,i:m.i};if(m.k==='t')ob.s=m.s;(outbox[c]=outbox[c]||[]).push(ob);if(outbox[c].length>30)outbox[c].shift();
   friends[c].t=Date.now();save();flush(c);drawDM();scrollDown($('dmMsgs'));
 }
 function pushChat(c,rec){const l=chats[c]=chats[c]||[];l.push(rec);if(l.length>150)l.splice(0,l.length-150);}
@@ -417,7 +464,7 @@ function rel(c){const f=friends[c];return !f?'none':f.s==='friend'?'friend':f.s=
 function sendHi(c){send(c,{t:'hi',p:acct.me,r:rel(c)});}
 function sayHiAll(){for(const c in conns)if(conns[c].open)sendHi(c);}
 function send(c,d){const conn=conns[c];if(conn&&conn.open){try{conn.send(d);return true;}catch(e){}}return false;}
-function flush(c){const q=outbox[c];if(!q||!q.length)return;for(const m of q)send(c,{t:'msg',id:m.id,k:m.k,i:m.i});}
+function flush(c){const q=outbox[c];if(!q||!q.length)return;for(const m of q){const d={t:'msg',id:m.id,k:m.k,i:m.i};if(m.k==='t')d.s=m.s;send(c,d);}}
 let reqCount=0;
 function onData(c,conn,d){
   if(!d||typeof d!=='object'||!acct)return;
@@ -439,10 +486,10 @@ function onData(c,conn,d){
   if(d.t==='no'){if(f&&(f.s==='out'||f.s==='in')){delete friends[c];save();drawFriends();}return;}
   if(d.t==='unf'){if(f&&f.s==='friend'){delete friends[c];delete outbox[c];save();if(dmCode===c)closeDM();drawFriends();}return;}
   if(d.t==='msg'){
-    if(!f||f.s!=='friend'||!validMsg(d)||typeof d.id!=='string'||d.id.length>20)return;
-    send(c,{t:'ack',id:d.id});
+    if(!f||f.s!=='friend'||typeof d.id!=='string'||d.id.length>20)return;
+    send(c,{t:'ack',id:d.id});if(!validDM(d))return; // the filter runs again here, so a changed page can't sneak words through
     const l=chats[c]=chats[c]||[];if(l.some(m=>!m.me&&m.id===d.id))return;
-    pushChat(c,{k:d.k,i:d.i,ts:Date.now(),id:d.id});f.t=Date.now();
+    pushChat(c,d.k==='t'?{k:'t',s:checkText(d.s).text,ts:Date.now(),id:d.id}:{k:d.k,i:d.i,ts:Date.now(),id:d.id});f.t=Date.now();
     if(!(dmCode===c&&tab==='fr'&&!$('dm').classList.contains('hid')))f.u=Math.min(99,(f.u||0)+1);
     save();drawFriends();return;
   }
@@ -549,8 +596,17 @@ function init(){
     if(a){$('addCode').value=fmtCode(a);setTab('fr');addFriend();}});
   $('mutedList').addEventListener('click',e=>{const row=e.target.closest('.person');if(row&&e.target.dataset.unmute){delete muted[row.dataset.c];save();drawPub();drawMuted();}});
   // remove friend: long-press style via a button inside the DM header
-  const rm=document.createElement('button');rm.className='btn soft small';rm.textContent='Unfriend';rm.onclick=()=>{const c=dmCode;if(c&&confirm('Remove '+nameOf(friends[c].p)+' from your friends?')){removeFriend(c);closeDM();}};
+  const rm=document.createElement('span');rm.className='row';
+  const unf=document.createElement('button');unf.className='btn soft small';unf.textContent='Unfriend';unf.onclick=()=>{const c=dmCode;if(c&&confirm('Remove '+nameOf(friends[c].p)+' from your friends?')){removeFriend(c);closeDM();}};
+  const blk=document.createElement('button');blk.className='btn red small';blk.textContent='🚫 Block';blk.onclick=()=>{const c=dmCode;if(!c)return;
+    if(confirm('Block '+nameOf(friends[c].p)+'? They will be removed from your friends and can\'t send you requests or messages.\n\nIf someone was mean or asked for private info, tell a grown-up you trust.')){removeFriend(c);blocked[c]=1;save();if(conns[c])try{conns[c].close();}catch(e){}closeDM();toast('Blocked. 🛡️');}};
+  rm.appendChild(unf);rm.appendChild(blk);
   $('dm').firstElementChild.lastElementChild.replaceWith(rm);
+  const ti=$('dmType'),tn=$('dmTypeNote'),tnText=tn.textContent;
+  const sendTyped=()=>{const r=checkText(ti.value);if(!r.ok){ti.classList.add('bad');tn.classList.add('bad');tn.textContent=textWhy(r.why);return;}
+    if(!dmCode)return;const before=lastSend;sendDM({k:'t',s:r.text});if(lastSend!==before){ti.value='';ti.classList.remove('bad');tn.classList.remove('bad');tn.textContent=tnText;}};
+  $('dmSend').onclick=sendTyped;ti.onkeydown=e=>{if(e.key==='Enter')sendTyped();};
+  ti.oninput=()=>{if(ti.classList.contains('bad')){ti.classList.remove('bad');tn.classList.remove('bad');tn.textContent=tnText;}};
   if(acct){showMain();startNet();}else showMake(false);
   window.addEventListener('beforeunload',()=>{try{plaza.hostPeer&&plaza.hostPeer.destroy();peer&&peer.destroy();}catch(e){}});
 }
