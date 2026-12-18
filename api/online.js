@@ -24,11 +24,26 @@ async function pipeline(c, cmds) {
   return (await r.json()).map((x) => x.result);
 }
 
+// Fallback when no database is connected: keep the heartbeats in this
+// function's memory. Vercel reuses a warm function for many visitors, so on a
+// small site this gives a good live estimate. Connecting Upstash makes it exact.
+const mem = new Map(); // id -> { t, page }
+function memoryCount(id, page, now, detail) {
+  mem.set(id, { t: now, page });
+  const games = {};
+  for (const [k, v] of mem) {
+    if (v.t < now - TTL) { mem.delete(k); continue; }
+    games[v.page] = (games[v.page] || 0) + 1;
+  }
+  if (mem.size > 5000) mem.clear(); // safety cap
+  const body = { ok: true, online: mem.size, mode: 'memory' };
+  if (detail) body.games = games;
+  return body;
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const c = creds();
-  if (!c) return res.status(200).json({ ok: false, reason: 'not-set-up' });
-
   const q = req.query || {};
   const id = String(q.id || '');
   const page = String(q.page || 'hub');
@@ -38,6 +53,7 @@ module.exports = async (req, res) => {
   }
 
   const now = Math.floor(Date.now() / 1000);
+  if (!c) return res.status(200).json(memoryCount(id, page, now, detail));
   try {
     const cmds = [
       ['ZADD', KEY, String(now), id],
