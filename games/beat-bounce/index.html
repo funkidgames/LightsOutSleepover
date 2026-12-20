@@ -170,7 +170,7 @@ const BBCore = (function(){
     A.hop = (b, n=1, y=0) => A.spike(A.J(b, n), n, y);
     A.ceilHop = (b, n, cy) => A.spike(A.J(b, n), n, cy, true);
     A.step = (b, w, h=1, y=0) => { const x = B(b) + PW + A.jdAt(b)*0.33; A.block(x, y, w, h); return x; };
-    A.padHop = (b, n=3) => { const x = B(b) + 0.4; A.pad(x); A.spike(x + 2.2, n); return x; };
+    A.padHop = (b, n=3) => { const x = B(b) + 0.4; A.pad(x); A.spike(x + 2.0, Math.min(n, 4)); return x; };
     A.orbHop = (b, n=5) => { n = Math.min(n, 5); const cx = B(b) + PW/2 + A.jdAt(b)/2; A.orb(cx, 2.1 + PW/2 + 0.1); A.spike(B(b) + 2.2, n); return cx; };
     for(const [bb,v] of sp) A.portal(B(bb), 'speed', v);
     def.make(A, L);
@@ -217,17 +217,17 @@ const BBCore = (function(){
     // pads & orbs
     for(const [kind,o] of near){
       if(kind==='p' && s.pad !== o.i){
-        const py0 = o.down ? o.y-0.35 : o.y, py1 = o.down ? o.y : o.y+0.35;
-        if(s.x+PW > o.x+0.1 && s.x < o.x+0.9 && s.y < py1 && s.y+PW > py0){ s.vy = PADV*(o.pink?0.72:1)*(o.down?-1:1); s.grounded=false; s.pad=o.i; ev='pad'; }
+        const py0 = o.down ? o.y-2.3 : o.y, py1 = o.down ? o.y : o.y+2.3;
+        if(s.x+PW > o.x+0.1 && s.x < o.x+0.9 && s.y < py1 && s.y+PW > py0){ const pv = PADV*(o.pink?0.72:1)*(o.down?-1:1); if(Math.abs(s.vy) < Math.abs(pv) || s.vy*pv < 0) s.vy = pv; s.grounded=false; s.coy=0; s.pad=o.i; ev='pad'; }
       } else if(kind==='o' && s.orb !== o.i && s.buf > 0 && s.mode==='cube'){
         const dx = cx - o.x, dy = (s.y+PW/2) - o.y;
         if(dx*dx+dy*dy < 1.35*1.35){ if(o.kind==='grav'){ s.g = -s.g; s.vy = -6*s.g; } else s.vy = ORBV*s.g; s.grounded=false; s.orb=o.i; s.buf=0; ev='orb'; }
       }
     }
     if(s.mode === 'cube'){
-      if((s.grounded || s.coy > 0) && (held || s.buf > 0)){ s.vy = V0*s.g; s.grounded=false; s.coy = 0; s.buf = 0; ev = ev || 'jump'; }
+      if(ev !== 'pad' && (s.grounded || s.coy > 0) && (held || s.buf > 0)){ s.vy = V0*s.g; s.grounded=false; s.coy = 0; s.buf = 0; ev = ev || 'jump'; }
       s.vy -= G*s.g*dt;
-      if(s.vy > MAXV) s.vy = MAXV; if(s.vy < -MAXV) s.vy = -MAXV;
+      if(s.vy*s.g < -MAXV) s.vy = -MAXV*s.g;
     } else {
       s.vy += (held ? SHIPA : -SHIPA*0.9)*s.g*dt;
       if(s.vy > SHIPV) s.vy = SHIPV; if(s.vy < -SHIPV) s.vy = -SHIPV;
@@ -301,7 +301,7 @@ const BBCore = (function(){
     return {ok:false, nodes, far, reason:'no way through'};
   }
 
-  return {build, newState, copy, step, solve, DT, PW, V0, G};
+  return {build, newState, copy, step, solve, DT, PW, V0, G, PADV};
 })();
 /*CORE END*/
 /*LEVELS START*/
@@ -953,13 +953,20 @@ function draw(){
     cx.moveTo(X+S*0.3, Y-hgt*0.06); cx.lineTo(X+S*0.5, Y-hgt*0.62); cx.lineTo(X+S*0.7, Y-hgt*0.06); cx.closePath();
   }
   cx.fillStyle = c2; cx.globalAlpha = 0.35 + pulse*0.35; cx.fill(); cx.globalAlpha = 1;
-  // pads
+  // pads (with a dotted path showing where the bounce takes you)
   for(const p of L.pads){
     if(p.x+1 < x0 || p.x > x1) continue;
+    if(s.x < p.x + 1){
+      const v = BBCore.PADV*(p.pink?0.72:1), gg = BBCore.G, sp = s.sp, dir = p.down ? -1 : 1;
+      cx.fillStyle = p.pink ? '#ff5fd2' : '#ffe14d';
+      for(let t=0.06; t<2*v/gg; t+=0.06){ const X = wx(p.x+0.5+sp*t), Y = wy(p.y + dir*(0.45 + v*t - gg*t*t/2)); cx.globalAlpha = 0.25 + 0.35*pulse; cx.beginPath(); cx.arc(X, Y, S*0.07, 0, 7); cx.fill(); }
+      cx.globalAlpha = 1;
+    }
     const X = wx(p.x+0.5), Y = wy(p.y), col = p.pink ? '#ff5fd2' : '#ffe14d';
     cx.save(); cx.translate(X, Y); if(p.down) cx.scale(1,-1);
     cx.fillStyle = col; cx.globalAlpha = 0.3; cx.beginPath(); cx.ellipse(0, 0, S*0.7, S*0.5*(1+pulse*0.3), 0, Math.PI, 0); cx.fill(); cx.globalAlpha = 1;
     cx.beginPath(); cx.ellipse(0, 0, S*0.48, S*0.32*(1+pulse*0.2), 0, Math.PI, 0); cx.fill();
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.moveTo(-S*0.16, -S*0.42); cx.lineTo(0, -S*0.62 - pulse*S*0.08); cx.lineTo(S*0.16, -S*0.42); cx.closePath(); cx.fill();
     cx.restore();
   }
   // orbs: pentagon rings (yellow jumps, green flips gravity)
