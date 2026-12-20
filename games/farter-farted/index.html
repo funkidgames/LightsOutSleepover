@@ -35,7 +35,8 @@
   #acts button.hide{display:none}
   #bFreeze{background:rgba(90,170,40,.85)!important}
   #bSab{background:rgba(120,70,200,.8)!important}
-  #bChim{background:rgba(150,80,40,.8)!important}
+  #bChim{background:rgba(70,80,95,.9)!important}
+  #bVentNext{background:rgba(70,80,95,.9)!important}
   #bReport{background:rgba(220,60,80,.8)!important}
   #bPow{background:linear-gradient(#ffcf3f,#ff8a1f)!important}
   #bPow.ready{animation:powGlow .8s ease-in-out infinite}
@@ -121,7 +122,8 @@
   <button id="bReport">😵<small>REPORT</small></button>
   <button id="bFreeze">💨<small>FART</small></button>
   <button id="bSab">💣<small>TRICKS</small></button>
-  <button id="bChim">🏠<small>CHIMNEY</small></button>
+  <button id="bChim"><span id="ventIc">🕳️</span><small id="ventTx">VENT</small></button>
+  <button id="bVentNext">➡️<small>NEXT VENT</small></button>
   <button id="bPow"><span id="powIc">🎁</span><small id="powTx">POWER</small></button>
 </div>
 <div id="stick"><div id="knob"></div></div>
@@ -152,8 +154,8 @@
   <div class="how"><b>How to play:</b> Move with <b>WASD / arrows</b> (or the stick on a phone). <b>E</b> or ✋ does chores when you stand next to a glowing station.
     One or two players are secretly <b>the Stinker</b>. The Stinker sneaks up and presses <b>Q</b> 💨 to fart on players. It smells so bad they turn green and faint! Fainted players come back as <b>ghosts</b> who can still do chores.
     Find a fainted player? Press <b>R</b> 😵 to report it. Or blow the <b>Huddle Whistle</b> 📣 on the lounge table. Then talk it over and vote.
-    Walk over a 🎁 <b>power-up box</b> to grab it, then press <b>P</b> to use it. 🙈 Invisible hides you from everyone, 👟 Sneakers make you fast, 🧷 a Nose Plug blocks one fart, 🔭 Super Sight lets you see the whole camp. Power-ups are only for the team. The Stinker can't pick them up!
-    The Stinker can also use <b>F</b> 💣 tricks (Stink Bomb or Boiler Trouble) and hop through chimneys with <b>C</b>.
+    Walk over a 🎁 <b>power-up box</b> to grab it, then press <b>P</b> to use it. 🙈 Invisible hides you from everyone for 15 seconds, 👟 Sneakers make you fast, 🧷 a Nose Plug blocks one fart, 🔭 Super Sight lets you see the whole camp. Power-ups are only for the team. The Stinker can't pick them up!
+    The Stinker can also use <b>F</b> 💣 tricks (Stink Bomb or Boiler Trouble) and sneak through <b>vents</b> 🕳️ with <b>C</b>. Only Stinkers can use vents! Inside a vent nobody can see you. Press the arrow keys (or NEXT) to slide to another vent, and <b>C</b> again to hop out.
     <b>Team wins</b> by finishing all chores or voting out every Stinker. <b>Stinker wins</b> by making enough players faint.</div>
   <div class="stats" id="stats"></div>
   <div class="thanks">Thanks to Alessandro and Chris for the game ideas! 🏀</div>
@@ -236,7 +238,8 @@ const $=id=>document.getElementById(id);
 const show=id=>$(id).classList.add('on'),hide=id=>$(id).classList.remove('on');
 const cv=$('c'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0;}
+const QUAL=[1.5,1.25,1,.85,.7];let qLevel=Math.max(0,QUAL.findIndex(q=>q<=(window.devicePixelRatio||1)));if(qLevel<0)qLevel=2;
+function resize(){DPR=QUAL[qLevel];if(innerWidth*innerHeight*DPR*DPR>2600000)DPR=Math.max(.7,Math.sqrt(2600000/(innerWidth*innerHeight)));W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0;}
 addEventListener('resize',resize);resize();
 const QS=new URLSearchParams(location.search);
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
@@ -293,7 +296,10 @@ STATIONS.forEach((s,i)=>{s.id=i;s.room=roomName(s.x,s.y);});
 const BELL={x:1200,y:780};
 const HEATER={x:1910,y:150,n:'Heater switch'};
 const VALVE={x:1200,y:1400,n:'Boiler valve'};
-const CHIMNEYS=[{x:330,y:360,to:3},{x:2070,y:140,to:2},{x:650,y:1200,to:1},{x:2070,y:1400,to:0}];
+// Vents: only Stinkers can use them. They are in a loop, so NEXT slides you to the next vent.
+const VENTS=[{x:360,y:345,n:'Snack Kitchen'},{x:1170,y:345,n:'Locker Room'},{x:1760,y:345,n:'Gear Room'},{x:2060,y:1400,n:'Practice Court'},
+ {x:1380,y:1400,n:'Boiler Room'},{x:640,y:1230,n:'Trophy Room'},{x:1310,y:880,n:'Team Lounge'}];
+const CHIMNEYS=VENTS;
 
 /* ---------- Characters ---------- */
 const COLS=[['Red','#e8344e'],['Orange','#ff8a1f'],['Gold','#f4c21b'],['Green','#22b866'],['Blue','#2f86ff'],['Purple','#8e4dff'],['Pink','#ff6fae'],['Teal','#14b8b0'],['White','#f2f5fb'],['Black','#2b2f3a']];
@@ -426,7 +432,8 @@ const SND={
   lose:()=>[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',.13,0,i*.18)),
   vote:()=>tone(440,.08,'square',.06),
   chat:()=>tone(900,.05,'sine',.07),
-  hop:()=>tone(300,.25,'sine',.12,500),
+  hop:()=>{tone(220,.08,'square',.06);tone(160,.12,'square',.06,0,.06);},
+  vslide:()=>tone(500,.25,'sine',.08,-300),
   nope:()=>tone(180,.12,'square',.06),
   pick:()=>{tone(600,.08,'triangle',.12);tone(900,.08,'triangle',.12,0,.07);tone(1200,.12,'triangle',.12,0,.14);},
   pow:()=>{tone(300,.35,'sine',.13,900);tone(1200,.2,'triangle',.06,0,.2);},
@@ -439,7 +446,7 @@ $('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'�
 const TALK=15,VOTE=30;
 let G=null;
 function mkAgent(id,look,ctrl,slot){return{id,col:look[0],sty:look[1],skin:look[2],beard:look[3]?1:0,ctrl,slot:slot||0,role:'crew',alive:true,spirit:false,
-  x:BELL.x,y:BELL.y,face:1,moving:false,tasks:[],freezeCd:15,bells:1,in:{mx:0,my:0},bot:null,sus:{},saw:-1,fxq:[],pw:null,ef:{inv:0,spd:0,eye:0,plug:0,fake:0}};}
+  x:BELL.x,y:BELL.y,face:1,moving:false,tasks:[],freezeCd:15,bells:1,in:{mx:0,my:0},bot:null,sus:{},saw:-1,fxq:[],vent:-1,ventT:0,pw:null,ef:{inv:0,spd:0,eye:0,plug:0,fake:0}};}
 function newBot(){return{path:[],work:0,taskIdx:-1,think:Math.random()*.4,chase:-1,chaseT:0,report:-1,fixer:false,wait:0,stuckT:0,lx:0,ly:0,seen:{},fake:0};}
 const look=a=>[a.col,a.sty,a.skin,a.beard];
 function frostTotal(){return G.agents.filter(a=>a.role==='frost').length;}
@@ -455,7 +462,7 @@ function startGame(humans){
   G={agents:ags,ice:[],clouds:[],phase:'intro',introT:5,sab:null,sabCd:20,meet:null,meetN:0,ej:null,over:null,t:0,cd:save.cd,boxes:[],boxN:0,boxT:3,pwOn:save.pw};
   seatAll();
 }
-function seatAll(){const n=G.agents.length;G.agents.forEach((a,i)=>{const an=i/n*Math.PI*2-Math.PI/2;a.x=BELL.x+Math.cos(an)*125;a.y=BELL.y+Math.sin(an)*105;a.in.mx=a.in.my=0;a.moving=false;a.ef={inv:0,spd:0,eye:0,plug:a.ef?a.ef.plug:0,fake:0};if(a.bot){a.bot.path=[];a.bot.work=0;a.bot.taskIdx=-1;a.bot.chase=-1;a.bot.report=-1;a.bot.wait=rnd(0,1.5);}});}
+function seatAll(){const n=G.agents.length;G.agents.forEach((a,i)=>{const an=i/n*Math.PI*2-Math.PI/2;a.x=BELL.x+Math.cos(an)*125;a.y=BELL.y+Math.sin(an)*105;a.in.mx=a.in.my=0;a.moving=false;a.vent=-1;a.ef={inv:0,spd:0,eye:0,plug:a.ef?a.ef.plug:0,fake:0};if(a.bot){a.bot.path=[];a.bot.work=0;a.bot.taskIdx=-1;a.bot.chase=-1;a.bot.report=-1;a.bot.wait=rnd(0,1.5);}});}
 function vision(a){if(a.spirit||(a.ef&&a.ef.eye>0))return 99999;if(a.role==='frost')return 380;return G.sab&&G.sab.k==='blizzard'?125:280;}
 function pushFx(k,x,y,only){for(const a of G.agents){if(only!=null&&a.id!==only)continue;if(x!=null&&Math.hypot(a.x-x,a.y-y)>520)continue;a.fxq.push(k);if(a.fxq.length>12)a.fxq.shift();}}
 function counts(){let crew=0,frost=0;for(const a of G.agents)if(a.alive){if(a.role==='frost')frost++;else crew++;}return{crew,frost};}
@@ -466,7 +473,7 @@ function checkWin(){const c=counts();
   if(taskProg()>=1){endGame('crew','The team finished every chore!');return true;}
   return false;}
 function endGame(win,why){G.phase='over';G.sab=null;G.meet=null;G.over={win,why,fr:G.agents.filter(a=>a.role==='frost').map(a=>a.id)};}
-function moveAgent(a,dt){let mx=a.in.mx||0,my=a.in.my||0;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}
+function moveAgent(a,dt){if(a.vent>=0){a.moving=false;return;}let mx=a.in.mx||0,my=a.in.my||0;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}
   a.moving=l>.1;if(!a.moving)return;
   const sp=(a.spirit?215:175)*(a.ef.spd>0?1.7:1)*dt;const nx=a.x+mx*sp,ny=a.y+my*sp;
   if(Math.abs(mx)>.08)a.face=mx>0?1:-1;
@@ -490,7 +497,7 @@ function simStep(dt){
   checkWin();}
 /* ---------- Power-ups ---------- */
 const POWERS={
-  inv:{ic:'🙈',n:'Invisible',t:8,d:'Nobody can see you for 8 seconds!'},
+  inv:{ic:'🙈',n:'Invisible',t:15,d:'Nobody can see you for 15 seconds!'},
   spd:{ic:'👟',n:'Speed Sneakers',t:8,d:'Super fast for 8 seconds!'},
   plug:{ic:'🧷',n:'Nose Plug',t:15,d:'Blocks the next fart (15 seconds).'},
   eye:{ic:'🔭',n:'Super Sight',t:8,d:'See the whole camp for 8 seconds!'},
@@ -498,7 +505,7 @@ const POWERS={
   fake:{ic:'🎈',n:'Fake Ghost',t:10,d:'Look like a ghost for 10 seconds!'}};
 const CREW_POW=['inv','spd','plug','eye','inv','spd','plug'],FROST_POW=['inv','spd','eye','burrito','fake','inv','burrito'];
 function boxSpot(){for(let k=0;k<40;k++){const r=ROOMS[Math.random()*ROOMS.length|0];const x=rnd(r.x+50,r.x+r.w-50),y=rnd(r.y+60,r.y+r.h-40);
-  if(!walkable(x,y,24))continue;if(STATIONS.some(s=>Math.hypot(s.x-x,s.y-y)<70))continue;if(dist({x,y},BELL)<120)continue;if(G.boxes.some(b=>Math.hypot(b.x-x,b.y-y)<200))continue;return{x,y};}return null;}
+  if(!walkable(x,y,24))continue;if(STATIONS.some(s=>Math.hypot(s.x-x,s.y-y)<70))continue;if(dist({x,y},BELL)<120)continue;if(VENTS.some(v=>Math.hypot(v.x-x,v.y-y)<80))continue;if(G.boxes.some(b=>Math.hypot(b.x-x,b.y-y)<200))continue;return{x,y};}return null;}
 function boxStep(dt){if(!G.pwOn)return;const max=G.pwOn===2?6:3;G.boxT-=dt;
   if(G.boxT<=0){G.boxT=G.pwOn===2?rnd(5,8):rnd(10,15);if(G.boxes.length<max){const s=boxSpot();if(s)G.boxes.push({id:++G.boxN,x:s.x,y:s.y});}}
   for(const a of G.agents){if(!a.alive||a.pw||a.role==='frost')continue;const i=G.boxes.findIndex(b=>Math.hypot(b.x-a.x,b.y-a.y)<38);if(i<0)continue;
@@ -514,7 +521,7 @@ function act(a,k,v){if(!G||!a)return;
   if(k==='vote')return doVote(a,v);
   if(k==='chat')return doChat(a,v);
   if(G.phase!=='play')return;
-  if(k==='freeze'){if(a.role!=='frost'||!a.alive||a.freezeCd>0)return;const t=nearestTarget(a);if(t)freezeAgent(a,t);}
+  if(k==='freeze'){if(a.role!=='frost'||!a.alive||a.freezeCd>0||a.vent>=0)return;const t=nearestTarget(a);if(t)freezeAgent(a,t);}
   else if(k==='power'){usePower(a);}
   else if(k==='report'){if(!a.alive)return;const ic=G.ice.find(i=>dist(i,a)<115);if(ic)startMeeting('ice',a,ic);}
   else if(k==='bell'){if(!a.alive||a.bells<=0||G.sab||dist(a,BELL)>100)return;a.bells--;startMeeting('bell',a,null);}
@@ -522,13 +529,18 @@ function act(a,k,v){if(!G||!a)return;
   else if(k==='fix'){if(!a.alive||!G.sab)return;const spot=G.sab.k==='boiler'?VALVE:HEATER;if(dist(a,spot)>100)return;endSab();pushFx('fixed');}
   else if(k==='sab'){if(a.role!=='frost'||!a.alive||G.sab||G.sabCd>0)return;if(v!=='blizzard'&&v!=='boiler')return;
     G.sab={k:v,t:v==='boiler'?45:30};pushFx('alarm');assignFixers();}
-  else if(k==='chim'){if(a.role!=='frost'||!a.alive)return;const c=CHIMNEYS.find(c=>dist(c,a)<75);if(!c)return;const to=CHIMNEYS[c.to];a.x=to.x;a.y=to.y+4;pushFx('hop',null,null,a.id);if(a.bot)a.bot.path=[];}}
+  else if(k==='chim'){if(a.role!=='frost'||!a.alive)return;
+    if(a.vent>=0){a.vent=-1;a.y+=2;pushFx('hop',a.x,a.y);return;}
+    const i=VENTS.findIndex(c=>dist(c,a)<70);if(i<0)return;
+    for(const w of G.agents)if(w!==a&&w.alive&&w.role==='crew'&&dist(w,a)<vision(w)*.6&&a.ef.inv<=0){w.sus[a.id]=(w.sus[a.id]||0)+70;w.saw=a.id;}
+    a.vent=i;a.x=VENTS[i].x;a.y=VENTS[i].y;a.ventT=G.t+.35;a.in.mx=a.in.my=0;pushFx('hop',a.x,a.y);if(a.bot)a.bot.path=[];}
+  else if(k==='ventgo'){if(a.vent<0||G.t<a.ventT)return;const n=VENTS.length;a.vent=(a.vent+(v===-1?n-1:1))%n;a.x=VENTS[a.vent].x;a.y=VENTS[a.vent].y;a.ventT=G.t+.35;pushFx('vslide',null,null,a.id);}}
 function assignFixers(){const spot=G.sab.k==='boiler'?VALVE:HEATER;
   const bots=G.agents.filter(a=>a.bot&&a.alive&&a.role==='crew').sort((p,q)=>dist(p,spot)-dist(q,spot));
   bots.slice(0,G.sab.k==='boiler'?2:1).forEach(a=>{a.bot.fixer=true;a.bot.path=[];a.bot.work=0;a.bot.wait=0;});}
 function freezeAgent(a,t){
   if(t.ef.plug>0){t.ef.plug=0;a.freezeCd=G.cd;G.clouds.push({x:(a.x+t.x)/2,y:(a.y+t.y)/2,t:G.t});pushFx('freeze',t.x,t.y);pushFx('block',null,null,t.id);
-    if(a.ef.inv<=0){t.sus[a.id]=(t.sus[a.id]||0)+80;t.saw=a.id;}return;}
+    if(a.ef.inv<=0){t.sus[a.id]=(t.sus[a.id]||0)+50;t.saw=a.id;}return;}
   t.alive=false;t.spirit=true;G.ice.push({x:t.x,y:t.y,col:t.col,look:look(t),id:t.id,room:roomIdx(t.x,t.y),t:G.t});
   a.freezeCd=G.cd;pushFx('freeze',t.x,t.y);G.clouds.push({x:(a.x+t.x)/2,y:(a.y+t.y)/2,t:G.t});
   for(const w of G.agents){if(w===a||w===t||!w.alive||w.role==='frost'||a.ef.inv>0||a.ef.fake>0)continue;
@@ -646,6 +658,11 @@ function choreBot(a,b,dt,real){
     else{const r=ROOMS[Math.random()*ROOMS.length|0];goTo(a,r.x+r.w/2+rnd(-60,60),r.y+r.h/2+rnd(-40,40));b.wait=rnd(.5,2.5);}}
   followPath(a,b);}
 function frostBot(a,b,dt,tick){
+  if(a.vent>=0){a.in.mx=a.in.my=0;b.ventW=(b.ventW||0)-dt;if(b.ventW>0)return;
+    if(b.ventHops>0){act(a,'ventgo',Math.random()<.5?1:-1);b.ventHops--;b.ventW=rnd(.5,1);return;}
+    if(!G.agents.some(o=>o!==a&&o.alive&&o.role==='crew'&&dist(o,a)<220)||(b.ventW<-6)){act(a,'chim');b.hop=false;b.path=[];}return;}
+  if(b.hop){const c=VENTS.find(c=>dist(c,a)<40);if(c&&G.agents.some(o=>o.alive&&o.role==='crew'&&dist(o,a)<vision(o)*.6)){b.hop=false;b.path=[];}else if(c){act(a,'chim');b.ventHops=1+(Math.random()*3|0);b.ventW=rnd(.4,.9);b.hop=false;return;}
+    if(b.path.length){followPath(a,b);return;}b.hop=false;}
   if(tick&&!G.sab&&G.sabCd<=0&&Math.random()<.025)act(a,'sab',Math.random()<.3?'boiler':'blizzard');
   if(b.chase>=0){const t=G.agents[b.chase];b.chaseT-=dt;
     if(!t.alive||b.chaseT<=0||a.freezeCd>0){b.chase=-1;b.path=[];}
@@ -664,14 +681,14 @@ function frostBot(a,b,dt,tick){
   choreBot(a,b,dt,false);}
 function afterFreeze(a,b){const c=CHIMNEYS.find(c=>dist(c,a)<200&&roomIdx(c.x,c.y)===roomIdx(a.x,a.y));
   b.taskIdx=-1;b.work=0;b.wait=0;
-  if(c&&Math.random()<.6){b.path=[{x:c.x,y:c.y+4}];b.hop=true;return;}
+  if(c&&Math.random()<.7){b.path=[{x:c.x,y:c.y}];b.hop=true;return;}
   const far=ROOMS.slice().sort((p,q)=>Math.hypot(q.x-a.x,q.y-a.y)-Math.hypot(p.x-a.x,p.y-a.y))[Math.random()*2|0];goTo(a,far.x+far.w/2,far.y+far.h/2);}
 
 /* ---------- Views (what each player is allowed to see) ---------- */
 function viewFor(a){const fr=a.role==='frost',over=G.phase==='over',seeSp=!a.alive||over;
   const v={ph:G.phase,me:a.id,role:a.role,al:a.alive?1:0,n:G.agents.length,
     cl:G.agents.map(b=>look(b)),
-    p:G.agents.filter(b=>b===a||seeSp||(b.alive&&b.ef.inv<=0)).map(b=>[b.id,Math.round(b.x),Math.round(b.y),b.alive?0:(1),b.face,b.moving?1:0,((fr||over)&&b.role==='frost')?1:0,(b.ef.spd>0?1:0)|(b.ef.plug>0?2:0)|(b.ef.inv>0?4:0)|(b.ef.fake>0?8:0)]),
+    p:G.agents.filter(b=>b===a||seeSp||(b.alive&&b.ef.inv<=0&&(b.vent<0||(fr&&b.role==='frost')))).map(b=>[b.id,Math.round(b.x),Math.round(b.y),b.alive?0:(1),b.face,b.moving?1:0,((fr||over)&&b.role==='frost')?1:0,(b.ef.spd>0?1:0)|(b.ef.plug>0?2:0)|(b.ef.inv>0?4:0)|(b.ef.fake>0?8:0)|(b.vent>=0?16:0)]),vt:a.vent,
     po:G.pwOn,bx:G.boxes.map(q=>[Math.round(q.x),Math.round(q.y)]),pw:a.pw||0,ef:[Math.ceil(a.ef.inv),Math.ceil(a.ef.spd),Math.ceil(a.ef.plug),Math.ceil(a.ef.eye),Math.ceil(a.ef.fake)],
     ice:G.ice.map(i=>[Math.round(i.x),Math.round(i.y),i.id]),sk:G.clouds.filter(k=>G.t-k.t<4).map(k=>[Math.round(k.x),Math.round(k.y),Math.round((G.t-k.t)*10)/10]),
     tk:a.tasks.map(t=>[t.st,t.done?1:0]),bar:Math.round(taskProg()*1000)/1000,
@@ -694,6 +711,7 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;co
   if(e.repeat)return;
   if(k==='escape'){if(mini)closeMini();hide('sabScr');}
   if(!curView||curView.ph!=='play'||mini)return;
+  if(curView.vt>=0){if(['arrowright','d','arrowup','w'].includes(k)){sendAct('ventgo',1);return;}if(['arrowleft','a','arrowdown','s'].includes(k)){sendAct('ventgo',-1);return;}}
   if(k==='e'||k===' ')pressUse();else if(k==='r')pressReport();else if(k==='q')pressFreeze();else if(k==='f')pressSab();else if(k==='c')pressChim();else if(k==='p'||k==='g')pressPow();else if(k==='m')mapOn=!mapOn;});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 let stick={on:false,id:null,x:0,y:0};
@@ -732,9 +750,9 @@ function pressChim(){if(nearChim())sendAct('chim');else SND.nope();}
 function canReport(){const V=curView,me=myPos();return V&&me&&V.al&&V.ph==='play'&&V.ice.some(i=>Math.hypot(i[0]-me.x,i[1]-me.y)<105);}
 function canFreeze(){const V=curView,me=myPos();if(!V||!me||V.role!=='frost'||!V.al||V.fc>0||V.ph!=='play')return false;
   return V.p.some(q=>q[0]!==V.me&&q[3]===0&&!q[6]&&!(q[7]&4)&&Math.hypot(pos[q[0]]?pos[q[0]].x-me.x:q[1]-me.x,pos[q[0]]?pos[q[0]].y-me.y:q[2]-me.y)<82);}
-function nearChim(){const V=curView,me=myPos();return V&&me&&V.role==='frost'&&V.al&&V.ph==='play'&&CHIMNEYS.some(c=>dist(c,me)<70);}
+function nearChim(){const V=curView,me=myPos();return V&&me&&V.role==='frost'&&V.al&&V.ph==='play'&&(V.vt>=0||VENTS.some(c=>dist(c,me)<70));}
 const bind=(id,f)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();ac();f();});};
-bind('bUse',pressUse);bind('bReport',pressReport);bind('bFreeze',pressFreeze);bind('bSab',pressSab);bind('bChim',pressChim);bind('bPow',pressPow);
+bind('bUse',pressUse);bind('bReport',pressReport);bind('bFreeze',pressFreeze);bind('bSab',pressSab);bind('bChim',pressChim);bind('bPow',pressPow);bind('bVentNext',()=>sendAct('ventgo',1));
 $('sabBliz').onclick=()=>{sendAct('sab','blizzard');hide('sabScr');};
 $('sabBoil').onclick=()=>{sendAct('sab','boiler');hide('sabScr');};
 $('sabClose').onclick=()=>hide('sabScr');
@@ -824,7 +842,7 @@ function netDrop(conn){if(!net||net.role!=='host')return;const i=net.players.fin
   if(G){const a=G.agents.find(x=>x.ctrl==='net'&&x.slot===pl.slot);if(a){a.ctrl='bot';a.bot=newBot();a.in.mx=a.in.my=0;}}
   if(!net.started)netLobby();}
 let netT=0;
-function netTick(dt){if(!net||net.role!=='host'||!G)return;netT+=dt;if(netT<1/15)return;netT=0;
+function netTick(dt){if(!net||net.role!=='host'||!G)return;netT+=dt;if(netT<1/20)return;netT=0;
   for(const p of net.players){if(!p.conn.open)continue;const a=G.agents.find(x=>x.ctrl==='net'&&x.slot===p.slot);if(!a)continue;try{p.conn.send({t:'v',v:viewFor(a)});}catch(e){}}}
 function netJoinScreen(){netClose();mode='menu';netShow('client');$('joinStatus').textContent='';const ci=$('codeIn');ci.value='';setTimeout(()=>ci.focus(),50);}
 function netJoin(){const code=$('codeIn').value.toUpperCase().trim();const st=$('joinStatus');
@@ -914,7 +932,7 @@ let toastT=0;function toast(s){const e=$('toast');e.textContent=s;e.style.displa
 function showRole(){const V=curView;const fr=V.role==='frost';
   $('roleTitle').textContent=fr?'You are the STINKER 💨':'You are on the TEAM 🏀';$('roleTitle').style.color=fr?'#5a9a1a':'#2b7bff';
   previewTo($('roleCv'),V.cl[V.me]);
-  let t=fr?'Sneak up on players and fart on them so they faint. Pretend to do chores so nobody suspects you! Watch out: the team has power-ups, and you can\'t use them.':`Do your chores and find out who is farting. There ${V.nf>1?'are '+V.nf+' sneaky Stinkers':'is 1 sneaky Stinker'} at camp!`;
+  let t=fr?'Sneak up on players and fart on them so they faint. Pretend to do chores so nobody suspects you! Use the vents 🕳️ to sneak around. Watch out: the team has power-ups, and you can\'t use them.':`Do your chores and find out who is farting. There ${V.nf>1?'are '+V.nf+' sneaky Stinkers':'is 1 sneaky Stinker'} at camp!`;
   if(fr&&V.team.length>1)t+=' Your Stinker buddy: '+V.team.filter(i=>i!==V.me).map(nameOf).join(', ')+'.';
   $('roleTxt').textContent=t;show('roleScr');}
 let hudKey='';
@@ -929,10 +947,11 @@ function updateHud(){const V=curView;$('barFill').style.width=(V.bar*100)+'%';
   const u=useTarget();$('bUse').classList.toggle('off',!u);
   $('useIc').textContent=u?(u.k==='bell'?'📣':u.k==='fix'?'🔧':STATIONS[u.st].ic):'✋';$('useTx').textContent=u?(u.k==='bell'?'HUDDLE':u.k==='fix'?'FIX':'CHORE'):'USE';
   $('bReport').classList.toggle('off',!canReport());$('bReport').classList.toggle('hide',!V.al);
-  const fb=$('bFreeze');fb.classList.toggle('hide',!fr||!V.al);fb.classList.toggle('off',!canFreeze());
+  const fb=$('bFreeze');fb.classList.toggle('off',!canFreeze());
   let cdEl=fb.querySelector('.cd');if(V.fc>0){if(!cdEl){cdEl=document.createElement('span');cdEl.className='cd';fb.appendChild(cdEl);}cdEl.textContent=V.fc;}else if(cdEl)cdEl.remove();
   const sb=$('bSab');sb.classList.toggle('hide',!fr||!V.al);sb.classList.toggle('off',!!V.sab||V.sc>0);
-  $('bChim').classList.toggle('hide',!fr||!V.al||!nearChim());
+  $('bChim').classList.toggle('hide',!fr||!V.al||!nearChim());$('ventTx').textContent=V.vt>=0?'HOP OUT':'VENT';$('ventIc').textContent=V.vt>=0?'⬆️':'🕳️';
+  $('bVentNext').classList.toggle('hide',!(V.vt>=0));$('bFreeze').classList.toggle('hide',!fr||!V.al||V.vt>=0);
   const pb=$('bPow'),P=V.pw&&POWERS[V.pw];pb.classList.toggle('hide',fr||!V.al||!V.po);pb.classList.toggle('off',!P);pb.classList.toggle('ready',!!P);
   $('powIc').textContent=P?P.ic:'🎁';$('powTx').textContent=P?P.n.split(' ')[0].toUpperCase():'POWER';
   const names=['inv','spd','plug','eye','fake'];let eh='';(V.ef||[]).forEach((s,i)=>{if(s>0){const Q=POWERS[names[i]];eh+=`<span>${Q.ic} ${Q.n} ${s}s</span>`;}});
@@ -1020,9 +1039,9 @@ const worldCv=document.createElement('canvas');worldCv.width=WORLD_W;worldCv.hei
   c.fillStyle='#7a8494';rr(c,1150,1190,100,120,30);c.fill();c.fillStyle='#9aa4b4';rr(c,1160,1198,80,104,26);c.fill();c.fillStyle='#ff7a2a';el(c,1200,1280,16,10);
   c.strokeStyle='#6a7484';c.lineWidth=10;c.beginPath();c.moveTo(1250,1220);c.lineTo(1390,1220);c.moveTo(1150,1240);c.lineTo(1010,1240);c.stroke();
   // chimneys (brick fireplaces)
-  for(const ch of CHIMNEYS){c.fillStyle='#a8452e';rr(c,ch.x-26,ch.y-30,52,42,6);c.fill();c.strokeStyle='#7a2e1e';c.lineWidth=2;
-    for(let yy=ch.y-30;yy<ch.y+12;yy+=10){c.beginPath();c.moveTo(ch.x-26,yy);c.lineTo(ch.x+26,yy);c.stroke();}
-    c.fillStyle='#1a1010';rr(c,ch.x-14,ch.y-14,28,26,10);c.fill();}
+  for(const v of VENTS){c.fillStyle='rgba(0,0,0,.25)';rr(c,v.x-27,v.y-15,56,34,7);c.fill();c.fillStyle='#8a93a3';rr(c,v.x-28,v.y-18,56,34,7);c.fill();
+    c.fillStyle='#2a2f3a';rr(c,v.x-23,v.y-13,46,24,4);c.fill();c.fillStyle='#a9b2c2';for(let i=0;i<5;i++)c.fillRect(v.x-22,v.y-11+i*5,44,2.2);
+    c.fillStyle='#5c6474';for(const [dx,dy] of [[-25,-15],[25,-15],[-25,13],[25,13]])el(c,v.x+dx,v.y+dy,1.8,1.8);}
 })();
 let snow=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:rnd(.4,1),r:rnd(1,3)}));
 function drawSnow(t,heavy){ctx.fillStyle='rgba(255,255,255,.8)';const n=heavy?snow.length:45;
@@ -1031,13 +1050,16 @@ function drawMenuBg(t){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(
   ctx.fillStyle='#e8f2ff';ctx.beginPath();ctx.moveTo(0,H*.75);for(let x=0;x<=W;x+=40)ctx.lineTo(x,H*.75-Math.sin(x*.006)*40-Math.sin(x*.017)*14);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
   for(let i=0;i<7;i++){const x=((t*40+i*W/6)%(W+120))-60,y=H*.75-Math.sin(x*.006)*40-Math.sin(x*.017)*14+20;drawPlayer(ctx,x,y,[i%10,i%8,i%5,i%3===0?1:0],{s:1.4,moving:true,t:t+i,face:1});}
   drawSnow(t,false);}
+let fogCv=null;function fogSprite(){if(fogCv)return fogCv;fogCv=document.createElement('canvas');fogCv.width=fogCv.height=256;const c=fogCv.getContext('2d');
+  const g=c.createRadialGradient(128,128,128*.7,128,128,128);g.addColorStop(0,'rgba(8,14,36,0)');g.addColorStop(1,'rgba(8,14,36,.93)');c.fillStyle=g;c.fillRect(0,0,256,256);return fogCv;}
 function render(t){const V=curView;ctx.setTransform(DPR,0,0,DPR,0,0);
   if(!V||mode==='menu'&&!G){drawMenuBg(t);return;}
   const me=pos[V.me]||{x:BELL.x,y:BELL.y};
   const S=Math.max(.55,Math.min(1.35,Math.min(W,H)/620));
   ctx.fillStyle='#16244d';ctx.fillRect(0,0,W,H);
   ctx.setTransform(DPR*S,0,0,DPR*S,DPR*(W/2-me.x*S),DPR*(H/2-me.y*S));
-  ctx.drawImage(worldCv,0,0);
+  {let sx=Math.max(0,Math.floor(me.x-W/2/S-2)),sy=Math.max(0,Math.floor(me.y-H/2/S-2));const sw=Math.min(WORLD_W-sx,Math.ceil(W/S+4)),sh=Math.min(WORLD_H-sy,Math.ceil(H/S+4));
+   if(sw>0&&sh>0)ctx.drawImage(worldCv,sx,sy,sw,sh,sx,sy,sw,sh);}
   const fr=V.role==='frost';const spirit=!V.al;const over=V.ph==='over';
   const R=over||spirit||(V.ef&&V.ef[3]>0)?99999:fr?380:(V.sab&&V.sab[0]==='blizzard'?125:280);
   const seen=(x,y)=>Math.hypot(x-me.x,y-me.y)<R+30;
@@ -1061,6 +1083,10 @@ function render(t){const V=curView;ctx.setTransform(DPR,0,0,DPR,0,0);
   for(const i of V.ice)if(seen(i[0],i[1]))items.push({y:i[1],d:()=>drawIceBlock(ctx,i[0],i[1],V.cl[i[2]],t)});
   for(const q of V.p){const p=pos[q[0]];if(!p)continue;const isMe=q[0]===V.me;if(!isMe&&!seen(p.x,p.y))continue;
     const fl=q[7]||0,inv=fl&4,fake=fl&8&&q[3]===0;
+    if(fl&16){items.push({y:p.y,d:()=>{ctx.fillStyle='#fff';const bl=Math.sin(t*3+q[0])>.93?1:4;el(ctx,p.x-7,p.y-1,4,bl);el(ctx,p.x+7,p.y-1,4,bl);ctx.fillStyle='#111';el(ctx,p.x-6,p.y-1,2,Math.min(2,bl));el(ctx,p.x+8,p.y-1,2,Math.min(2,bl));
+      if(isMe){ctx.font='bold 12px Verdana,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';const s='In the '+VENTS[V.vt].n+' vent';ctx.strokeText(s,p.x,p.y-30);ctx.fillStyle='#ffe36a';ctx.fillText(s,p.x,p.y-30);
+        const nx=VENTS[(V.vt+1)%VENTS.length],pv=VENTS[(V.vt+VENTS.length-1)%VENTS.length];ctx.strokeStyle='rgba(255,230,100,.8)';ctx.lineWidth=4;ctx.setLineDash([10,10]);ctx.lineDashOffset=-t*30;
+        for(const o of [nx,pv]){const dx=o.x-p.x,dy=o.y-p.y,dd=Math.hypot(dx,dy);ctx.beginPath();ctx.moveTo(p.x+dx/dd*40,p.y+dy/dd*40);ctx.lineTo(p.x+dx/dd*140,p.y+dy/dd*140);ctx.stroke();}ctx.setLineDash([]);}}});continue;}
     items.push({y:p.y,d:()=>{
       if(fl&1&&q[5]){for(let s=1;s<4;s++){ctx.globalAlpha=.18/s;drawPlayer(ctx,p.x-q[4]*s*14,p.y,V.cl[q[0]],{face:q[4],moving:true,t:t+q[0]});}ctx.globalAlpha=1;}
       drawPlayer(ctx,p.x,p.y,V.cl[q[0]],{face:q[4],moving:!!q[5],t:t+q[0],spirit:q[3]===1||fake,alpha:q[3]===1||fake?.6:inv?.3:1});
@@ -1074,8 +1100,9 @@ function render(t){const V=curView;ctx.setTransform(DPR,0,0,DPR,0,0);
     ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.globalAlpha=al;ctx.fillText('💨',k[0],k[1]-70-age*14);ctx.globalAlpha=1;}
   // fog of vision
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  if(R<99999){const cx=W/2,cy=H/2,rr2=R*S;const g=ctx.createRadialGradient(cx,cy,rr2*.7,cx,cy,rr2);g.addColorStop(0,'rgba(8,14,36,0)');g.addColorStop(1,'rgba(8,14,36,.93)');
-    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+  if(R<99999){const cx=W/2,cy=H/2,rr2=R*S,x0=cx-rr2,y0=cy-rr2,d=rr2*2;ctx.drawImage(fogSprite(),x0,y0,d,d);
+    ctx.fillStyle='rgba(8,14,36,.93)';if(y0>0)ctx.fillRect(0,0,W,Math.ceil(y0));if(y0+d<H)ctx.fillRect(0,Math.floor(y0+d),W,H-Math.floor(y0+d));
+    const yt=Math.max(0,Math.ceil(y0)),yb=Math.min(H,Math.floor(y0+d));if(x0>0)ctx.fillRect(0,yt,Math.ceil(x0),yb-yt);if(x0+d<W)ctx.fillRect(Math.floor(x0+d),yt,W-Math.floor(x0+d),yb-yt);}
   else if(spirit&&!over){ctx.fillStyle='rgba(170,255,170,.1)';ctx.fillRect(0,0,W,H);}
   if(V.sab&&V.sab[0]==='blizzard'){ctx.fillStyle=`rgba(110,190,40,${.22+.05*Math.sin(t*2)})`;ctx.fillRect(0,0,W,H);ctx.font='26px sans-serif';ctx.globalAlpha=.5;for(let i=0;i<8;i++)ctx.fillText('💨',(i*173+t*40)%W,(i*97+Math.sin(t+i)*30+H)%H);ctx.globalAlpha=1;}
   drawSnow(t,false);
@@ -1106,13 +1133,15 @@ function drawEject(t){const V=curView;if(!V||!V.ej)return;const e=V.ej;const c=$
   $('ejectTxt').innerHTML=txt+(el2>1.2?`<div style="font-size:13px;font-weight:normal;opacity:.8;margin-top:6px">Votes: ${tl}</div>`:'');}
 
 /* ---------- Main loop ---------- */
-let last=performance.now(),acc=0;
+let last=performance.now(),acc=0,perfT=0,perfN=0;
+function perfWatch(dt){if(!curView||curView.ph!=='play'||document.hidden){perfT=perfN=0;return;}perfT+=dt;perfN++;
+  if(perfN>=90){if(perfT/perfN>1/42&&qLevel<QUAL.length-1){qLevel++;resize();}perfT=perfN=0;}}
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const t=now/1000;
   try{
     applyMove();
     if(G&&mode!=='client'){acc+=dt;let n=0;while(acc>=1/60&&n<8){simStep(1/60);acc-=1/60;n++;}if(n>=8)acc=0;const a=meAgent();if(a)curView=viewFor(a);netTick(dt);}
     if(mode==='client'&&curView&&lastViewT&&now-lastViewT>6000){lastViewT=0;netLost('Lost the connection to the room.');}
-    updatePos();handleView();render(t);if(curView&&curView.ph==='eject')drawEject(t);
+    perfWatch(dt);updatePos();handleView();render(t);if(curView&&curView.ph==='eject')drawEject(t);
   }catch(err){console.error(err);}
   requestAnimationFrame(frame);}
 buildMenu();requestAnimationFrame(frame);
