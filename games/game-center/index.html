@@ -503,7 +503,7 @@ function setupTouch(){const t=G.t;const show=isTouch;$('#touch').classList.toggl
 let G=null;
 function DM(){return[.82,1,1.2][G.d]}
 function invuln(){return G.hurtT>0||G.P.shield>0||G.P.giant>0}
-function hurt(x,y){if(invuln()||G.over)return false;G.lives--;G.hurtT=1.6;G.shake=12;sfx('hurt');burst(x,y,'#ff5b5b',14);if(G.lives<=0)endGame(false);return true}
+function hurt(x,y){if(invuln()||G.over)return false;G.lives--;G.hurtT=1.6;G.shake=12;sfx('hurt');burst(x,y,'#ffd43b',14);if(G.lives<=0)endGame(false);return true}
 function addScore(n,x,y){const v=n*(G.P.lucky>0?2:1);G.score+=v;if(x!=null)floatT(x,y,'+'+v,G.P.lucky>0?'#7dff6b':'#ffe14d')}
 function collect(p,x,y){if(p.k==='item'){G.got++;addScore(10,x,y);sfx('coin');burst(x,y,'#ffe14d',8)}else power(p.p,x,y)}
 function power(p,x,y){sfx('pow');burst(x,y,'#7be3ff',16);floatT(x,y-20,POWERS[p].ic+' '+POWERS[p].n+'!','#7be3ff');if(p==='life')G.lives=Math.min(9,G.lives+1);else G.P[p]=p==='slow'?6:8}
@@ -846,6 +846,6 @@ function checkHash(){const m=location.hash.match(/#g=([A-Za-z0-9_\-]+)/);if(!m)r
 checkHash();
 window.GC={parse:parseIdea,start:startGame,go,get G(){return G},ENG,SAVE,encodeCfg,decodeCfg,surprise,god(){G.P.shield=999},setCur};
 </script>
-<script src="/online.js?v=2" defer></script>
+<script src="/online.js?v=3" defer></script>
 </body>
 </html>
