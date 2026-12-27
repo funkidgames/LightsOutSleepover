@@ -97,7 +97,6 @@
     <div style="margin-top:8px;font-weight:bold;color:#c9d6ff;font-size:13px;letter-spacing:1px">DIFFICULTY</div>
     <div class="row" id="diffRow" style="margin-top:6px"></div>
     <div class="sub" id="diffInfo" style="font-size:13px;margin:6px 0 0"></div>
-    <div class="row" style="margin-top:8px"><button class="seg" id="bloodBtn"></button></div>
     <button class="big" id="playBtn">▶ PLAY</button><br>
     <button class="btn2" id="shopBtn">🛒 Shop</button>
     <button class="btn2" id="howBtn">❓ How to play</button>
@@ -110,7 +109,7 @@
       <b>Shield robbers:</b> some robbers carry a shield. Hit the shield until it breaks (the number on it shows how many hits are left), then hit them once more.<br>
       <b>Wind:</b> in later levels the wind pushes your shot. Aim into the wind using the little marks in the scope.<br>
       <b>Coins:</b> win a level to earn coins (Hard gives the most!). Spend them in the Shop on new snipers and skins.<br>
-      Robbers you hit get knocked out and taken away by the police. 🚓 Don't want blood? Turn <b>Blood splats</b> off on this screen.
+      Robbers you hit get knocked out and taken away by the police. 🚓
     </div>
     <div class="thanks">⭐ Shoutout to <b>Alessandro</b> and <b>Chris</b>, the best Rescue Squad helpers! ⭐</div>
   </div>
@@ -291,7 +290,7 @@ const LEVELS=[
 
 // ================== SAVE ==================
 const SKEY='theShot';
-let save={coins:0,diff:'normal',owned:{pip:1,classic:1},sniper:'pip',skin:'classic',blood:true,best:{easy:[],normal:[],hard:[]}};
+let save={coins:0,diff:'normal',owned:{pip:1,classic:1},sniper:'pip',skin:'classic',best:{easy:[],normal:[],hard:[]}};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s)save=Object.assign(save,s);}catch(e){}
 for(const d of DIFFS) if(!save.best[d.k]) save.best[d.k]=[];
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}}
@@ -483,11 +482,7 @@ function fire(){
   }
   if(where==='head'){bullseyes++;}
   hit.hp--;SFX.bonk();
-  if(save.blood){
-    for(let i=0;i<16;i++)parts.push({x:ix,y:iy,vx:(Math.random()-.5)*220+windPx()*3,vy:-40-Math.random()*170,life:.9,max:.9,type:'blood',r:2+Math.random()*3.5});
-    parts.push({x:ix,y:iy,vx:0,vy:0,life:.5,max:.5,type:'splat',r:16*hit.s});
-    hit.splats=(hit.splats||[]);hit.splats.push({x:(ix-px(hit))/hit.s,y:(iy-hit.y)/hit.s});
-  } else for(let i=0;i<8;i++)parts.push({x:ix,y:iy,vx:(Math.random()-.5)*200,vy:-50-Math.random()*150,life:.8,max:.8,type:'star'});
+  for(let i=0;i<14;i++)parts.push({x:ix,y:iy,vx:(Math.random()-.5)*240,vy:-50-Math.random()*170,life:.9,max:.9,type:'star'});
   if(hit.hp>0){hit.flinch=.5;SFX.hit();texts.push({x:px(hit),y:hit.y-130*hit.s,txt:'OOF! '+hit.hp+' more!',c:'#ffcf3f',life:1.2,max:1.2,size:28});
     if(hit.k==='boss'&&hit.hp===2){texts.push({x:px(hit),y:hit.y-170*hit.s,txt:'You can\'t stop ME!',c:'#ff8fab',life:1.5,max:1.5,size:22});}
     return;}
@@ -529,7 +524,7 @@ function update(dt){
     if(endTimer>0){endTimer-=dt;if(endTimer<=0)showResult();}
     updHud();
   }
-  for(const q of parts){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.type==='star'||q.type==='dust'||q.type==='blood'||q.type==='spark'||q.type==='shard')q.vy+=420*dt;if(q.type==='puff'){q.r+=dt*10;}}
+  for(const q of parts){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.type==='star'||q.type==='dust'||q.type==='spark'||q.type==='shard')q.vy+=420*dt;if(q.type==='puff'){q.r+=dt*10;}}
   parts=parts.filter(q=>q.life>0);
   for(const t of texts){t.life-=dt;t.y-=25*dt;}
   texts=texts.filter(t=>t.life>0);
@@ -702,7 +697,6 @@ function drawBad(p,walk){
     for(let c=0;c<cracks;c++){ctx.beginPath();const y0=-80+c*26;ctx.moveTo(-13,y0);ctx.lineTo(-4,y0+8);ctx.lineTo(2,y0+2);ctx.lineTo(12,y0+12);ctx.moveTo(-4,y0+8);ctx.lineTo(-6,y0+18);ctx.stroke();}
     ctx.restore();
   }
-  if(p.splats&&save.blood&&p.k!=='decoy'){ctx.fillStyle='#9e0f17';for(const sp of p.splats){ctx.beginPath();ctx.arc(sp.x,sp.y,3.5,0,7);ctx.arc(sp.x+2.5,sp.y+2.5,2,0,7);ctx.arc(sp.x-2.5,sp.y+2,1.6,0,7);ctx.fill();ctx.fillRect(sp.x-.8,sp.y,1.6,7);}}
   if(boss&&!ko){for(let i=0;i<3;i++){ctx.fillStyle=i<p.hp?'#ff4d6d':'#555';heart(-14+i*14,-122,5);}}
   if(alertT!==null&&!ko&&!p.clip){ctx.fillStyle='#ff3b4e';ctx.font='bold 20px Trebuchet MS, Verdana, sans-serif';ctx.textAlign='center';ctx.fillText('!',0,boss?-128:-108);}
 }
@@ -769,8 +763,6 @@ function drawWorld(scoped){
   for(const q of parts){const a=q.life/q.max;ctx.globalAlpha=Math.min(1,a*1.5);
     if(q.type==='puff'){ctx.fillStyle='#f4f4f4';ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill();}
     else if(q.type==='star'){ctx.fillStyle='#ffd43b';star(q.x,q.y,7);}
-    else if(q.type==='blood'){ctx.fillStyle='#c8102e';ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill();}
-    else if(q.type==='splat'){ctx.fillStyle='#c8102e';for(let k=0;k<7;k++){const a=k*0.9;ctx.beginPath();ctx.arc(q.x+Math.cos(a)*q.r*.6,q.y+Math.sin(a)*q.r*.6,q.r*(.25+.15*(k%3)),0,7);ctx.fill();}ctx.beginPath();ctx.arc(q.x,q.y,q.r*.55,0,7);ctx.fill();}
     else if(q.type==='spark'){ctx.fillStyle='#fff6a0';ctx.fillRect(q.x-2,q.y-2,4,4);}
     else if(q.type==='shard'){ctx.fillStyle='#8fb3d9';ctx.beginPath();ctx.moveTo(q.x,q.y-6);ctx.lineTo(q.x+5,q.y+4);ctx.lineTo(q.x-4,q.y+3);ctx.fill();}
     else if(q.type==='dust'){ctx.fillStyle='#b8a48a';ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill();}
@@ -910,9 +902,7 @@ function showOnly(id){['title','levels','brief','result','paused','shop'].forEac
   document.querySelectorAll('.coinN').forEach(e=>e.textContent=save.coins);
   $('back').classList.toggle('hidden',id===null);}
 
-function renderBlood(){$('bloodBtn').textContent=save.blood?'🩸 Blood splats: ON':'⭐ Blood splats: OFF';$('bloodBtn').classList.toggle('on',save.blood);}
-$('bloodBtn').onclick=()=>{save.blood=!save.blood;persist();renderBlood();};
-function renderDiff(){renderBlood();const r=$('diffRow');r.innerHTML='';DIFFS.forEach(d=>{const b=document.createElement('button');b.className='seg'+(save.diff===d.k?' on':'');b.textContent=d.name;b.onclick=()=>{save.diff=d.k;persist();renderDiff();};r.appendChild(b);});
+function renderDiff(){const r=$('diffRow');r.innerHTML='';DIFFS.forEach(d=>{const b=document.createElement('button');b.className='seg'+(save.diff===d.k?' on':'');b.textContent=d.name;b.onclick=()=>{save.diff=d.k;persist();renderDiff();};r.appendChild(b);});
   $('diffInfo').textContent=diff().info;}
 function unlocked(i){return i===0||(save.best[save.diff][i-1]||0)>0}
 function renderLevels(){const g=$('lvGrid');g.innerHTML='';$('lvDiff').textContent='Difficulty: '+diff().name;
