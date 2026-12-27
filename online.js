@@ -68,6 +68,18 @@
   }
 
   function show(data) {
+    if (navigator.onLine === false || (data && data.offline)) { // no internet: say the games still work
+      if (badge) badge.style.display = 'none';
+      if (bar) {
+        numEl.style.display = 'none';
+        bar.querySelector('.fko-dot').style.display = 'none';
+        bar.querySelector('.fko-lbl').textContent = '📴 No internet? No problem! Your saved games still work.';
+        topEl.innerHTML = '';
+        bar.style.display = 'flex';
+      }
+      return;
+    }
+    if (bar) bar.querySelector('.fko-dot').style.display = '';
     if (!data || !data.ok) {
       if (badge) badge.style.display = 'none';
       if (bar) { // hub: show a friendly placeholder until the counter is switched on
@@ -109,6 +121,7 @@
   var busy = false;
   function beat() {
     if (busy) return;
+    if (navigator.onLine === false) { show(null); return; }
     busy = true;
     var url = '/api/online?id=' + id + '&page=' + encodeURIComponent(page) + (isHub ? '&detail=1' : '');
     fetch(url, { cache: 'no-store' })
@@ -123,6 +136,30 @@
     beat();
     setInterval(beat, BEAT);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) beat(); });
+    window.addEventListener('online', beat);
+    window.addEventListener('offline', beat);
+  }
+
+  // Offline play: a service worker (/sw.js) saves the hub and every game on this device.
+  function toast(msg) {
+    var t = document.createElement('div');
+    t.textContent = msg;
+    t.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;background:#1f1a3f;color:#f4f0ff;' +
+      'border:2px solid #7be36b;border-radius:14px;padding:10px 16px;font:bold 15px "Trebuchet MS",Verdana,system-ui,sans-serif;' +
+      'box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:90vw;text-align:center';
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 6000);
+  }
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    var hadHelper = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'funkid-offline-ready' && !hadHelper && isHub) {
+        toast('✅ All games saved! FunKid Games now works without internet.');
+      }
+    });
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    });
   }
   window.FunKidOnline = { beat: beat, id: id, page: page };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
