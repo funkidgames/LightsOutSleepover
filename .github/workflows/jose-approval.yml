@@ -1,0 +1,42 @@
+name: Jose's approval
+run-name: "Approve PR #${{ github.event.pull_request.number }}: ${{ github.event.pull_request.title }}"
+
+# Every pull request to main waits here until Jose presses "Approve and deploy".
+# The wait comes from the "jose-approval" environment (Settings > Environments),
+# which must list Jose as a required reviewer.
+#
+# pull_request_target runs the copy of this file that is already on main, so a
+# pull request can't change its own approval step. Never check out or run the
+# pull request's code in this workflow.
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  actions: read
+
+# New commits need a new approval, so drop the wait for the older ones.
+concurrency:
+  group: jose-approval-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  approval:
+    name: Jose's approval
+    runs-on: ubuntu-latest
+    environment: jose-approval
+    steps:
+      # GitHub creates a missing environment with no reviewers, which would let
+      # everything through. Fail instead if nobody was asked to approve.
+      - name: Check that an approval was required
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/jose-approval" \
+            --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[].reviewer.login] | join(" ")')
+          if [ "$reviewers" != "josehreyes" ]; then
+            echo "::error::The jose-approval environment must have josehreyes as its only required reviewer."
+            exit 1
+          fi
+          echo "Approved by Jose."
