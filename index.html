@@ -31,6 +31,10 @@
     filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
   .site-logo{display:block;width:min(92vw, 620px);height:auto;margin:0 auto 14px;border-radius:28px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
   header p{color:var(--muted);font-size:18px;margin:14px 0 0}
+  .chat-btn{display:inline-flex;align-items:center;gap:10px;margin-top:16px;padding:10px 20px 10px 10px;border-radius:999px;background:var(--accent);color:#2a1a00;
+    font-weight:900;font-size:18px;text-decoration:none;box-shadow:0 4px 0 #a07800,0 10px 24px rgba(0,0,0,.4);transition:transform .15s}
+  .chat-btn:hover{transform:translateY(-3px) scale(1.03)}
+  .chat-btn .cb-av{width:38px;height:38px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px}
   .grid{max-width:1040px;margin:26px auto 40px;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fit, minmax(290px, 1fr));gap:24px;position:relative}
   .game{display:block;text-decoration:none;color:inherit;border-radius:22px;overflow:hidden;background:#1f1a3f;
     box-shadow:0 14px 34px rgba(0,0,0,.45);transition:transform .18s, box-shadow .18s;outline:none}
@@ -217,6 +221,8 @@
   .t-emp .title{position:absolute;top:14px;left:16px;font-weight:900;font-size:30px;line-height:1;color:#fff;text-shadow:0 3px 0 #4a1405;letter-spacing:1px}
   .t-emp .title span{display:block;font-size:15px;color:#fff;letter-spacing:0;margin-top:4px}
   .t-froze{background:linear-gradient(180deg,#14306e 0%,#2f6fd6 55%,#bfe4ff)}
+  .t-beat{background:linear-gradient(180deg,#0a0d3a 0%,#3d0d62)}
+  .t-beat .new{position:absolute;right:14px;bottom:14px;background:#ff5fd2;color:#fff;font-weight:900;font-size:13px;padding:5px 10px;border-radius:999px;transform:rotate(4deg)}
   .t-froze .new{position:absolute;right:14px;bottom:14px;background:#ff8a1f;color:#fff;font-weight:900;font-size:13px;padding:5px 10px;border-radius:999px;transform:rotate(4deg)}
   .t-froze .ic{position:absolute;font-size:40px;animation:bob 1.4s ease-in-out infinite}
   .t-froze .title{position:absolute;top:14px;left:16px;font-weight:900;font-size:30px;line-height:1;color:#fff;text-shadow:0 3px 0 #0a1f4a;letter-spacing:1px}
@@ -233,10 +239,57 @@
 <header>
   <img class="site-logo" src="/logo.png?v=monkey" alt="Fun Kid Games monkey logo">
   <h1 class="logo">FunKid Games</h1>
-  <p>Pick a game and press play. No downloads, no sign-up. 🎮</p>
+  <p>Pick a game and press play. No downloads needed. 🎮</p>
+  <a class="chat-btn" id="chatBtn" href="/chat/"><span class="cb-av" id="chatAv">💬</span><span id="chatLbl">Make an account · Chat &amp; Friends</span></a>
 </header>
+<script>
+/* Show the player's username on the Chat & Friends button when they have an account (saved in this browser only). */
+(function(){try{var o=JSON.parse(localStorage.getItem('fkAccount')||'null');if(!o||!o.me)return;
+  var A=['Happy','Speedy','Super','Mighty','Sparkly','Bouncy','Brave','Clever','Cosmic','Fuzzy','Giggly','Jolly','Lucky','Ninja','Rocket','Silly','Sneaky','Sunny','Turbo','Zippy','Epic','Frosty','Golden','Hyper','Laser','Magic','Pixel','Rainbow','Shiny','Thunder','Wacky','Wild','Chill','Comet','Dizzy','Electric','Fluffy','Groovy','Neon','Stormy'];
+  var N=['Panda','Tiger','Dragon','Penguin','Fox','Otter','Koala','Dolphin','Falcon','Llama','Monkey','Owl','Puppy','Kitten','Bunny','Shark','Turtle','Unicorn','Yeti','Robot','Taco','Pickle','Rocket','Wizard','Ninja','Comet','Cactus','Donut','Waffle','Pancake','Narwhal','Hamster','Gecko','Moose','Badger','Sloth','Raccoon','Meteor','Gamer','Champ'];
+  var V=['🐵','🐼','🐯','🦊','🐸','🐧','🐨','🦁','🐶','🐱','🐰','🐻','🦄','🐲','🐙','🦖','🐢','🦉','🐬','🦈','🤖','👽','🦕','🐹'];
+  var m=o.me;if(!A[m.a]||!N[m.b]||!V[m.av])return;
+  document.getElementById('chatAv').textContent=V[m.av];
+  document.getElementById('chatLbl').textContent=A[m.a]+N[m.b]+(m.n?m.n:'')+' · Chat & Friends';}catch(e){}})();
+</script>
 
 <main class="grid">
+  <a class="game" href="/games/farter-farted/">
+    <div class="thumb t-froze">
+      <img class="shot" src="/thumbs/farter-farted.jpg?v=1" alt="Farter Farted game picture" loading="lazy" width="640" height="400">
+      <span class="new">NEW!</span>
+    </div>
+    <div class="info">
+      <span class="play">Play ▶</span>
+      <h2>Farter Farted</h2>
+      <p>The Stinker is back at Snowpeak Hoops Camp, but this time the team has power-ups! Grab the glowing gift boxes to turn invisible so the Stinker can't find you, run super fast in Speed Sneakers, block a fart with a Nose Plug, or use Super Sight to see the whole camp. But the Stinker can sneak through secret vents! Do your chores, find out who farted, and vote them down the mountain. Play with bots or make an online room with friends.</p>
+      <div class="tags"><span class="tag">🕵️ Mystery</span><span class="tag">🎁 Power-ups</span><span class="tag">🌐 Online rooms</span></div>
+    </div>
+  </a>
+  <a class="game" href="/games/car-crash-rumble/">
+    <div class="thumb t-car">
+      <img class="shot" src="/thumbs/car-crash-rumble.jpg?v=1" alt="Car Crash Rumble game picture" loading="lazy" width="640" height="400">
+      <span class="new">NEW!</span>
+    </div>
+    <div class="info">
+      <span class="play">Play ▶</span>
+      <h2>Car Crash Rumble</h2>
+      <p>Rocket cars meet a giant soccer ball in a 3D stadium! Drive the Stallion GT muscle car, the Vortex V12 supercar, the Ridgeback 4x4 pickup and more. Boost, jump, double jump and flip into the ball, fly through the air, and drive right up the walls and onto the ceiling. Play 1 vs 1 up to 3 vs 3 against bots, with a friend on the same screen, or online with a room code. Win coins to unlock paints, wheels, boost trails and silly car toppers.</p>
+      <div class="tags"><span class="tag">🚗 3D cars</span><span class="tag">⚽ Car soccer</span><span class="tag">🌐 Online</span></div>
+    </div>
+  </a>
+  <a class="game" href="/games/beat-bounce/">
+    <div class="thumb t-beat">
+      <img class="shot" src="/thumbs/beat-bounce.jpg?v=3" alt="Beat Bounce game picture" loading="lazy" width="640" height="400">
+      <span class="new">NEW!</span>
+    </div>
+    <div class="info">
+      <span class="play">Play ▶</span>
+      <h2>Beat Bounce</h2>
+      <p>Jump to the beat in a glowing neon world! Your bouncy pentagon races through 10 music levels, including 4 advanced ones, so tap to hop over spikes right on the beat. Bounce on pads, tap jump rings in mid-air, flip gravity with green rings, zoom through speed gates and fly a rocket between pillars. Grab the 3 hidden stars in each level to unlock new colors, shapes, faces and rainbow trails. Stuck? Practice mode saves checkpoints so you can learn every level.</p>
+      <div class="tags"><span class="tag">🎵 Rhythm</span><span class="tag">🚀 Rocket flying</span><span class="tag">🎨 Skins</span></div>
+    </div>
+  </a>
   <a class="game" href="/games/lights-out-sleepover-2/">
     <div class="thumb t-sleep">
       <img class="shot" src="/thumbs/lights-out-sleepover-2.jpg?v=1" alt="Lights Out Sleepover 2 game picture" loading="lazy" width="640" height="400">
@@ -245,7 +298,7 @@
     <div class="info">
       <span class="play">Play ▶</span>
       <h2>Lights Out Sleepover 2: Ghost Hunters</h2>
-      <p>The goo is back, and this time you fight back! See through your own eyes in a real 3D world as you team up with Maya, Sam and Leo, the Lights Out Ghost Hunters. Your friends start in their own rooms. If one gets slimed, a secret passage opens and you race in to heal them! Splat goo blobs, goofy goo zombies, goo bats, goo knights and brutes across 8 levels, beat the giant Goo Queen, then storm the castle of the Goo King. Collect gems to buy new weapons like the Sparkle Shotgun and Mega Moon Beam, and upgrade your gear and your team.</p>
+      <p>The goo is back, and this time you fight back! See through your own eyes in a real 3D world as you team up with Maya, Sam and Leo, the Lights Out Ghost Hunters. Your friends start in their own rooms. If one gets slimed, a secret passage opens and you race in to heal them! Splat goo blobs, goofy goo zombies, goo bats, goo knights and brutes across 11 levels, from the dark school to a goo carnival, a midnight mall and a frozen lake. Beat the giant Goo Queen, then storm the castle of the Goo King. Collect gems to buy new weapons like the Sparkle Shotgun and Mega Moon Beam, and upgrade your gear and your team.</p>
       <div class="tags"><span class="tag">🔦 3D first-person</span><span class="tag">🤝 Team battles</span><span class="tag">⬆️ Upgrades</span></div>
     </div>
   </a>

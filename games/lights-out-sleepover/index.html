@@ -59,8 +59,7 @@ addEventListener('resize', resize); resize();
 
 const ov = document.getElementById('ov'), card = document.getElementById('card');
 const skipBtn = document.getElementById('skip'), flashBtn = document.getElementById('flashBtn'), muteBtn = document.getElementById('muteBtn');
-let isTouch = false, bloodOn = true;
-try { bloodOn = localStorage.getItem('sleepoverBlood') !== 'off'; } catch(e) {}
+let isTouch = false;
 
 // ---------- audio (synth, no files) ----------
 let ac = null, muted = false;
@@ -94,8 +93,8 @@ const sfx = {
   win(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.3,'triangle',0.15),i*140)); },
   click(){ tone(300,0.05,'square',0.04); },
   scream(){ tone(700,0.6,'sawtooth',0.05,1300); tone(720,0.6,'triangle',0.06,1350); },
-  chomp(){ noise(0.3,0.6); tone(110,0.35,'square',0.22,35); },
-  chew(){ noise(0.07,0.18); },
+  splat(){ noise(0.3,0.4); tone(320,0.35,'sine',0.2,70); },
+  squish(){ tone(180,0.12,'sine',0.08,320); },
   fart(){
     if (!ac || muted) return;
     const t0 = ac.currentTime + 0.03, dur = 2.1, out = ac.createGain(); out.gain.value = 0.9; out.connect(ac.destination);
@@ -304,8 +303,6 @@ function drawMonsterBody(x,y,s,t,o={}){
       ctx.beginPath(); ctx.moveTo(hx+k*s*0.09, hy);
       ctx.quadraticCurveTo(hx+k*s*0.15+side*s*0.05, hy+s*0.2, hx+k*s*0.1-side*s*0.05, hy+s*0.34); ctx.stroke();
     }
-    if (o.bloody){ ctx.strokeStyle = '#9b0f16'; ctx.lineWidth = Math.max(1, s*0.04);
-      for (let k=-1;k<=1;k++){ ctx.beginPath(); ctx.moveTo(hx+k*s*0.12, hy+s*0.2); ctx.lineTo(hx+k*s*0.1-side*s*0.05, hy+s*0.34); ctx.stroke(); } }
   }
   // whipping goo tendrils on top
   ctx.lineCap = 'round';
@@ -388,9 +385,9 @@ function drawMonsterFace(x,y,s,t,o={}){
     ctx.fillStyle = toothFill(tx, botY, botY-len);
     ctx.beginPath(); ctx.moveTo(tx - s*0.06, botY); ctx.lineTo(tx + s*0.06, botY); ctx.lineTo(tx, botY-len); ctx.fill();
   }
-  // drool (or blood, after a bite)
-  if (open > 0.25 || o.bloody){
-    ctx.strokeStyle = o.bloody ? 'rgba(160,12,20,.9)' : 'rgba(220,235,240,.45)'; ctx.lineWidth = Math.max(1, s*0.03);
+  // drool
+  if (open > 0.25){
+    ctx.strokeStyle = 'rgba(220,235,240,.45)'; ctx.lineWidth = Math.max(1, s*0.03);
     for (const i of [1,4,7]){
       const [tx,ty] = tops[i], drip = ((t*0.8 + hash(i)) % 1) * s*0.35;
       ctx.beginPath(); ctx.moveTo(tx,ty); ctx.lineTo(tx, ty + s*0.1 + drip); ctx.stroke();
@@ -418,7 +415,7 @@ function drawMonsterEyes(x,y,s,t,o={}){
       g.addColorStop(0,'#eaffb8'); g.addColorStop(0.55,'#6fe03a'); g.addColorStop(1,'#1d6b10');
       ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0,0,r*1.15,r*0.68*blink,0,0,Math.PI*2); ctx.fill();
       ctx.shadowBlur = 0;
-      ctx.strokeStyle = 'rgba(150,20,20,.6)'; ctx.lineWidth = Math.max(0.6, r*0.05);
+      ctx.strokeStyle = 'rgba(20,80,20,.6)'; ctx.lineWidth = Math.max(0.6, r*0.05);
       for (const va of [0.2, 2.9, 3.6]){ ctx.beginPath(); ctx.moveTo(Math.cos(va)*r*1.1, Math.sin(va)*r*0.6); ctx.lineTo(Math.cos(va)*r*0.55, Math.sin(va)*r*0.3 + r*0.08); ctx.stroke(); }
       ctx.strokeStyle = '#000'; ctx.lineWidth = Math.max(1, r*0.12); ctx.beginPath(); ctx.ellipse(0,0,r*1.15,r*0.68*blink,0,0,Math.PI*2); ctx.stroke();
       ctx.fillStyle = '#100000';
@@ -434,7 +431,7 @@ function drawMonsterEyes(x,y,s,t,o={}){
 function drawStandingKid(x,y,o){
   const k = o.kid || KIDS.You, pj = k.pj, t = o.t || 0;
   ctx.save(); ctx.translate(x,y); ctx.rotate(o.tilt || 0); ctx.lineCap = 'round';
-  const sh = o.headless ? Math.sin(t*30)*1 : Math.sin(t*40)*2;
+  const sh = Math.sin(t*40)*2;
   // legs (pajama pants) + slippers
   const pant = shade(pj,-0.15);
   for (const lx of [-26, 4]){
@@ -458,15 +455,15 @@ function drawStandingKid(x,y,o){
   ctx.fillStyle = tg; rr(-38,-168,76,98,26); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.22)'; for (let i=0;i<3;i++) ctx.fillRect(-38,-144+i*26,76,7);
   ctx.fillStyle = shade(pj,-0.4); for (let i=0;i<3;i++) ell(0, -150+i*22, 3, 3);
-  if (!o.headless){
-    drawHead(o.calm ? 0 : sh, -203, 36, k, !o.calm, t);
-  } else {
-    ctx.fillStyle = shade(k.skin,-0.25); ctx.fillRect(-11,-176,22,10);
-    ctx.fillStyle = '#d99a6c'; ctx.beginPath(); ctx.ellipse(0,-176,11,5,0,0,Math.PI*2); ctx.fill();
-    if (o.blood){
-      ctx.fillStyle = '#a10d17'; ctx.beginPath(); ctx.ellipse(0,-176,9,4,0,0,Math.PI*2); ctx.fill();
-      for (const [dx,len] of [[-14,30],[-3,48],[10,22],[19,36]]){ rr(dx-3,-170,6,len*Math.min(1,(o.since||0)*2),3); ctx.fill(); }
-    }
+  drawHead(o.calm ? 0 : sh, -203, 36, k, !o.calm, t);
+  if (o.slimed){
+    // green slime plopped on the head, dripping down the pajamas
+    const run = Math.min(1, (o.since||0)*2);
+    ctx.fillStyle = '#5cc832';
+    ctx.beginPath(); ctx.moveTo(-37,-214); ctx.bezierCurveTo(-42,-262,42,-262,37,-214); ctx.quadraticCurveTo(0,-226,-37,-214); ctx.fill();
+    for (const [dx,len] of [[-32,40],[-17,12],[18,10],[32,52]]){ rr(dx-5,-222,10,8+len*run,5); ctx.fill(); }
+    ell(0,-160,30,9); for (const [dx,len] of [[-20,34],[-4,54],[14,28],[25,42]]){ rr(dx-4,-160,8,8+len*run,4); ctx.fill(); }
+    ctx.fillStyle = 'rgba(230,255,200,.75)'; ell(-14,-238,8,4); ell(2,-241,3,2); ell(-12,-162,6,2.5);
   }
   ctx.restore();
 }
@@ -623,17 +620,17 @@ const ENDING2 = [
 ];
 const KING_LOSE = [
   { fx:'kgrab', who:'Devil King', text:"TIME'S UP! HA HA HAAA! You took too long, little heroes. Come here... ALL of you!" },
-  { fx:'kbite', who:'',           text:"The Devil King scoops everyone up in his giant claws... CHOMP! CHOMP! CHOMP! He bites ALL your heads off!" },
+  { fx:'kbite', who:'',           text:"The Devil King scoops everyone up in his giant claws... SPLAT! SPLAT! SPLAT! He dumps sticky green slime on ALL of you!" },
 ];
 const KING_CATCH = [
   { fx:'kcatch', who:'Devil King', text:"GOTCHA! HA HA HAAA! Nobody beats the Devil King... now hold STILL!" },
 ];
 const PRINCE_CATCH = [
-  { fx:'pcatch', who:'Devil Prince', text:"GOTCHA! Hee hee... the Candy Man says you taste like CANDY! Hold still!" },
+  { fx:'pcatch', who:'Devil Prince', text:"GOTCHA! Hee hee... the Candy Man says you smell like CANDY! Hold still!" },
 ];
 const PRINCE_LOSE = [
   { fx:'pgrab', who:'Candy Man', text:"TIME'S UP! Hee hee hee! Dessert is served... ALL of you!" },
-  { fx:'pbite', who:'',          text:"The Devil Prince and the Candy Man grab everyone... CHOMP! CHOMP! CHOMP! They bite ALL your heads off!" },
+  { fx:'pbite', who:'',          text:"The Devil Prince and the Candy Man grab everyone... SPLAT! SPLAT! SPLAT! They dump sticky green slime on ALL of you!" },
 ];
 const ENDING3 = [
   { fx:'kingdown', who:'Devil King', text:"NOOOO! Beaten by a bunch of kids in PAJAMAS?! My crown! My kingdom! Aaaaagh..." },
@@ -1349,16 +1346,15 @@ function drawEndingScene(fx, st, t){
     if (pr) drawCandyMan(W/2 - 300, 300, 100, t, { laugh:true, reach:true });
     drawDevilKing(W/2, 250, 130, t, { laugh:true, reach: fx === 'kgrab' || fx === 'kcatch', prince: pr });
     if (fx === 'kcatch'){
-      // the Devil King lifts the caught kid up to his mouth... and bites
+      // the Devil King lifts the caught kid up... and dumps slime all over them
       const k = KIDS[lastCaughtKid] || KIDS.You, lift = Math.min(1, st/1.4), gone = st > 1.6, since = gone ? st - 1.6 : 0;
       const x = 760 + (W/2 - 760)*lift, y = 560 + (275 - 560)*lift + (gone ? 0 : Math.sin(t*14)*3);
       ctx.save(); ctx.translate(x, y); ctx.scale(0.5, 0.5);
-      drawStandingKid(0, 0, { kid:k, t, tilt: lift*Math.sin(t*6)*0.2, headless: gone, blood: gone && bloodOn, since, calm: gone });
+      drawStandingKid(0, 0, { kid:k, t, tilt: lift*Math.sin(t*6)*0.2, slimed: gone, since, calm: gone });
       ctx.restore();
-      if (gone && bloodOn && since < 0.8){ ctx.fillStyle = 'rgba(170,10,20,.85)'; for (let j=0;j<12;j++){ const a = -Math.PI/2 + (hash(j) - 0.5)*2.4; circle(x + Math.cos(a)*since*180, y - 88 + Math.sin(a)*since*180 + since*since*220, 4); } }
-      if (gone){ ctx.fillStyle = '#ff3030'; ctx.font = 'bold 72px "Trebuchet MS", Verdana, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = '#000';
-        ctx.strokeText('CHOMP!', W/2 + 230, 140); ctx.fillText('CHOMP!', W/2 + 230, 140); ctx.textAlign = 'left'; }
-      if (gone && bloodOn){ ctx.fillStyle = 'rgba(150,0,10,.75)'; for (const sd of [-1, 1]) rr(W/2 + sd*30 - 3, 172, 6, Math.min(70, since*60), 3), ctx.fill(); }
+      if (gone && since < 0.8){ ctx.fillStyle = 'rgba(111,224,58,.9)'; for (let j=0;j<12;j++){ const a = -Math.PI/2 + (hash(j) - 0.5)*2.4; circle(x + Math.cos(a)*since*180, y - 88 + Math.sin(a)*since*180 + since*since*220, 4); } }
+      if (gone){ ctx.fillStyle = '#7dff4a'; ctx.font = 'bold 72px "Trebuchet MS", Verdana, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = '#000';
+        ctx.strokeText('SLIMED!', W/2 + 230, 140); ctx.fillText('SLIMED!', W/2 + 230, 140); ctx.textAlign = 'left'; }
     }
     const names = fx === 'kcatch' ? [] : lawnKids.map(e => e[0]), n = names.length;
     names.forEach((nm, i) => {
@@ -1366,12 +1362,12 @@ function drawEndingScene(fx, st, t){
       const hx = W/2 + (i - (n-1)/2)*(n > 4 ? 52 : 70), x = fx0 + (hx - fx0)*lift, y = 560 - lift*120 + (lift >= 1 ? Math.sin(t*5 + i)*4 : 0);
       const gone = fx === 'kbite' && st > 0.6 + i*0.5, since = gone ? st - 0.6 - i*0.5 : 0;
       ctx.save(); ctx.translate(x, y); ctx.scale(0.5, 0.5);
-      drawStandingKid(0, 0, { kid:KIDS[nm], t, tilt: lift*Math.sin(t*3 + i)*0.25, headless: gone, blood: gone && bloodOn, since, calm: gone });
+      drawStandingKid(0, 0, { kid:KIDS[nm], t, tilt: lift*Math.sin(t*3 + i)*0.25, slimed: gone, since, calm: gone });
       ctx.restore();
-      if (gone && bloodOn && since < 0.6){ ctx.fillStyle = 'rgba(170,10,20,.85)'; for (let j=0;j<8;j++){ const a = -Math.PI/2 + (hash(j+i*9) - 0.5)*2; circle(x + Math.cos(a)*since*160, y - 88 + Math.sin(a)*since*160 + since*since*200, 4); } }
+      if (gone && since < 0.6){ ctx.fillStyle = 'rgba(111,224,58,.9)'; for (let j=0;j<8;j++){ const a = -Math.PI/2 + (hash(j+i*9) - 0.5)*2; circle(x + Math.cos(a)*since*160, y - 88 + Math.sin(a)*since*160 + since*since*200, 4); } }
     });
-    if (fx === 'kbite'){ ctx.fillStyle = '#ff3030'; ctx.font = 'bold 64px "Trebuchet MS", Verdana, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = '#000';
-      const k = Math.floor((st - 0.6)/0.5); if (st > 0.6 && k < n){ ctx.strokeText('CHOMP!', W/2 + (k%2 ? 160 : -160), 130); ctx.fillText('CHOMP!', W/2 + (k%2 ? 160 : -160), 130); } ctx.textAlign = 'left'; }
+    if (fx === 'kbite'){ ctx.fillStyle = '#7dff4a'; ctx.font = 'bold 64px "Trebuchet MS", Verdana, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = '#000';
+      const k = Math.floor((st - 0.6)/0.5); if (st > 0.6 && k < n){ ctx.strokeText('SPLAT!', W/2 + (k%2 ? 160 : -160), 130); ctx.fillText('SPLAT!', W/2 + (k%2 ? 160 : -160), 130); } ctx.textAlign = 'left'; }
     if (fx === 'kgrab'){ ctx.fillStyle = '#ffe94a'; ctx.font = 'bold 52px "Trebuchet MS", Verdana, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 7; ctx.strokeStyle = '#000';
       ctx.strokeText("⏰ TIME'S UP!", W/2, 80); ctx.fillText("⏰ TIME'S UP!", W/2, 80); ctx.textAlign = 'left'; }
   } else if (fx === 'cmpast1' || fx === 'cmpast2' || fx === 'cmpast3' || fx === 'cmfree' || fx === 'cmfree2'){
@@ -1663,10 +1659,10 @@ function onStepStart(){
   if (s.fx === 'weapons') sfx.chime();
   if (s.fx === 'kingdown'){ tone(300, 2.2, 'sawtooth', 0.12, 40); noise(1.5, 0.25); }
   if (s.fx === 'money'){ for (let i=0;i<14;i++) setTimeout(() => tone(1800 + Math.random()*900, 0.09, 'triangle', 0.06), i*110); }
-  if (s.fx === 'kcatch'){ sfx.scream(); setTimeout(() => { sfx.chomp(); sfx.scream(); }, 1600); setTimeout(() => sfx.chew(), 2000); setTimeout(() => sfx.chew(), 2300); }
-  if (s.fx === 'pcatch'){ sfx.scream(); setTimeout(() => { sfx.chomp(); sfx.scream(); }, 1600); setTimeout(() => sfx.chew(), 2000); }
+  if (s.fx === 'kcatch'){ sfx.scream(); setTimeout(() => { sfx.splat(); sfx.scream(); }, 1600); setTimeout(() => sfx.squish(), 2000); setTimeout(() => sfx.squish(), 2300); }
+  if (s.fx === 'pcatch'){ sfx.scream(); setTimeout(() => { sfx.splat(); sfx.scream(); }, 1600); setTimeout(() => sfx.squish(), 2000); }
   if (s.fx === 'pgrab' || s.fx === 'candyman'){ for (let i=0;i<6;i++) setTimeout(() => tone(950 - i*40, 0.11, 'square', 0.05, 760), i*170); }
-  if (s.fx === 'pbite'){ const n = isMulti() ? 6 : 4; for (let i=0;i<n;i++) setTimeout(() => { sfx.chomp(); if (i % 2 === 0) sfx.scream(); }, 600 + i*500); }
+  if (s.fx === 'pbite'){ const n = isMulti() ? 6 : 4; for (let i=0;i<n;i++) setTimeout(() => { sfx.splat(); if (i % 2 === 0) sfx.scream(); }, 600 + i*500); }
   if (s.fx === 'leggrab') sfx.whoosh();
   if (s.fx === 'cmpast3'){ sfx.whisper(); tone(300, 1.6, 'sine', 0.06, 120); }
   if (s.fx === 'cmfree'){ [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.9, 'sine', 0.05), i*400)); }
@@ -1674,7 +1670,7 @@ function onStepStart(){
   if (s.fx === 'fight2') sfx.chime();
   if (s.fx === 'sondown'){ tone(500, 1.6, 'sawtooth', 0.08, 60); noise(1.2, 0.15); }
   if (s.fx === 'kgrab'){ for (let i=0;i<6;i++) setTimeout(() => tone(110 - i*6, 0.18, 'sawtooth', 0.12, 80), i*200); }
-  if (s.fx === 'kbite'){ const n = isMulti() ? 6 : 4; for (let i=0;i<n;i++) setTimeout(() => { sfx.chomp(); if (i % 2 === 0) sfx.scream(); }, 600 + i*500); }
+  if (s.fx === 'kbite'){ const n = isMulti() ? 6 : 4; for (let i=0;i<n;i++) setTimeout(() => { sfx.splat(); if (i % 2 === 0) sfx.scream(); }, 600 + i*500); }
   lastFx = s.fx;
 }
 function advanceIntro(){
@@ -2094,7 +2090,7 @@ function drawStageCard(dt){
   ctx.globalAlpha = Math.min(1, cardT*2);
   ctx.fillStyle = '#ffe94a'; ctx.font = 'bold 54px "Trebuchet MS", Verdana, sans-serif'; ctx.fillText(st.name, W/2, 250);
   ctx.fillStyle = '#e8e2ff'; ctx.font = '24px "Trebuchet MS", Verdana, sans-serif'; ctx.fillText(st.goal, W/2, 310);
-  if (stage > 0){ ctx.fillStyle = '#a49bd0'; ctx.font = '18px "Trebuchet MS", Verdana, sans-serif'; ctx.fillText(STAGES[stage].boss ? (STAGES[stage].big2 ? 'Beat them both in 2 minutes... or they eat EVERYONE!' : 'Beat him in 2 minutes... or he eats EVERYONE!') : 'The monsters here are faster...', W/2, 350); }
+  if (stage > 0){ ctx.fillStyle = '#a49bd0'; ctx.font = '18px "Trebuchet MS", Verdana, sans-serif'; ctx.fillText(STAGES[stage].boss ? (STAGES[stage].big2 ? 'Beat them both in 2 minutes... or they slime EVERYONE!' : 'Beat him in 2 minutes... or he slimes EVERYONE!') : 'The monsters here are faster...', W/2, 350); }
   ctx.globalAlpha = 1; ctx.textAlign = 'left';
   if (cardT > 2.6) startStage();
 }
@@ -2293,10 +2289,10 @@ function respawnPlayer(p){
 function catchPlayer(p, how){
   lives--; p.alive = false; p.respawn = isBoss() ? 2.5 : 3.5; p.spear = false;
   if (how !== 'fire') decals.push({ x:p.x, y:p.y, kid:p.kid });
-  if (how === 'fire'){ noise(0.4, 0.4); sfx.scream(); } else { sfx.chomp(); sfx.scream(); }
+  if (how === 'fire'){ noise(0.4, 0.4); sfx.scream(); } else { sfx.splat(); sfx.scream(); }
   if (lives <= 0){ lastCaughtKid = p.kid; if (mode === 'online') net.sendPhase('lose'); lose(); return true; }
-  if (isBoss()) setMsg(`${how === 'fire' ? '🔥 FIREBALL!' : 'CHOMP!'} ${p.label === 'YOU' ? 'You got' : p.label + ' got'} hit! ${lives} ${lives === 1 ? 'heart' : 'hearts'} left`, 3);
-  else setMsg(`CHOMP! ${p.label === 'YOU' ? 'Your' : p.label + "'s"} head got bitten off! ${lives} ${lives === 1 ? 'life' : 'lives'} left`, 3.5);
+  if (isBoss()) setMsg(`${how === 'fire' ? '🔥 FIREBALL!' : 'SPLAT!'} ${p.label === 'YOU' ? 'You got' : p.label + ' got'} hit! ${lives} ${lives === 1 ? 'heart' : 'hearts'} left`, 3);
+  else setMsg(`SPLAT! ${p.label === 'YOU' ? 'You' : p.label} got slimed! ${lives} ${lives === 1 ? 'life' : 'lives'} left`, 3.5);
   return false;
 }
 
@@ -2536,7 +2532,7 @@ const net = {
       const p = players.find(q => q.id === id); if (!p) continue;
       if (p.local){
         if (rseq !== this.myRseq){ this.myRseq = rseq; const [c, r] = spawnTiles[p.spawn % 4]; p.x = c*T+T/2; p.y = r*T+T/2; p.alive = true; p.trail = []; }
-        else if (!alive && p.alive){ p.alive = false; sfx.chomp(); sfx.scream(); }
+        else if (!alive && p.alive){ p.alive = false; sfx.splat(); sfx.scream(); }
       } else p.alive = !!alive;
     }
     if (d.fs !== this.lastFs){ this.lastFs = d.fs; if (d.fs){ flashT = 0.45; sfx.flash(); } }
@@ -2641,9 +2637,8 @@ function drawPlayerKid(x,y,k,dir,t,moving,label){
 }
 function drawDecal(d){
   if (d.goo){ ctx.fillStyle = d.goo; ctx.globalAlpha = 0.55; ell(d.x, d.y + 6, 14, 6); ctx.globalAlpha = 1; return; }
-  const k = KIDS[d.kid] || KIDS.You;
-  if (bloodOn){ ctx.fillStyle = '#7d0a12'; ell(d.x, d.y+2, 16, 9); ctx.fillStyle = '#a10d17'; ell(d.x-9, d.y-6, 4, 3); ell(d.x+11, d.y+5, 3, 2); }
-  ctx.fillStyle = shade(k.pj, -0.1); ell(d.x+2, d.y, 9, 5);
+  // a puddle of green slime where someone got caught
+  ctx.fillStyle = '#3f9a2a'; ell(d.x, d.y+2, 16, 9); ctx.fillStyle = '#6fe03a'; ell(d.x-9, d.y-6, 4, 3); ell(d.x+11, d.y+5, 3, 2); ell(d.x-3, d.y, 6, 3);
 }
 
 function drawGame(dt){
@@ -2813,7 +2808,7 @@ function drawGame(dt){
   if (player && !player.alive && (mode !== 'solo' || isBoss())){
     ctx.fillStyle = 'rgba(160,0,0,.25)'; ctx.fillRect(0,0,W,H);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 26px "Trebuchet MS", Verdana, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(mode === 'local' ? '' : isBoss() ? 'OUCH! Respawning...' : 'CHOMPED! Respawning...', W/2, H/2); ctx.textAlign = 'left';
+    ctx.fillText(mode === 'local' ? '' : isBoss() ? 'OUCH! Respawning...' : 'SLIMED! Respawning...', W/2, H/2); ctx.textAlign = 'left';
   }
   if (msgT > 0){
     ctx.globalAlpha = Math.min(1, msgT*2);
@@ -2845,7 +2840,7 @@ function menu(){
   showOverlay(`
     <h1>LIGHTS OUT<br>SLEEPOVER</h1>
     <p>A cozy sleepover... until the lights flicker, shadows move, and something <b>hungry</b> shows up behind your friend.</p>
-    <p>Find your friends in the dark house (3 alone, 5 in multiplayer, with more monsters), then escape through the front door before the monsters bite your head off!</p>
+    <p>Find your friends in the dark house (3 alone, 5 in multiplayer, with more monsters), then escape through the front door before the monsters slime you!</p>
     <div><button class="big" id="bDiff">Mode: ${difficulty === 'easy' ? 'Easy 🙂' : 'Scary 😱'}</button></div>
     <div><button class="big" id="b1p">1 Player</button><button class="big" id="b2p">2 Players (same keyboard)</button></div>
     <div><button class="big" id="bOnline">Play online with friends 🌐</button></div>
@@ -2866,7 +2861,6 @@ function settingsMenu(){
     <p style="margin-bottom:4px"><b>Music</b></p>
     <div id="musicList" style="text-align:left;max-width:320px;margin:0 auto"></div>
     <p class="small">Music starts playing here so you can hear it. The keygen tracks are new chiptune songs made for this game.</p>
-    <p><label style="cursor:pointer"><input type="checkbox" id="bBlood" ${bloodOn ? 'checked' : ''}> Show blood when a monster catches you</label></p>
     <p><label style="cursor:pointer"><input type="checkbox" id="bMute" ${muted ? 'checked' : ''}> Mute all sound</label></p>
     <div><button class="big" id="bDone">Done</button></div>`);
   const list = document.getElementById('musicList');
@@ -2878,14 +2872,13 @@ function settingsMenu(){
     row.appendChild(inp); row.appendChild(document.createTextNode(' ' + label));
     list.appendChild(row);
   }
-  document.getElementById('bBlood').onchange = (e) => { bloodOn = e.target.checked; try { localStorage.setItem('sleepoverBlood', bloodOn ? 'on' : 'off'); } catch(_) {} };
   document.getElementById('bMute').onchange = (e) => { audio(); muted = e.target.checked; muteBtn.textContent = muted ? '🔇' : '🔊'; };
   bind('bDone', menu);
 }
-// ---------- CAUGHT: head-chomp scene ----------
-let catchT = 0, chomped = false, chewNext = 0, loseShown = false, splats = [];
+// ---------- CAUGHT: the monster covers you in green slime ----------
+let catchT = 0, slimed = false, squishNext = 0, loseShown = false, splats = [];
 function startCaught(){
-  state = 'caught'; catchT = 0; chomped = false; chewNext = 0; loseShown = false; splats = [];
+  state = 'caught'; catchT = 0; slimed = false; squishNext = 0; loseShown = false; splats = [];
   flashBtn.style.display = 'none'; joy.id = null; sfx.roar(); sfx.scream();
 }
 function drawCaught(dt){
@@ -2896,55 +2889,40 @@ function drawCaught(dt){
   lg.addColorStop(0,'rgba(255,200,140,.28)'); lg.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle = lg; ctx.fillRect(0,0,W,H);
   ctx.fillStyle = '#1a1020'; ctx.fillRect(0, ky, W, H-ky);
-  let mx, my, open, front = false;
-  const ease = p => p*p*(3-2*p);
-  if (ct < 0.9){ const p = ease(ct/0.9); mx = kx + 260; my = 300 - 30*p; open = 0.4 + p*0.95; }
-  else if (ct < 1.15){
-    const p = ease((ct-0.9)/0.25); front = true;
-    open = 1.35*(1-p); mx = kx + 260 + (kx - (kx+260))*p;
-    const tmy = headY - s*0.1 - open*s*0.85; my = 270 + (tmy - 270)*p;
-  } else {
-    front = true;
-    if (!chomped){
-      chomped = true; sfx.chomp();
-      if (bloodOn) for (let i=0;i<34;i++){ const a = rand(-Math.PI, 0) + rand(-0.4,0.4), v = rand(150,520);
-        splats.push({ x:kx, y:headY+30, vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:rand(3,10), land:false }); }
-    }
-    const p = ease(Math.min(1, (ct-1.15)/0.6));
-    mx = kx + 250*p; my = (headY - s*0.1) + (290 - (headY - s*0.1))*p;
-    open = 0.04 + Math.abs(Math.sin(ct*11))*0.14;
-    if (ct > chewNext){ sfx.chew(); chewNext = ct + 0.18; }
+  const ease = p => p*p*(3-2*p), p = ease(Math.min(1, ct/0.9));
+  const mx = kx + 280, my = 300 - 30*p;
+  const open = ct < 0.9 ? 0.4 + p*0.8 : slimed ? 0.3 + Math.abs(Math.sin(ct*9))*0.35 : 1.2; // giggles after the splat
+  if (ct >= 1.15 && !slimed){
+    slimed = true; sfx.splat();
+    for (let i=0;i<34;i++){ const a = rand(-Math.PI, 0) + rand(-0.4,0.4), v = rand(150,520);
+      splats.push({ x:kx, y:headY, vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:rand(3,10), land:false }); }
   }
+  if (slimed && ct > squishNext && ct < 3){ sfx.squish(); squishNext = ct + 0.35; }
   const since = Math.max(0, ct - 1.15);
-  const tilt = chomped ? (since > 0.7 ? -Math.min(1.5, (since-0.7)*3) : Math.sin(since*25)*0.04) : 0;
-  if (chomped && bloodOn){
+  if (slimed){
     const pr = Math.min(1, since/1.6);
-    ctx.fillStyle = '#7d0a12'; ctx.beginPath(); ctx.ellipse(kx - 90*Math.min(1,tilt*-1), ky+4, 30+120*pr, 6+16*pr, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#3f9a2a'; ctx.beginPath(); ctx.ellipse(kx, ky+4, 30+90*pr, 6+12*pr, 0, 0, Math.PI*2); ctx.fill();
   }
-  if (!front) drawMonsterBody(mx, my, s, t, { glow:true, open, lookX:-0.8, lookY:0.6, seed:3 });
-  drawStandingKid(kx, ky, { kid: KIDS[lastCaughtKid] || KIDS.You, headless: chomped, t: ct, tilt, blood: bloodOn, since });
-  if (front){
-    drawMonsterBody(mx, my, s, t, { glow:true, open, lookX:-0.8, lookY:0.4, seed:3, bloody: chomped && bloodOn });
-    if (chomped){
-      const b = 1 + Math.abs(Math.sin(ct*11))*0.15;
-      ctx.fillStyle = 'rgba(20,24,34,.95)';
-      ctx.beginPath(); ctx.ellipse(mx - s*0.62, my + s*0.18, s*0.2*b, s*0.16*b, 0, 0, Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(mx + s*0.62, my + s*0.18, s*0.2*b, s*0.16*b, 0, 0, Math.PI*2); ctx.fill();
-    }
+  drawMonsterBody(mx, my, s, t, { glow:true, open, lookX:-0.8, lookY:0.6, seed:3 });
+  drawStandingKid(kx, ky, { kid: KIDS[lastCaughtKid] || KIDS.You, slimed, calm: slimed, t: ct, tilt: slimed ? Math.sin(since*6)*0.05 : 0, since });
+  // a big blob of slime flies from the monster to the kid
+  if (ct >= 0.9 && !slimed){
+    const q = (ct - 0.9)/0.25;
+    ctx.fillStyle = '#6fe03a';
+    for (let i=0;i<7;i++){ const u = Math.max(0, q - i*0.07); circle(mx - 40 + (kx - mx + 40)*u, my + 60 + (headY - my - 60)*u - Math.sin(u*Math.PI)*50, 24 - i*2.5); }
   }
   for (const d of splats){
     if (!d.land){ d.vy += 900*dt; d.x += d.vx*dt; d.y += d.vy*dt; if (d.y > ky + 6){ d.y = ky + 6; d.land = true; } }
-    ctx.fillStyle = '#b0101a';
+    ctx.fillStyle = '#6fe03a';
     if (d.land){ ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r*1.8, d.r*0.5, 0, 0, Math.PI*2); ctx.fill(); }
     else circle(d.x, d.y, d.r);
   }
-  if (chomped && since < 0.15){ ctx.fillStyle = bloodOn ? `rgba(200,0,0,${0.6-since*4})` : `rgba(255,255,255,${0.7-since*4})`; ctx.fillRect(0,0,W,H); }
-  if (chomped){
+  if (slimed){
     const pop = Math.min(1, since*5), sc = 0.6 + pop*0.5 + Math.sin(ct*8)*0.03;
     ctx.save(); ctx.translate(W/2, 110); ctx.scale(sc, sc); ctx.rotate(-0.06);
     ctx.font = 'bold 96px "Trebuchet MS", Verdana, sans-serif'; ctx.textAlign = 'center';
-    ctx.lineWidth = 10; ctx.strokeStyle = '#000'; ctx.strokeText('CHOMP!', 0, 0);
-    ctx.fillStyle = bloodOn ? '#e01b24' : '#ffe94a'; ctx.fillText('CHOMP!', 0, 0);
+    ctx.lineWidth = 10; ctx.strokeStyle = '#000'; ctx.strokeText('SLIMED!', 0, 0);
+    ctx.fillStyle = '#7dff4a'; ctx.fillText('SLIMED!', 0, 0);
     ctx.restore(); ctx.textAlign = 'left';
   }
   if (ct > 3.0 && !loseShown){ loseShown = true; showLose(); }
@@ -2963,18 +2941,18 @@ function showLose(king){
   state = 'over'; skipBtn.style.display = 'none';
   const multi = mode !== 'solo';
   if (king === 'catch'){ catchT = 0; showOverlay(`
-    <h2>CHOMP! 👹</h2>
-    <p>You ran out of hearts, so the <b>${stage === 3 ? 'Devil Prince' : 'Devil King'}</b> grabbed you and <b>bit your head right off!</b></p>
+    <h2>SLIMED! 👹</h2>
+    <p>You ran out of hearts, so the <b>${stage === 3 ? 'Devil Prince' : 'Devil King'}</b> grabbed you and <b>covered you in green slime!</b></p>
     <p>${stage === 3 ? 'They' : 'He'} still had <b>${bossHp}/${bossMax}</b> health left. Dodge his fireballs and grab the golden spears!</p>
     <div>${againButtons()}</div>`); bindAgain(); return; }
   if (king){ catchT = 0; showOverlay(`
     <h2>TIME'S UP! 👹</h2>
-    <p>You took longer than 2 minutes, so ${stage === 3 ? 'the Devil Prince and the Candy Man' : 'the Devil King'} grabbed <b>all of you</b> and bit <b>everyone's heads off!</b></p>
+    <p>You took longer than 2 minutes, so ${stage === 3 ? 'the Devil Prince and the Candy Man' : 'the Devil King'} grabbed <b>all of you</b> and <b>slimed everyone!</b></p>
     <p>${stage === 3 ? 'They' : 'He'} still had <b>${bossHp}/${bossMax}</b> health left. Grab the golden spears for big hits!</p>
     <div>${againButtons()}</div>`); bindAgain(); return; }
   showOverlay(`
-    <h2>CHOMP! 👹</h2>
-    <p>${multi ? 'The team ran out of lives. The last monster' : 'The monster'} grabbed you and <b>bit your head right off!</b> Then it went back to hunting...</p>
+    <h2>SLIMED! 👹</h2>
+    <p>${multi ? 'The team ran out of lives. The last monster' : 'The monster'} grabbed you and <b>covered you in green slime!</b> Yuck! Then it went back to hunting...</p>
     <p>Friends found: <b>${foundCount}/${friends.length}</b>. Time: <b>${gameT.toFixed(1)}s</b>.</p>
     <div>${againButtons()}</div>`);
   bindAgain();
@@ -3067,6 +3045,6 @@ requestAnimationFrame(frame);
 window.__game = { get state(){ return state; }, startGame, get player(){ return player; }, get players(){ return players; }, get friends(){ return friends; }, get monsters(){ return monsters; }, setMode(m){ mode = m; }, get stage(){ return stage; }, get items(){ return items; }, get doorPos(){ return doorPos; }, get fx(){ return state === "intro" && scenes[introStep] ? scenes[introStep].fx : null; }, get bossHp(){ return bossHp; }, set bossHp(v){ bossHp = v; }, set bossLeft(v){ bossLeft = v; }, get boss(){ return isBoss(); } };
 })();
 </script>
-<script src="/online.js?v=2" defer></script>
+<script src="/online.js?v=3" defer></script>
 </body>
 </html>
